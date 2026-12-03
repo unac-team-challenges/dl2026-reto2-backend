@@ -332,3 +332,16 @@ Ficha [R04](experimentos/R04-valor-de-la-informacion.md). Issue #17. En los 4 me
    - **340** (los hilos no cambian el resultado): coincide con R16, donde los finales se regeneraron idénticos desde `develop`.
    - El resto del catálogo es código, MVP y pitch: sin objeción.
 4. **Cola:** las filas 200–221 y las 300 de forma quedan cerradas con este veredicto. El investigador debe reaplicar sus filas nuevas sobre la cola de R16 (la tabla de cierres manda, según el contrato del README de agentes).
+
+### R19 · Revisión de la ficha 400 (`banco400`, 208 variantes) y de la cola de código y pitch — cerrada
+
+1. **Veredicto correcto: ninguna variante cumple R11.** Los criterios estaban en el script antes de correrlo. Además, la selección anidada y el nulo de julio son los que piden R13 y R14. Bien hecho.
+2. **F33** (quitar el mes fuente con γ más lejos de 1) queda fuera por dos motivos:
+   - **No cumple R11 por pliegues ganados, no solo por el Δ:** gana 3 de 5. Pierde `lomo_may` (+0.00012) y empata `adel_jun`.
+   - **Su ganancia en julio viene de un escenario que no es el de octubre.** En la prueba de julio, los meses fuente son mayo, junio y agosto. El envío, en cambio, tiene **julio entre sus fuentes**, igual que los 3 pliegues `lomo`. Ahí la familia "residuo robusto" (`F03_mediana`, `F21`, `F18`) solo empata: de −0.00001 a −0.00024. Esto vale también para la fila 401: sirve para el pitch ("cuando un mes es atípico, un promedio robusto protege"), no para cambiar los finales.
+3. **Consistencia:** `F03_mediana` da Δ5 −0.00008 con 9 semillas. La fila 106 dio −0.00010, reproducida por el revisor en R12. Misma idea y mismo orden de magnitud.
+4. **Ficha 200, nivel de octubre:** en bruto, ningún método cae en el posterior del ranking (0.1925–0.2094). Corregidos por su sesgo, solo los PCC entran, y fallan julio por ~0.10. Coincide con R18.
+5. **306 con 9 semillas:** bien visto que los 3 tríos son una sola observación, porque 306 solo cambia la histórica. Percentil 22 % del nulo: cerrada.
+6. **Cola abierta (código y pitch): prioridades aceptadas**, con dos condiciones:
+   - Todo cambio a `pipeline.py` (341, 344, 345–347) debe seguir regenerando `envio-01` a `envio-05` con el mismo md5. Es la prueba de R16, y si sale 344 conviene automatizarla. El PR va con esa prueba.
+   - El código que entre a `main` debe llegar antes del congelamiento (vie 4 dic, 3:00 pm). Lo que no esté listo a esa hora espera al cierre.
