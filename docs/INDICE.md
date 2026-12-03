@@ -10,6 +10,7 @@ Busca tu pregunta y abre solo el archivo indicado.
 | ¿Qué hay que entregar y en qué formato? | [`evento/entregables.md`](evento/entregables.md) | CSV, ID_PERFIL, TASA_ESTIMADA, 6 decimales, presentación |
 | ¿De qué trata el reto 2? | [`reto-2/enunciado.md`](reto-2/enunciado.md) | 20 perfiles, matriz, octubre, calibración, estrategia |
 | ¿Qué datos hay y qué significa cada variable? | [`reto-2/datos.md`](reto-2/datos.md) | descarga, columnas, TARGET, _ENT, _RCC, calidad |
+| ¿Qué se probó en el modelo, qué salió y qué sigue? | [`reto-2/investigacion.md`](reto-2/investigacion.md) | nivel, forma, validación, envío 01, MAE público, próximos pasos |
 | ¿Cómo trabajo una tarea? Ramas, PRs, versiones | [`metodologia/flujo.md`](metodologia/flujo.md) | develop, main, squash, release, hotfix, hook |
 | ¿Cómo registro un envío a Kaggle? | [`metodologia/envios.md`](metodologia/envios.md) | tag, envio-NN, registro, reproducible |
 | ¿De dónde sale cada dato? ¿Qué no cuadra? | [`fuentes.md`](fuentes.md) | fuentes, discrepancias |
