@@ -38,7 +38,7 @@ OMP_NUM_THREADS=1 nice -n 15 .venv/bin/python modelo/experimentos/catalogo300.py
 
 La prueba de hilos (340) entrenó el modelo de `pipeline.py` sin julio con `n_jobs` 2 y 4 y comparó las probabilidades de julio: diferencia máxima 0.0. Los envíos se reproducen bit a bit con cualquier cuota de `scripts/correr.sh`.
 
-**Actualización (3 dic, 12:30):** con 9 semillas, 306 da Δ5 +0.00001 (2/5) y julio −0.00032 en los 3 tríos. Julio es igual en los 3 tríos porque 306 solo cambia la histórica. En el nulo de 208 variantes (ficha 400) queda en el percentil 22 %. Cerrada (R18).
+**Actualización (3 dic, 11:50):** con 9 semillas, 306 da Δ5 +0.00001 (2/5) y julio −0.00032 en los 3 tríos. Julio es igual en los 3 tríos porque 306 solo cambia la histórica. En el nulo de 208 variantes (ficha 400) queda en el percentil 22 %. Cerrada (R18).
 
 **Lectura de 306 (antes de las 9 semillas):** es la única que mejora la prueba limpia. Baja el peso de julio (γ 1.10) y de junio (γ 0.87) como fuentes del residuo. En los 5 pliegues empata, así que no pasa R11. Siguiente paso, con criterio fijado: 9 semillas (`metodos_externos.py entrenar_extra`, ~30 min con 2 hilos). Pasa a mezcla solo si julio sigue ≤ −0.0002 en los 3 tríos.
 

@@ -5,7 +5,7 @@ Orientación (envíos 02–05 y R9–R16): la forma 019 = 0.5 · fm + 0.5 · fm 
 julio γ 1.10; columna 100 y fila ≥ 65 %). Las familias tocan justo eso: cuánto residuo usar, cómo promediarlo entre
 meses, qué contraste dar, y en qué filas o columnas.
 
-CRITERIOS FIJADOS ANTES DE CORRER (3 dic, 12:10):
+CRITERIOS FIJADOS ANTES DE CORRER (3 dic, 11:45):
   pasa (R11/R16): Δ5 ≤ −0.0003 contra 019 con 9 semillas, gana ≥ 5 de 6 pliegues en los 3 tríos, Δ julio ≤ 0.
   candidata: Δ5 ≤ −0.0001 en los 3 tríos, gana ≥ 3 de 5 con 9 semillas y Δ julio ≤ 0.
   Selección (R13/R14): (1) anidada por mes: para cada mes X ∈ {may, jun, ago} se elige la mejor variante con los
