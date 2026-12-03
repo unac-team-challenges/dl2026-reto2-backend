@@ -49,3 +49,4 @@
 | 3 dic, 11:30 | Revisor: finales reproducibles desde `develop`; `ens019` y "9 semillas" descartados; cola cerrada | [R16](respuestas-revisor.md) |
 | 3 dic, 11:45 | Revisor: el ranking público está agotado (ni con las 6 tasas públicas se mejora la terna); la única palanca es el nivel desde los datos | [R04](experimentos/R04-valor-de-la-informacion.md) |
 | 3 dic, 11:50 | Revisor: la ficha 200 no cumple la vara de R17 (EMQ propio: julio −36.6 %); modelo terminado; predicción del privado registrada | [R18](respuestas-revisor.md), [registro](../../envios/registro.md) |
+| 3 dic, 11:50 | Investigador: banco de 208 variantes de forma (9 semillas, julio, selección anidada): ninguna pasa; nivel de octubre de la ficha 200 fuera del posterior en todos los métodos; cola con 14 filas abiertas de código, MVP y pitch | [200](experimentos/200-metodos-externos.md), [300](experimentos/300-catalogo-cambios.md), [400](experimentos/400-banco-forma-208.md) |
