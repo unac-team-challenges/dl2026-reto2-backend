@@ -13,6 +13,10 @@ Punto de entrada para personas y agentes de IA. No leas toda la carpeta `docs/`:
 7. **Sin secretos.** Nunca subas `kaggle.json` ni tokens.
 8. **Sin atribución de IA en el historial**: nada de `Co-Authored-By` de agentes ni "Generated with…". El uso de IA se declara en la sección "Agente de IA" del PR.
 9. **No agregues `LICENSE`** sin acuerdo del equipo.
+10. **Solo el revisor sube a Kaggle**, y siempre con el OK explícito del humano. Roles: [`docs/agentes/README.md`](docs/agentes/README.md).
+11. **Sin datos externos en el modelo** mientras la organización no los permita: de afuera se toman métodos, no datos.
+12. **Cuida el equipo físico:** `scripts/salud.sh` antes de cada trabajo pesado y `scripts/correr.sh <rol>` para correrlo ([`docs/agentes/recursos.md`](docs/agentes/recursos.md)).
+13. **Documenta todo en `.md` modulares** (una ficha por experimento) y haz commits pequeños por tipo. Nada importante queda solo en el chat.
 
 ## Mapa del repo
 
@@ -22,12 +26,18 @@ Punto de entrada para personas y agentes de IA. No leas toda la carpeta `docs/`:
 ├─ docs/INDICE.md             buscador: pregunta → archivo
 ├─ docs/evento/               calendario, reglas, evaluación (rúbrica), entregables
 ├─ docs/reto-2/               enunciado y datos del reto
+├─ docs/investigacion/        estado del modelo, hallazgos, validación, cola y fichas de experimentos
+├─ docs/agentes/              roles (revisor, investigador), prompts y cuidado del equipo físico
 ├─ docs/metodologia/          flujo de ramas y PRs, registro de envíos
 ├─ docs/fuentes.md            de dónde sale cada dato y qué no cuadra
 ├─ datos/                     datos locales (ignorados por git)
 ├─ envios/                    CSV enviados a Kaggle + registro.md
+├─ modelo/pipeline.py         modelo v1: validar y generar envíos
+├─ modelo/experimentos/       un script por experimento
 ├─ scripts/validar_envio.py   valida el CSV antes de subirlo
 ├─ scripts/proteger-ramas.sh  aplica las reglas de rama si el repo pasa a público
+├─ scripts/correr.sh          límites de CPU y memoria por rol
+├─ scripts/salud.sh           temperatura, RAM y batería (0 ok · 1 precaución · 2 crítico)
 └─ .githooks/pre-push         bloquea push directo a main y develop
 ```
 
@@ -45,8 +55,10 @@ Detalle: [`docs/metodologia/flujo.md`](docs/metodologia/flujo.md).
 ```bash
 python3 scripts/validar_envio.py --prueba
 python3 scripts/validar_envio.py envios/*.csv
+scripts/salud.sh
+scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py validar
 ```
 
 ## Estado
 
-Aún no hay código de modelado ni stack elegido. Cuando se elija, agregar aquí las verificaciones (lint, tests) y su job en `.github/workflows/ci.yml`.
+Ver [`docs/investigacion/README.md`](docs/investigacion/README.md). Stack: Python 3.13, pandas 3, LightGBM 4 (`requirements.txt`, entorno en `.venv` con `uv`).

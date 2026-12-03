@@ -8,6 +8,7 @@ Uso (desde la raíz del repo):
 La misma función `predecir` produce la validación y el envío.
 """
 
+import os
 import sys
 
 import lightgbm as lgb
@@ -20,7 +21,7 @@ SEMILLAS = (0, 1, 2)
 PESO_LGBM = 0.5  # mezcla de formas: 0.5 LightGBM + 0.5 histórica
 LGBM = dict(objective="binary", learning_rate=0.05, n_estimators=400, num_leaves=63,
             min_child_samples=100, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
-            n_jobs=6, verbose=-1)  # ponytail: 6 hilos para no congelar la laptop
+            n_jobs=int(os.environ.get("DL_HILOS", 6)), verbose=-1)  # hilos según el rol (scripts/correr.sh)
 
 
 def perfil(df: pd.DataFrame) -> pd.Series:

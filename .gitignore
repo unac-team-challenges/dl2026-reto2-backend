@@ -23,3 +23,6 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# Worktrees de los agentes (docs/agentes/README.md)
+.worktrees/
