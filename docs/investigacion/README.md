@@ -2,7 +2,7 @@
 
 **Lee esto primero.** Una sola pantalla con el estado. El detalle está en los archivos enlazados: ábrelos solo si los necesitas.
 
-## Estado al 3 dic 2026, 11:45 (hora de Perú)
+## Estado al 3 dic 2026, 12:00 (hora de Perú)
 
 | Qué | Valor |
 |---|---|
@@ -10,7 +10,7 @@
 | Modelo | Forma **019** (LightGBM sin julio + histórica corregida por composición), **congelada** (R15, R16). Nivel de octubre ≈ 0.2008 |
 | Validación local de la forma (`mae_nivel_real`) | 019: 0.0065 (v1: 0.0072) · piso de ruido 0.0058 |
 | Finales propuestos ([R03](experimentos/R03-finales.md)) | **03 + 04 + 05**, E[MAE privado del mejor] 0.01025. Se regeneran idénticos desde `develop` (R16) |
-| Qué puede cambiar la terna | Un nivel de octubre más preciso desde las variables (R17, [R04](experimentos/R04-valor-de-la-informacion.md): vale −0.00037; ficha 200 en curso). Las formas nuevas (≤ 0.0001) y los envíos-sondeo, no. Plazo: vie 4 dic, 12:00 pm |
+| Qué puede cambiar la terna | Nada medible. La única palanca era un nivel más preciso desde las variables ([R04](experimentos/R04-valor-de-la-informacion.md), −0.00037), y la ficha 200 no la alcanza (R18). **La terna 03 + 04 + 05 es la final.** Predicción del privado registrada: mediana 0.0096 |
 | Envíos del día UTC 3 dic (hasta 7:00 pm de Perú) | 5 de 10 |
 | Cierre de Kaggle | **vie 4 dic, 6:00 pm**; elegir los 3 finales antes de las 5:00 pm |
 
@@ -30,7 +30,7 @@
 
 1. **Envíos finales (R03):** subidos 03, 04 y 05 (019 con (0.200, γ 0.90), (0.195, γ 1.05), (0.205, γ 1.00); públicos 0.009714, 0.010141, 0.009284). Terna propuesta: **03 + 04 + 05**, E[MAE privado del mejor] 0.01025. Nivel de octubre ≈ 0.2008. Solo la cambia una forma mejor que 019 (R11).
 2. **Código de los finales en `main`** antes del vie 4 dic, 5:00 pm: PR `release` de `develop` a `main` (lo fusiona el humano). Después, el humano marca 03, 04 y 05 en Kaggle.
-3. **Nivel desde los datos (ficha 200, R17):** es la única palanca que queda. Vara: error ≤ 1.5 % en cada mes sin ver su `TARGET`, julio incluido.
+3. **Modelo terminado (R17, R18):** el ranking público está agotado y el nivel no se predice desde las variables (julio: −35 %). El tiempo va al código en `main`, al MVP y a la presentación.
 4. **No gastar envíos en el nivel ni en semillas** (ficha 010; R16: 9 semillas valen ≈ 0.000001).
 5. **Forma 019 congelada** (R15, R16): `pipeline.py` (`validar 019`, `enviar … 019 γ`). La cola está cerrada salvo el material de la presentación (065, 151, 187). Respuestas del revisor: [`respuestas-revisor.md`](respuestas-revisor.md).
 6. **Presentación:** panel de clientes (ficha 018, hallazgos de la 170), por qué julio es raro, la columna 100 y la validación sin fuga. Guía: [`../evento/storytelling.md`](../evento/storytelling.md).
@@ -48,3 +48,4 @@
 | 3 dic, 01:30–02:00 | Envíos 04 y 05; terna 03 + 04 + 05; fichas 101, 151, 170 y `banco019` no aprobadas; forma 019 congelada | [R02](experimentos/R02-columna-100-y-sondeo.md), [R03](experimentos/R03-finales.md), [R12–R15](respuestas-revisor.md) |
 | 3 dic, 11:30 | Revisor: finales reproducibles desde `develop`; `ens019` y "9 semillas" descartados; cola cerrada | [R16](respuestas-revisor.md) |
 | 3 dic, 11:45 | Revisor: el ranking público está agotado (ni con las 6 tasas públicas se mejora la terna); la única palanca es el nivel desde los datos | [R04](experimentos/R04-valor-de-la-informacion.md) |
+| 3 dic, 12:00 | Revisor: la ficha 200 no cumple la vara de R17 (EMQ propio: julio −36.6 %); modelo terminado; predicción del privado registrada | [R18](respuestas-revisor.md), [registro](../../envios/registro.md) |
