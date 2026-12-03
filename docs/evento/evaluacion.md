@@ -33,6 +33,22 @@ Consecuencia práctica: con solo 6 perfiles en el ranking público, ese puntaje 
 - Presentación ejecutiva y preguntas.
 - **Los criterios y pesos no están publicados.**
 
+## Jurados anunciados
+
+Publicados en el LinkedIn del evento ("Meet the judges", fines de noviembre de 2026). La lista puede estar incompleta: las bases hablan de 9 jurados de semifinal (3 por sala) y de 5 + 1 sorpresa en la final.
+
+| Fase | Jurado | Perfil |
+|---|---|---|
+| Semifinal | Raúl Mogollón | Riesgos y cumplimiento, más de 20 años. Comité de Riesgos de la Asociación de Bancos del Perú. ISO 31000 y 37301. |
+| Semifinal | Maria Emilia Arias Condori | Ciencia de datos e IA aplicadas a auditoría (Pacífico Seguros, APOYO Consultoría). Docente de analítica financiera. |
+| Semifinal | Victor Racsó Galván Oyola | Programación competitiva (dos veces finalista mundial del ICPC). Magíster en Computación (UNICAMP). Data Science. |
+| Semifinal | Miguel Antonio Zevallos Castillo | Más de 10 años en riesgo de crédito corporativo y financiamiento inmobiliario. |
+| Gran Final | Luis Eduardo San Martin | Data Science en el Banco Mundial. Evaluación de impacto y ciencia abierta. |
+| Gran Final | Ana Silvonio | Gerente de IA y Data en Indra. Directora de She Leads Data. |
+| Gran Final | Omar F. | Senior Software Engineer en BBVA Perú. Full stack, ex-CTO. |
+
+Lectura del equipo (inferencia, no regla): la semifinal tiene perfil de **riesgo de crédito y auditoría** más uno de **algoritmos**. Conviene explicar el modelo con lenguaje de riesgo (calibración, estabilidad entre meses, sesgos) y mostrar código limpio y reproducible. La final mezcla **impacto**, **IA en empresa** e **ingeniería**: historia de negocio clara y una solución que se vea usable.
+
 ## Cómo prepararnos mientras no haya rúbrica
 
 Esto es criterio del equipo, no una regla oficial. Se basa en el formato anunciado (semifinal "técnica", final "ejecutiva"):
