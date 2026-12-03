@@ -45,3 +45,15 @@ Dos ABC con los mismos priors de T y τ y las mismas observaciones: Mγ (γ ~ N(
 |---|---|---|---|---|
 | `envio-04.csv` | `pipeline.py enviar envios/envio-04.csv 0.195 019 1.05` | `8ac6e21e…` | OK | 0.195 |
 | `envio-05.csv` | `pipeline.py enviar envios/envio-05.csv 0.205 019 1.00` | `f35700cc…` | OK | 0.205 |
+
+## Predicción registrada antes de subir 04 y 05 (3 dic)
+
+Pregunta que responden: **¿el nivel de octubre está por debajo o por encima de 0.200?** Posterior actual (3 observaciones): T 0.191–0.209, mediana 0.200.
+
+| Envío | MAE público esperado (p05 / p25 / mediana / p75 / p95) | Lectura |
+|---|---|---|
+| `envio-04` (0.195, γ 1.05) | 0.0075 / 0.0088 / 0.0098 / 0.0108 / 0.0122 | < 0.0091 → T ≈ 0.1986; > 0.0104 → T ≈ 0.2014 |
+| `envio-05` (0.205, γ 1.00) | 0.0076 / 0.0087 / 0.0096 / 0.0105 / 0.0118 | < 0.0091 → T ≈ 0.2011; > 0.0102 → T ≈ 0.1988 |
+| Signo de MAE(04) − MAE(05) | P(negativo) = 0.48 | Negativo → T ≈ 0.1988 · positivo → T ≈ 0.2011 |
+
+Un valor fuera de p05–p95 en cualquiera de los dos sería una sorpresa: indicaría que el modelo generativo del ABC (forma 019 × nivel × γ + ruido) no describe bien octubre.
