@@ -15,7 +15,7 @@ Todas las horas son **hora de Perú (UTC−5)**. Fuentes en [`../fuentes.md`](..
 | Jue 3 dic | Último día de ponencias (agenda por confirmar) | Guía 01 |
 | **Vie 4 dic, 6:00 pm** | **Cierre de envíos en Kaggle.** Antes de esa hora hay que elegir hasta 3 envíos finales | Bases, Kaggle |
 | Vie 4 dic, 7:00 pm | Se evalúan los envíos contra el 70 % privado y se anuncian hasta 30 semifinalistas (10 por reto) | Bases |
-| **Sáb 5 dic** | Construcción, semifinal técnica y Gran Final presenciales en FIEECS – UNI, Lima | Bases |
+| **Sáb 5 dic** | Construcción, semifinal técnica y Gran Final presenciales en FIEECS – UNI (Pabellón Central, Av. Túpac Amaru 210, Rímac) | Bases, Luma |
 
 ## Sábado 5 de diciembre (día presencial)
 

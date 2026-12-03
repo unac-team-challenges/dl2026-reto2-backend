@@ -49,6 +49,14 @@ Publicados en el LinkedIn del evento ("Meet the judges", fines de noviembre de 2
 
 Lectura del equipo (inferencia, no regla): la semifinal tiene perfil de **riesgo de crédito y auditoría** más uno de **algoritmos**. Conviene explicar el modelo con lenguaje de riesgo (calibración, estabilidad entre meses, sesgos) y mostrar código limpio y reproducible. La final mezcla **impacto**, **IA en empresa** e **ingeniería**: historia de negocio clara y una solución que se vea usable.
 
+## Pistas de la organización (Instagram y Luma)
+
+Ninguna es una rúbrica, pero dicen qué esperan:
+
+- El taller de storytelling (27 nov) se anunció como clave "para presentar nuestras soluciones de forma clara y convincente ante el jurado" y "para preparar tu pitch de la Gran Final" (Instagram, 26 nov). **La final es un pitch.**
+- La página del evento en Luma dice que los equipos deben "desarrollar soluciones innovadoras y presentarlas ante un jurado en la Gran Final". Recomienda combinar perfiles de datos con perfiles de negocio, producto o diseño.
+- La postulación pedía una propuesta inicial de hasta 300 palabras sobre el problema y la idea de solución. Era del formato de "tracks", anterior a los retos; no hay señal de que se evalúe.
+
 ## Cómo prepararnos mientras no haya rúbrica
 
 Esto es criterio del equipo, no una regla oficial. Se basa en el formato anunciado (semifinal "técnica", final "ejecutiva"):
