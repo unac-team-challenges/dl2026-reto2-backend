@@ -4,6 +4,16 @@ Uso (desde la raíz del repo):
     .venv/bin/python modelo/pipeline.py validar            # tabla de MAE por mes
     .venv/bin/python modelo/pipeline.py enviar envios/envio-01.csv
     .venv/bin/python modelo/pipeline.py enviar envios/envio-02.csv 0.200   # nivel fijo
+    .venv/bin/python modelo/pipeline.py validar 019                        # forma 019 (ficha R01)
+    .venv/bin/python modelo/pipeline.py enviar envios/x.csv 0.200 019
+    .venv/bin/python modelo/pipeline.py enviar envios/x.csv 0.200 019 0.90   # con contraste γ (ficha 011)
+
+Con contraste γ, la tasa es nivel · f^γ / media(f^γ), con la media ponderada por los clientes de prueba de cada
+perfil: el nivel pasa a ser la tasa media de octubre, en las mismas unidades que el ABC de las fichas 011 y R01.
+Sin γ, la tasa es nivel · f (unidades de envio-01 y envio-02).
+
+Formas: "v1" (por defecto) = 0.5 LightGBM + 0.5 histórica. "019" = LightGBM entrenado sin julio y
+0.5 LightGBM + 0.5 histórica corregida por composición (fichas 014 y R01).
 
 La misma función `predecir` produce la validación y el envío.
 """
@@ -40,19 +50,30 @@ def matriz(df: pd.DataFrame, cats: list[str]) -> pd.DataFrame:
     return X
 
 
-def predecir(hist: pd.DataFrame, obj: pd.DataFrame, cats: list[str]) -> tuple[pd.Series, float]:
+def predecir(hist: pd.DataFrame, obj: pd.DataFrame, cats: list[str], forma_id: str = "v1") -> tuple[pd.Series, float]:
     """Devuelve (forma relativa por perfil para `obj`, nivel estimado). `obj` necesita la columna P."""
+    assert forma_id in ("v1", "019"), f"forma desconocida: {forma_id}"
     nivel_mes = hist.groupby("FECHA").TARGET.mean()
     tasa = hist.pivot_table(index="P", columns="FECHA", values="TARGET", aggfunc="mean")
     forma_hist = (tasa / nivel_mes).mean(axis=1)
 
     Xh, Xo = matriz(hist, cats), matriz(obj, cats)
     Xo = Xo.astype({c: pd.CategoricalDtype(Xh[c].cat.categories) for c in cats})
-    p = np.mean([lgb.LGBMClassifier(**LGBM, random_state=s).fit(Xh, hist.TARGET).predict_proba(Xo)[:, 1]
-                 for s in SEMILLAS], axis=0)
+    Xf, yf = Xh, hist.TARGET
+    if forma_id == "019":  # LightGBM no aprende el nivel atípico de julio
+        sin_julio = (hist.FECHA != JULIO).to_numpy()
+        Xf, yf = Xh[sin_julio], hist.TARGET[sin_julio]
+    modelos = [lgb.LGBMClassifier(**LGBM, random_state=s).fit(Xf, yf) for s in SEMILLAS]
+    p = np.mean([m.predict_proba(Xo)[:, 1] for m in modelos], axis=0)
     forma_lgbm = pd.Series(p, index=obj.index).groupby(obj.P).mean() / p.mean()
 
-    forma = PESO_LGBM * forma_lgbm + (1 - PESO_LGBM) * forma_hist.reindex(forma_lgbm.index)
+    base = forma_hist
+    if forma_id == "019":  # histórica × (composición predicha del objetivo / del mes fuente), por perfil
+        ph = np.mean([m.predict_proba(Xh)[:, 1] for m in modelos], axis=0)
+        d = pd.DataFrame({"p": ph, "P": hist.P.to_numpy(), "F": hist.FECHA.to_numpy()})
+        comp_mes = d.pivot_table(index="P", columns="F", values="p", aggfunc="mean") / d.groupby("F").p.mean()
+        base = ((tasa / nivel_mes) / comp_mes).mean(axis=1) * forma_lgbm
+    forma = PESO_LGBM * forma_lgbm + (1 - PESO_LGBM) * base.reindex(forma_lgbm.index)
     nivel = nivel_mes.drop(JULIO, errors="ignore").mean()
     return forma, nivel
 
@@ -66,14 +87,14 @@ def cargar():
     return tr.dropna(subset=["P"]), te, cats
 
 
-def validar() -> None:
+def validar(forma_id: str = "v1") -> None:
     tr, _, cats = cargar()
     meses = sorted(tr.FECHA.unique())
     filas = []
     for objetivo in [m for m in meses if m != JULIO]:
         fuente = tr[tr.FECHA != objetivo]
         obj = tr[tr.FECHA == objetivo]
-        forma, nivel = predecir(fuente, obj, cats)
+        forma, nivel = predecir(fuente, obj, cats, forma_id)
         real = obj.groupby("P").TARGET.mean()
         filas.append(dict(objetivo=objetivo, nivel_real=obj.TARGET.mean(), nivel_est=nivel,
                           mae=(forma * nivel - real).abs().mean(),
@@ -82,7 +103,7 @@ def validar() -> None:
     print(pd.DataFrame(filas).round(4).to_string(index=False))
 
 
-def enviar(ruta: str, nivel_fijo: float | None = None) -> None:
+def enviar(ruta: str, nivel_fijo: float | None = None, forma_id: str = "v1", gamma: float | None = None) -> None:
     tr, te, cats = cargar()
     mapa = pd.read_csv(f"{DATOS}/mapa_perfiles_reto2.csv")
     te = te.merge(mapa, on="ID_REGISTRO", how="left", validate="one_to_one").rename(columns={"ID_PERFIL": "P"})
@@ -90,9 +111,12 @@ def enviar(ruta: str, nivel_fijo: float | None = None) -> None:
     acuerdo = (perfil(te) == te.P).mean()
     assert acuerdo > 0.999, f"la regla de perfiles no coincide con el mapa ({acuerdo:.4%})"
 
-    forma, nivel = predecir(tr, te, cats)
+    forma, nivel = predecir(tr, te, cats, forma_id)
     if nivel_fijo is not None:
         nivel = nivel_fijo
+    if gamma is not None:  # unidades del ABC: media ponderada por clientes de prueba = nivel
+        fg = forma ** gamma
+        forma = fg / fg.reindex(te.P).mean()
     tasa = (forma * nivel).clip(0, 1).reindex([f"P{i:02d}" for i in range(1, 21)])
     assert tasa.notna().all(), "falta algún perfil"
     out = pd.DataFrame({"ID_PERFIL": tasa.index, "TASA_ESTIMADA": tasa.map(lambda x: f"{x:.6f}")})
@@ -102,10 +126,11 @@ def enviar(ruta: str, nivel_fijo: float | None = None) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["validar"]:
-        validar()
-    elif sys.argv[1:2] == ["enviar"] and len(sys.argv) in (3, 4):
-        enviar(sys.argv[2], float(sys.argv[3]) if len(sys.argv) == 4 else None)
+    if sys.argv[1:2] == ["validar"] and len(sys.argv) in (2, 3):
+        validar(*sys.argv[2:3])
+    elif sys.argv[1:2] == ["enviar"] and len(sys.argv) in (3, 4, 5, 6):
+        enviar(sys.argv[2], float(sys.argv[3]) if len(sys.argv) >= 4 else None, *sys.argv[4:5],
+               *(float(x) for x in sys.argv[5:6]))
     else:
         print(__doc__)
         sys.exit(2)
