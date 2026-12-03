@@ -2,7 +2,7 @@
 
 **Lee esto primero.** Una sola pantalla con el estado. El detalle está en los archivos enlazados: ábrelos solo si los necesitas.
 
-## Estado al 3 dic 2026, 12:00 (hora de Perú)
+## Estado al 3 dic 2026, 11:50 (hora de Perú)
 
 | Qué | Valor |
 |---|---|
@@ -48,4 +48,4 @@
 | 3 dic, 01:30–02:00 | Envíos 04 y 05; terna 03 + 04 + 05; fichas 101, 151, 170 y `banco019` no aprobadas; forma 019 congelada | [R02](experimentos/R02-columna-100-y-sondeo.md), [R03](experimentos/R03-finales.md), [R12–R15](respuestas-revisor.md) |
 | 3 dic, 11:30 | Revisor: finales reproducibles desde `develop`; `ens019` y "9 semillas" descartados; cola cerrada | [R16](respuestas-revisor.md) |
 | 3 dic, 11:45 | Revisor: el ranking público está agotado (ni con las 6 tasas públicas se mejora la terna); la única palanca es el nivel desde los datos | [R04](experimentos/R04-valor-de-la-informacion.md) |
-| 3 dic, 12:00 | Revisor: la ficha 200 no cumple la vara de R17 (EMQ propio: julio −36.6 %); modelo terminado; predicción del privado registrada | [R18](respuestas-revisor.md), [registro](../../envios/registro.md) |
+| 3 dic, 11:50 | Revisor: la ficha 200 no cumple la vara de R17 (EMQ propio: julio −36.6 %); modelo terminado; predicción del privado registrada | [R18](respuestas-revisor.md), [registro](../../envios/registro.md) |

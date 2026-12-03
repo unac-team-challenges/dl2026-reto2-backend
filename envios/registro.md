@@ -10,7 +10,7 @@ Una fila por envío. Instrucciones en [`../docs/metodologia/envios.md`](../docs/
 | 04 | 2026-12-03 01:27 (PET) | `envio-04.csv` | `envio-04` / `98b69cb` | Forma 019, nivel 0.195, γ 1.05 (unidades del ABC). Cobertura del trío (fichas R01 y R02) | `mae_nivel_real` 0.0046 / 0.0097 / 0.0052 | 0.010141 | Candidato |
 | 05 | 2026-12-03 01:27 (PET) | `envio-05.csv` | `envio-05` / `98b69cb` | Forma 019, nivel 0.205, γ 1.00 (unidades del ABC). Cobertura del trío (fichas R01 y R02) | `mae_nivel_real` 0.0046 / 0.0097 / 0.0052 | 0.009284 | Candidato |
 
-## Predicción registrada del ranking privado (fila 322, 3 dic 11:55 PET)
+## Predicción registrada del ranking privado (fila 322, 3 dic 11:50 PET)
 
 Se escribió antes de que Kaggle revele el privado (vie 4 dic, 7:00 pm), para poder contrastarla después. Viene del posterior del ABC de R03 (2 069 sorteos, 5 observaciones públicas):
 
