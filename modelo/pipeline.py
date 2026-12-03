@@ -3,6 +3,7 @@
 Uso (desde la raíz del repo):
     .venv/bin/python modelo/pipeline.py validar            # tabla de MAE por mes
     .venv/bin/python modelo/pipeline.py enviar envios/envio-01.csv
+    .venv/bin/python modelo/pipeline.py enviar envios/envio-02.csv 0.200   # nivel fijo
 
 La misma función `predecir` produce la validación y el envío.
 """
@@ -80,7 +81,7 @@ def validar() -> None:
     print(pd.DataFrame(filas).round(4).to_string(index=False))
 
 
-def enviar(ruta: str) -> None:
+def enviar(ruta: str, nivel_fijo: float | None = None) -> None:
     tr, te, cats = cargar()
     mapa = pd.read_csv(f"{DATOS}/mapa_perfiles_reto2.csv")
     te = te.merge(mapa, on="ID_REGISTRO", how="left", validate="one_to_one").rename(columns={"ID_PERFIL": "P"})
@@ -89,6 +90,8 @@ def enviar(ruta: str) -> None:
     assert acuerdo > 0.999, f"la regla de perfiles no coincide con el mapa ({acuerdo:.4%})"
 
     forma, nivel = predecir(tr, te, cats)
+    if nivel_fijo is not None:
+        nivel = nivel_fijo
     tasa = (forma * nivel).clip(0, 1).reindex([f"P{i:02d}" for i in range(1, 21)])
     assert tasa.notna().all(), "falta algún perfil"
     out = pd.DataFrame({"ID_PERFIL": tasa.index, "TASA_ESTIMADA": tasa.map(lambda x: f"{x:.6f}")})
@@ -100,8 +103,8 @@ def enviar(ruta: str) -> None:
 if __name__ == "__main__":
     if sys.argv[1:2] == ["validar"]:
         validar()
-    elif sys.argv[1:2] == ["enviar"] and len(sys.argv) == 3:
-        enviar(sys.argv[2])
+    elif sys.argv[1:2] == ["enviar"] and len(sys.argv) in (3, 4):
+        enviar(sys.argv[2], float(sys.argv[3]) if len(sys.argv) == 4 else None)
     else:
         print(__doc__)
         sys.exit(2)
