@@ -38,4 +38,13 @@ Después de subir, registrarlo en [`../../envios/registro.md`](../../envios/regi
 - Semifinal técnica ante 3 jurados.
 - Si pasamos: presentación ejecutiva y preguntas en la Gran Final.
 
-El formato de la presentación (duración, plantilla, archivo) **no está publicado**. Actualizar aquí cuando se publique.
+Lo que ya se sabe de la presentación:
+
+| Qué | Detalle | Fuente |
+|---|---|---|
+| Duración del pitch | **7 minutos**, con hilo Problema → Solución → Impacto. | Taller de storytelling, 27 nov ([`storytelling.md`](storytelling.md)) |
+| MVP | Hay que construir un **MVP** (producto mínimo viable) en la fase de construcción. | Administrador, jue 3 dic ([`evaluacion.md`](evaluacion.md)) |
+| Fase inicial | **Solo diapositivas** sobre el modelo. | Administrador, jue 3 dic |
+| Rúbrica | Llega el **vie 4 dic**, junto con las bases. | Administrador, jue 3 dic |
+
+La plantilla y el archivo de la presentación **no están publicados**. Actualizar aquí cuando llegue la rúbrica.

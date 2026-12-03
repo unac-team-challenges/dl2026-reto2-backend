@@ -13,6 +13,7 @@ Todas las horas son **hora de Perú (UTC−5)**. Fuentes en [`../fuentes.md`](..
 | Mar 1 dic | Taller "IA para MVPs" (virtual) | Guía 01, sitio oficial |
 | Mié 2 dic | Taller "Gobierno de datos" (virtual) | Guía 01, sitio oficial |
 | Jue 3 dic | Último día de ponencias (agenda por confirmar) | Guía 01 |
+| Vie 4 dic (hora sin precisar) | La organización comparte la **rúbrica** junto con las bases | Administrador, canal interno (jue 3 dic) |
 | **Vie 4 dic, 6:00 pm** | **Cierre de envíos en Kaggle.** Antes de esa hora hay que elegir hasta 3 envíos finales | Bases, Kaggle |
 | Vie 4 dic, 7:00 pm | Se evalúan los envíos contra el 70 % privado y se anuncian hasta 30 semifinalistas (10 por reto) | Bases |
 | **Sáb 5 dic** | Construcción, semifinal técnica y Gran Final presenciales en FIEECS – UNI (Pabellón Central, Av. Túpac Amaru 210, Rímac) | Bases, Luma |
@@ -34,4 +35,4 @@ La hora exacta de la semifinal y de la final no está publicada.
 | Mié 2 dic | Repo listo, datos descargados, EDA y validación temporal definida. Primer envío base. |
 | Jue 3 dic | Modelo calibrado e iteraciones. Registrar cada envío en [`../../envios/registro.md`](../../envios/registro.md). |
 | Vie 4 dic, antes de las 5:00 pm | Elegir los 3 envíos finales en Kaggle, con su código etiquetado en `main`. Dejar 1 hora de margen. |
-| Vie 4 dic, noche | Si clasificamos: preparar la presentación ejecutiva y el plan del sábado. |
+| Vie 4 dic, noche | Si clasificamos: leer la rúbrica, preparar las diapositivas del modelo (fase inicial), el pitch de 7 minutos y el plan del MVP para el sábado. |

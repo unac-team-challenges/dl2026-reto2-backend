@@ -6,8 +6,9 @@ Busca tu pregunta y abre solo el archivo indicado.
 |---|---|---|
 | ¿Qué fechas hay? ¿Cuándo cierra Kaggle? | [`evento/calendario.md`](evento/calendario.md) | 4 dic, 6:00 pm, semifinal, final, UNI, talleres |
 | ¿Qué se puede y qué no? | [`evento/reglas.md`](evento/reglas.md) | equipo, 10 envíos, 3 finales, código, datos, privado, premios |
-| ¿Cómo nos califican? | [`evento/evaluacion.md`](evento/evaluacion.md) | MAE, 6/14 perfiles, top 10, jurados, rúbrica |
+| ¿Cómo nos califican? | [`evento/evaluacion.md`](evento/evaluacion.md) | MAE, 6/14 perfiles, top 10, jurados, rúbrica (vie 4 dic), respuesta de la organización, MVP |
 | ¿Qué hay que entregar y en qué formato? | [`evento/entregables.md`](evento/entregables.md) | CSV, ID_PERFIL, TASA_ESTIMADA, 6 decimales, presentación |
+| ¿Cómo armamos el pitch y las diapositivas? | [`evento/storytelling.md`](evento/storytelling.md) | 7 minutos, Problema → Solución → Impacto, audiencia, gráficos, KPIs, color |
 | ¿De qué trata el reto 2? | [`reto-2/enunciado.md`](reto-2/enunciado.md) | 20 perfiles, matriz, octubre, calibración, estrategia |
 | ¿Qué datos hay y qué significa cada variable? | [`reto-2/datos.md`](reto-2/datos.md) | descarga, columnas, TARGET, _ENT, _RCC, calidad |
 | ¿En qué estado está el modelo? ¿Qué se probó y qué sigue? | [`investigacion/README.md`](investigacion/README.md) | estado, mejor envío, nivel, forma, cola, experimentos, validación |
