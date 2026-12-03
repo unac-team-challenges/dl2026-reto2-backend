@@ -87,3 +87,21 @@ topA = np.argsort(mp[A].mean(0))[:40]
 vA, cA = min((mp[A][:, list(c)].min(1).mean(), c) for c in itertools.combinations(topA, 3))
 print(f"control A/B: trío elegido en A {[cand[i] for i in cA]} -> A {vA:.5f} | B {mp[~A][:, list(cA)].min(1).mean():.5f} "
       f"| (0.200, 1.0) en B {mp[~A][:, i1].mean():.5f} | trío solo de nivel en B {mp[~A][:, solo_L].min(1).mean():.5f}")
+
+# Ficha 013: regla de decisión del sondeo (0.200, γ_env 0.90), fijada ANTES de subirlo.
+# Por tramo del MAE público observado: el trío a elegir (elegido en A) y su E[min MAE privado] (medido en B).
+s3 = 0.2 * g(0.90)[0]
+print(f"cota triangular |ΔMAE público| ≤ {np.sort(np.abs(s3 - 0.2 * f))[-6:].mean():.5f}")
+m3 = np.abs(s3[S] - np.take_along_axis(r, S, 1)).mean(1)
+cortes = np.quantile(m3, [0, 0.2, 0.4, 0.6, 0.8, 1])
+tot = 0.0
+for i in range(5):
+    sel = (m3 >= cortes[i]) & (m3 <= cortes[i + 1])
+    a, b = sel & A, sel & ~A
+    topA = np.argsort(mp[a].mean(0))[:25]
+    v, c = min((mp[a][:, list(t)].min(1).mean(), t) for t in itertools.combinations(topA, 3))
+    vb = mp[b][:, list(c)].min(1).mean()
+    tot += vb * b.sum()
+    print(f"MAE público {cortes[i]:.4f}–{cortes[i + 1]:.4f} | γ mediana {np.median(gam[sel]):.2f} | trío "
+          f"{[(float(L), float(G)) for L, G in (cand[j] for j in c)]} | B {vb:.5f}")
+print(f"E[min MAE privado] con sondeo y regla: {tot / (~A).sum():.5f} (sin sondeo, trío fijo en B: {mp[~A][:, list(cA)].min(1).mean():.5f})")
