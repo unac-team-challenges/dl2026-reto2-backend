@@ -3,15 +3,19 @@
 Columnas: LOMO = promedio may/jun/ago; Adelante = promedio de los 3 pliegues hacia adelante; Δ = promedio de los
 6 pliegues menos v1-mezcla; Gana = pliegues (de 6) en que mejora a v1-mezcla. Veredicto:
   pasa = Δ < −0.0003 y gana ≥ 5/6 · mezcla = Δ < 0 y gana ≥ 4/6 · ruido/peor = resto.
-Uso: .venv/bin/python modelo/experimentos/banco_resumen.py [--md]
+Uso: .venv/bin/python modelo/experimentos/banco_resumen.py [--md] [csv] [variante_base tipo_base]
+  (por defecto datos/cache/banco.csv con base v1 mezcla; para el banco 019: datos/cache/banco019.csv v019 comp_mezcla)
 """
 import sys
 
 import pandas as pd
 
-d = pd.read_csv("datos/cache/banco.csv").drop_duplicates(["variante", "pliegue", "tipo"], keep="last")
+args = [a for a in sys.argv[1:] if a != "--md"]
+RUTA = args[0] if args else "datos/cache/banco.csv"
+BASE = tuple(args[1:3]) if len(args) >= 3 else ("v1", "mezcla")
+d = pd.read_csv(RUTA).drop_duplicates(["variante", "pliegue", "tipo"], keep="last")
 t = d.pivot_table(index=["variante", "tipo"], columns="pliegue", values="mae")
-base = t.loc[("v1", "mezcla")]
+base = t.loc[BASE]
 lomo = [c for c in t.columns if c.startswith("lomo")]
 adel = [c for c in t.columns if c.startswith("adel")]
 r = pd.DataFrame({"LOMO": t[lomo].mean(axis=1), "Adelante": t[adel].mean(axis=1),
