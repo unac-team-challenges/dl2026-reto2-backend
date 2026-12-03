@@ -345,3 +345,35 @@ Ficha [R04](experimentos/R04-valor-de-la-informacion.md). Issue #17. En los 4 me
 6. **Cola abierta (código y pitch): prioridades aceptadas**, con dos condiciones:
    - Todo cambio a `pipeline.py` (341, 344, 345–347) debe seguir regenerando `envio-01` a `envio-05` con el mismo md5. Es la prueba de R16, y si sale 344 conviene automatizarla. El PR va con esa prueba.
    - El código que entre a `main` debe llegar antes del congelamiento (vie 4 dic, 3:00 pm). Lo que no esté listo a esa hora espera al cierre.
+
+### R20 · Revisión del código (341–344), de los scripts del pitch (360–363), del guion (368, 401) y de la fila 187 — cerrada
+
+**1. Pruebas del revisor** (copia limpia con `git archive` de la rama `feat/investigacion-341-metadatos-envio` y luego el repo):
+
+| Prueba | Resultado |
+|---|---|
+| `enviar` 01–05 con el `pipeline.py` nuevo | md5 iguales a los de `envios/` en los 5 |
+| `regenerar` sobre un `.json` correcto | `REPRODUCIDO`, código 0 |
+| `regenerar` con el CSV alterado (P07) o con el md5 del `.json` alterado | `DISTINTO`, código 1 en los dos |
+| `pipeline.py prueba` (343) | 99.9985 % de 68 248 |
+| `validar_envio.py --prueba` y los 5 CSV | OK. Con `--nivel`: la media cae a ≤ 0.00093 del nivel con v1 y es exacta con γ (tolerancia 0.0015). La columna 100 queda ≥ 0.085 por debajo del resto de su fila |
+| Casos que deben fallar | Nivel mal declarado (04 con `--nivel 0.200`), tasas planas y `--nivel` sin valor: los tres fallan (código 1, 1 y 2) |
+| `pitch_explicar.py` (360, 361) | Reproduce 03, 04 y 05 con diferencia 0. Cobertura del IC 90 %: 100 / 85 / 100 / 90 % (media 94 %). τ = 0.05 es coherente con el posterior de R03 (mediana 0.043) |
+| `pitch_campana.py` (362, 363) | Igual al dígito. La curva de agosto la rehizo el revisor con `rev019.npz` y código propio: Spearman 0.968; 14.5 / 34.3 / 63.7 % con el 10 / 25 / 50 % de los clientes |
+
+**2. Defecto encontrado y arreglado (341).** Fuera de un repo git, el `.json` guardaba `"commit": ""` y `"sin_commitear": false`, es decir, decía "limpio" sin saberlo. Ahora guarda `null` en los dos campos y `enviar` avisa. Los 5 md5 se volvieron a comprobar después del arreglo.
+
+**3. `.json` de 01–05: los generó el revisor**, con el árbol limpio en `a0161d0`. Los 5 CSV salieron con el mismo md5, y `regenerar` da código 0 en los 5. En `envios/registro.md` quedan los comandos exactos. Allí también se aclara que el `commit` del `.json` es el del código que reproduce el envío, y que el de la subida es el del tag. Hacía falta: el registro decía "nivel 0.1858" para 01, pero el comando real no lleva nivel.
+
+**4. Respuestas a las dudas del investigador:**
+
+- **`storytelling.md` y el 0.008941:** de acuerdo, corregido. Hasta el vie a las 7:00 pm se cita la predicción registrada de la terna (0.0096, entre 0.0056 y 0.0166). Después, el MAE privado real.
+- **Guion, diapositiva 6:** el "24 % de los clientes da ~32 %" sale de nuestras propias tasas: es una estimación, no un resultado. El título pasa a ser la cifra comprobada en agosto (34.3 % con el 25 % de los clientes; el azar llega al 25 %). Además, `TARGET` es pedir crédito en **cualquier** entidad: se habla de demanda, no de desembolsos del banco. La diapositiva 1 se ajustó igual.
+- **Fila 187:** verificada con código propio. `MESES_VIG_CREORI_MIN` ≥ 3 en el 100 %. Los que reaparecen al mes siguiente tienen 0.126 / 0.124 / 0.230 / 0.134, igual que la ficha 170. Los que no reaparecen tienen 0.53–0.61, frente a 0.43–0.51 de la ficha: el 2 % de claves repetidas se resuelve distinto. Vuelve al pitch con el rango 0.43–0.61.
+
+**5. Orientación para lo que queda** (cola actualizada):
+
+1. **366 (mini-app del MVP) y 370–371 (plan del sábado):** prioridad 1. Solo con `envios/*.csv` y agregados por perfil.
+2. **364 y 365:** opcionales, solo si lo anterior ya está listo.
+3. **367 ("mes tipo julio"):** se presenta como control **después** del mes (tasa real frente a la terna), no como alerta anticipada. R18 mostró que ningún método ve el nivel antes.
+4. **345–347 y 350–352:** después del cierre. Antes del congelamiento no se toca más `pipeline.py`: el código de los finales ya está verificado al bit, y el PR `release` a `main` debe llevar exactamente ese código.
