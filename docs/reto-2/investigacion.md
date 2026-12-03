@@ -30,7 +30,8 @@ Conclusión: **la forma ya está resuelta, hasta ±0.002**. La brecha con el tec
 
 | Envío | Nivel usado | MAE local | MAE público | Lectura |
 |---|---|---|---|---|
-| 01 | 0.1858 | 0.0112 | **0.0157** | Peor de lo esperado: el nivel de octubre probablemente se desvía 0.012–0.015 |
+| 01 | 0.1858 | 0.0112 | 0.0157 | Peor de lo esperado: el nivel de octubre probablemente se desvía 0.012–0.015 |
+| 02 | 0.200 | — | **0.008941** | Escenario alto confirmado. 1.º del ranking público (3 dic, 21:50) |
 
 **Simulación (agosto como octubre, 38 760 grupos de 6 perfiles):** un MAE público de 0.0157 en el envío 01 solo es compatible con octubre en **17.0–17.5 %** (escenario bajo) o en **19.7–20.5 %** (escenario alto). Con octubre entre 18 y 19 % el MAE esperado sería de 0.006–0.007.
 
@@ -43,11 +44,15 @@ En los escenarios compatibles, la dirección se acierta entre el 99 y el 100 % d
 
 El ranking público usa solo 6 perfiles. Una diferencia de 0.0045 entre lo local y lo público puede ser en parte ruido, pero lo más probable es el nivel. Un envío dice cuánto nos equivocamos, no hacia dónde.
 
+**Nivel de octubre estimado con los envíos 01 y 02:** entre 0.195 y 0.2075, con el valor más probable entre **0.200 y 0.2025**. Se obtiene buscando qué niveles explican a la vez los dos MAE públicos (simulación con la forma de agosto). Con nivel 0.200 el MAE privado esperado es de unos 0.0063, cerca del piso de 0.0058.
+
+**Brecha pendiente:** con el nivel bien puesto, se esperaba un MAE público de ~0.006 y salió 0.0089. Puede ser ruido de los 6 perfiles públicos o que la forma de octubre difiera de la estimada. Con el nivel resuelto, **ahora la forma es la palanca principal** (P2 y P3).
+
 ## 4. Próximos pasos, por prioridad
 
 ### P1. Nivel de octubre (el que más pesa)
 
-1. **Envío 02: misma forma, nivel más alto (≈ 0.200).** La tendencia de los meses normales sube (18.2 → 18.2 → 19.4 %).
+1. ~~**Envío 02: misma forma, nivel más alto (≈ 0.200).**~~ Hecho: MAE público 0.008941. Octubre está en 0.195–0.2075. La tendencia de los meses normales sube (18.2 → 18.2 → 19.4 %).
    - Si el MAE público baja a menos de 0.010, octubre está cerca de 20 %.
    - Si sube a más de 0.025, octubre está por debajo (cerca de 17 %).
 2. Con los dos puntos, estimar el nivel que minimiza el MAE público. Un tercer envío confirma el nivel. Máximo 3 envíos dedicados al nivel.
