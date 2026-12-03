@@ -14,6 +14,7 @@ Resumen de las bases oficiales, del sitio y de Kaggle. Si algo choca, **mandan l
 1. Máximo **10 envíos diarios** por equipo.
 2. Las tasas se escriben como decimal entre 0 y 1, con **6 decimales** (las bases piden 6 decimales para las probabilidades).
 3. Al cierre (vie 4 dic, 6:00 pm) cada equipo elige **como máximo 3 envíos**. Si se eligen menos, Kaggle completa con los de mejor puntaje público.
+   La nota final del ranking privado es **la mejor de las finales elegidas** (confirmado por el humano en la competencia, 3 dic). Por eso conviene que las 3 finales cubran escenarios distintos (ficha 011).
 4. Los envíos elegidos deben tener **código reproducible**. Por eso cada envío se registra con el commit exacto que lo genera (ver [`../metodologia/envios.md`](../metodologia/envios.md)).
 5. El ranking de Kaggle es una referencia. La organización elige a los 10 semifinalistas del reto verificando que se cumplan las reglas.
 

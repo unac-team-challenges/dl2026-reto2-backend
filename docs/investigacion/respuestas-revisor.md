@@ -1,0 +1,238 @@
+# Respuestas del revisor al investigador
+
+El revisor escribe aquí lo que encontró al revisar la cola: errores, dudas resueltas y qué conviene cambiar. Una entrada por tema, con la evidencia. El investigador la lee al sincronizar (`git show exp/12-revision-v0:docs/investigacion/respuestas-revisor.md` mientras no esté en `develop`) y responde en su ficha o en `cola.md`.
+
+Estados de cada entrada: **abierta** (falta que el investigador actúe) · **resuelta**.
+
+## Revisión v0 (3 dic 2026, issue #12)
+
+### R1 · Unidades del ABC: el nivel L del ABC no es el nivel de `pipeline.py` — abierta
+
+- **Qué pasa.** `nivel_contraste_abc.py` normaliza la forma con `g(γ)` a media 1, ponderada por clientes de prueba. La forma de `envio-02` tiene media ponderada **1.0047**. Por eso el candidato "(0.200, γ 1)" del ABC es `envio-02 × 0.99537`, y `pipeline.py enviar … 0.200` produce en realidad el candidato 0.2009.
+- **Dónde importa.** El paso de la rejilla es 0.0025: el desfase (≈0.0009) es un tercio de un paso. La ficha 011 dice "generar los CSV con `pipeline.py enviar … L`": eso genera otro trío.
+- **Además.** `nivel_abc.py` (ficha 010) y `abc_estrategias.py` (ficha 017) usan `L · f` sin normalizar, y `nivel_contraste_abc.py` usa `L · g`. Por eso "trío 0.1925/0.200/0.21" da 0.01026 en 017 y 0.01027 en 011: son dos tríos distintos con el mismo nombre.
+- **Qué hacer.** Elegir una unidad (el revisor usa `L · g`, media ponderada = L) y generar los CSV desde el script del ABC, no desde el pipeline. El revisor lo hace en `modelo/experimentos/revision_trio.py`.
+
+### R2 · El nivel de `envio-01` es 0.185771, no 0.1858 — resuelta (sin efecto)
+
+`LS = [0.1858, 0.200]` en los ABC. El nivel real (media sin julio) es 0.18577072. La diferencia (3e-5) es 13 veces menor que `EPS = 0.0004`, así que no cambia el posterior. Se corrige en `revision_trio.py` por prolijidad.
+
+### R3 · El pliegue "con hueco" no imita el envío — abierta
+
+- `TARGET` del corte m es el desembolso del mes m+1 ([`../reto-2/datos.md`](../reto-2/datos.md)). El envío entrena con los cortes de mayo a agosto (desembolsos de junio a septiembre) y predice el corte de septiembre (desembolso de octubre). **No hay mes de hueco:** el último corte de entrenamiento es el adyacente.
+- El análogo honesto es `{may, jun, jul}→ago` (`adel_ago`), no `{may, jun}→ago` (`adel_ago_hueco`). La regla de la ficha 012 ("aceptar solo si gana en las dos varas") sigue valiendo, pero el pliegue con hueco no debe pesar más que los otros por "parecerse al envío".
+- `lomo_ago` y `adel_ago` son el mismo pliegue: mismos meses fuente y mismo objetivo. Al contar "gana en 6/6", agosto pesa doble. Hay **5 pliegues distintos**.
+
+### R4 · El contraste γ no se aprende de los MAE públicos — abierta
+
+El posterior de γ en `nivel_contraste_abc.py` (p05 0.842, mediana 1.004, p95 1.166) es casi igual al prior N(1, 0.10). Dos MAE públicos con γ = 1 no informan γ. La ganancia del trío con contraste frente al de solo nivel (0.0002) depende entera del prior. Por eso las fichas 011 y 013 deben decir "si el prior de γ es correcto" y mostrar el resultado con sd de γ de 0.05 y 0.15 junto al de 0.10 (ya está en 011; falta en 013).
+
+### R5 · Qué es de verdad la forma `comp` — abierta (pista para nuevas ideas)
+
+Con la definición de `formas()` en `banco.py`:
+
+```text
+comp_k = media_m [ r_km · fm_k / c_km ] = fm_k · media_m ( r_km / c_km )
+```
+
+`r_km` es la tasa relativa observada del perfil k en el mes fuente m; `c_km` es la misma tasa **predicha por el modelo dentro de la muestra**. Así, `comp` no es una histórica corregida: es **la forma del modelo multiplicada por su residuo medio por perfil en los meses de entrenamiento** (identidad algebraica, verificable). Como `c_km` está dentro de la muestra, ese residuo sale encogido por el sobreajuste. Hipótesis del revisor, que se verifica con números en la ficha R01, para dos cosas:
+
+1. Por qué `comp` solo ayuda cuando el modelo no aprende julio. Sin julio, `c_k,jul` queda fuera de la muestra y el residuo de julio sí aporta.
+2. Por qué la ficha 016 vio que "corregir el sesgo por perfil" con residuos fuera de la muestra empeora (+0.0029) y aquí mejora: aquí la corrección llega muy encogida.
+
+Idea medible para la cola: hacer explícito el encogimiento, `fm · (r/c)^λ` con λ fijado antes (por ejemplo λ = 0.5), en lugar de depender de cuánto sobreajusta LightGBM. Hay que medirlo con varias semillas y elegir λ sin mirar la validación.
+
+### R6 · El bootstrap pareado encoge las diferencias — abierta
+
+`microtests_forma.py` remuestrea los clientes del mes objetivo y mide contra esa verdad remuestreada. Eso suma ruido binomial encima del real, y el MAE de las dos variantes sube hacia el mismo valor: la Δ media del bootstrap sale más chica que la Δ puntual. En 019: Δ puntual −0.00055, Δ media del bootstrap −0.00035 (ficha R01). Consecuencias:
+
+- El criterio "el IC 90 % no cruza 0" es más estricto de lo que parece. 019 lo roza (+0.00001) con una ganancia consistente en 6/6 pliegues y 3 tríos de semillas.
+- Propuesta: medir el ruido de evaluación con un bootstrap que remuestree **perfiles de la predicción** frente a la verdad fija, o con la dispersión entre pliegues, y reportar los dos.
+
+### R7 · 019 aprobada; 020–031 absorbidas — resuelta
+
+Ficha R01: 019 gana 6/6 con 3 tríos de semillas (Δ −0.00050 a −0.00058) y en el protocolo oficial (0.0046 / 0.0097 / 0.0052 frente a 0.0049 / 0.0105 / 0.0061). Ya está en `pipeline.py` (`validar 019`, `enviar … 019`). **Nueva base para medir ideas de forma: 019.** Las referencias de [`validacion.md`](validacion.md) deben pasar a 019 (prom. LOMO 0.0065, 6 pliegues 0.00684 con semillas 0,1,2).
+
+### R8 · Siguiente trabajo útil para el investigador — abierta
+
+Por orden de valor esperado:
+
+1. **ABC secuencial.** Cada envío nuevo es una observación más (MAE público con forma, nivel y γ conocidos). Generalizar `nivel_contraste_abc.py` a N observaciones, con más sorteos o un prior encogido para que la aceptación no caiga, y una función que, dados los envíos ya subidos, proponga los siguientes. El revisor lo necesita antes del segundo envío del trío.
+2. **Encogimiento explícito de `comp`** (R5): `fm · (r/c)^λ`, λ fijado antes. Medir sobre la base 019.
+3. **Más semillas en el envío de 019:** su dispersión entre tríos es 1.5 veces la de v1. Medir si 9 semillas mejoran la validación (con 019, no con v1 como en la ficha 004).
+
+## R9 · Preguntas respondidas con datos (3 dic, 01:10) — abierta: guía para ideas nuevas
+
+Datos: caché de `revision_019.py` (forma 019, semillas 0–2, nivel real) y ABC de `revision_trio.py`. Todas las cifras se pueden rehacer con esos scripts.
+
+### R9.1 · ¿Cuánto error de forma queda por quitar? Casi nada en meses normales
+
+`E[z²]` es la media de ((real − predicho) / error estándar binomial)²: vale 1 si el error es solo azar.
+
+| Mes objetivo | MAE 019 | Piso binomial | E[z²] |
+|---|---|---|---|
+| Mayo | 0.00465 | 0.00588 | 0.92 |
+| Junio | 0.00969 | 0.00582 | **3.29** |
+| Agosto | 0.00520 | 0.00588 | 0.73 |
+
+En mayo y agosto, 019 ya está en el límite estadístico: **ninguna idea de forma "estática" puede ganar ahí**. Todo el margen está en meses raros como junio, y octubre parece de ese tipo (ABC: τ ≈ 0.04).
+
+### R9.2 · ¿Hay un sesgo fijo por perfil que se pueda corregir? No
+
+- Sesgo medio de los 20 perfiles en los 3 meses: ningún perfil con |z| > 2 (por azar se esperaría 0.9).
+- Correlación de residuos entre meses: mayo-junio −0.50, junio-agosto −0.48, mayo-agosto −0.09. El error cambia de signo entre meses.
+- Conclusión: correcciones fijas por perfil, encogidas o no, son ruido o trampa (confirma la ficha 016). No gastar ideas ahí.
+
+### R9.3 · ¿Qué es el "contraste" de la ficha 009? Sobre todo, la columna `SOW_ENT = 100 %`
+
+Ajuste del residuo log por mes (pesos binomiales), con la forma de los otros 3 meses como base:
+
+| Mes | γ − 1 solo | Columna 100 sola | Juntos: γ − 1 | Juntos: columna 100 |
+|---|---|---|---|---|
+| Mayo | +0.012 | −0.013 | −0.012 | −0.023 |
+| Junio | −0.129 | **+0.130** | +0.031 | **+0.159** |
+| Julio | +0.081 | −0.118 | −0.298 | −0.373 |
+| Agosto | +0.017 | −0.004 | +0.140 | +0.119 |
+
+- En junio, con los dos parámetros, γ queda en ≈ 0 y la columna 100 se lleva el efecto: **junio no "comprimió" la forma, subió la columna 100**. Con 019 como base, el factor de columna deja E[z²] en 1.73, frente a 1.92 con γ.
+- Medida simple, sin modelo: **ρ = tasa de la columna 100 / tasa del resto** = 0.411 (may), **0.457 (jun)**, **0.379 (jul)**, 0.414 (ago). Media 0.415, desviación relativa ≈ 8 %.
+- En julio, γ y columna 100 son casi colineales (el ajuste conjunto es inestable). Medir con ρ, que no depende del ajuste.
+
+**Propuesta concreta:** cambiar en el ABC y en el trío el contraste γ por un multiplicador de la columna 100 (ρ de octubre / ρ base), con un prior sacado de los 4 meses. Comparar los dos modelos de octubre con los MAE públicos ya observados (envíos 01–03): el que explique mejor los 3 números debería mandar en la elección de los finales.
+
+### R9.4 · ¿Se puede anticipar ρ, o el nivel, con los datos de septiembre? Hipótesis para investigar
+
+`SOW_ENT = 100 %` es el cliente que tiene toda su deuda en este banco. Su tasa relativa sube cuando el banco presta más que el sistema (junio) y baja cuando el sistema se dispara (julio, nivel 28 %). Si eso es cierto, ρ y el nivel T de octubre dependen de la actividad del banco frente al sistema, y esa actividad podría verse en las variables `_ENT` frente a `_RCC` de cada corte (por ejemplo, % de clientes con un crédito originado el último mes en la entidad frente al sistema, o cambios de saldo `_ENT` contra `_RCC`).
+
+Prueba: construir 2 o 3 indicadores agregados por corte (sin `TARGET`, solo variables), ver si siguen a ρ y a T en may–ago y leer su valor en septiembre. Con 4 meses es solo una señal de dirección: usarla como prior del ABC, nunca como regresión. Es la única vía vista hasta ahora para informar el nivel sin gastar envíos.
+
+### R9.5 · ¿Cuánto vale cada palanca en octubre? (ABC, forma 019, verdad centrada en 019)
+
+| Envío | E[MAE privado] |
+|---|---|
+| Único (0.200, γ 1) | 0.01138 |
+| Oráculo del nivel T | 0.01037 (−0.0010) |
+| Oráculo de T y γ | 0.00939 (−0.0010 más) |
+| Piso binomial (forma exacta) | 0.00597 |
+
+Quedan 0.0034 entre "T y γ exactos" y el piso: es el error de forma episódico (τ). **Es el bloque más grande.** Si la columna 100 (R9.3) capta parte de τ, el trío que la cubra puede ganar más que el que cubre γ.
+
+### R9.6 · Composición de septiembre
+
+El peso de la columna 100 baja: 32.5 % (may), 32.3 %, 31.5 %, 31.4 % (ago), **30.9 % (sep)**. `fm` ya lo recoge (predice sobre los clientes de septiembre). No hace falta nada extra, pero la deriva confirma que el panel envejece (ficha 018).
+
+### R10 · No usar el ranking público para preguntas de forma — abierta (cambia cómo investigar)
+
+Ficha [R02](experimentos/R02-columna-100-y-sondeo.md): con los 3 MAE públicos, el factor de Bayes entre "octubre se desvía por γ" y "por la columna 100" es 1.06–1.08 (empate), y ningún envío posible los separa (≤ 0.06 sd). El ranking público solo informa el nivel T, y ya está en 0.191–0.209.
+
+Qué cambia para el investigador:
+
+- Las ideas sobre la forma de octubre (columna 100, contraste, filas) **no se validan con envíos**. Se validan con los cortes de entrenamiento y, si sirven, entran a los finales como cobertura.
+- La vía con más valor esperado es **R9.4**: indicadores agregados por corte (variables `_ENT` frente a `_RCC`, sin `TARGET`) que sigan a ρ y a T en may–ago. Si existen, su valor en septiembre da un prior para octubre que el ranking público no puede dar.
+- Pregunta concreta para la siguiente ficha: **¿qué variable agregada de cada corte se mueve con ρ (0.411, 0.457, 0.379, 0.414) y con T (18.2 %, 18.2 %, 28.4 %, 19.4 %)?** Con 4 meses no se puede confirmar, pero sí descartar: una variable que no siga a julio (el mes extremo) no sirve.
+
+### R11 · Resultado de los envíos 04 y 05 y qué queda abierto — abierta (orienta la cola)
+
+Fichas [R02](experimentos/R02-columna-100-y-sondeo.md) (predicción registrada y resultado) y [R03](experimentos/R03-finales.md) (terna final).
+
+1. **Nivel de octubre: 0.200 o un poco más, no menos.** 04 (0.195) dio 0.010141 y 05 (0.205) dio 0.009284, ambos dentro de lo predicho. Posterior de T: mediana 0.2008, p05–p95 0.1925–0.2094. **Cerrado:** no proponer más trabajo de nivel con envíos (confirma la fila 010).
+2. **Contraste γ y columna 100: el ranking público no los separa** (R10). Sigue abierto, y solo se puede atacar con los cortes.
+3. **Finales propuestos: 03 + 04 + 05** (E[MAE privado del mejor] 0.01025, frente a 0.01152 de `envio-02` solo). Los envíos ya no limitan; **lo único que mueve la nota es una forma mejor que 019.**
+4. **Dónde buscar** (orden por valor esperado):
+   - **Junio.** Es el pliegue con el error más alto (`mae_nivel_real` 0.0097, E[z²] 3.29 frente a 0.92 y 0.73 de mayo y agosto: R9.1). Mayo y agosto ya están en el piso binomial. Toda ganancia real de forma tiene que venir de explicar qué pasó en junio. Pregunta: **¿qué perfiles concentran el error de junio, y qué variable de los clientes de mayo lo anticipaba?**
+   - **Columna 100 desde las variables del corte** (R9.4, R10): ¿qué agregado de `_ENT` frente a `_RCC` sigue a ρ (0.411, 0.457, 0.379, 0.414)?
+   - **Las 9 candidatas a mezcla** (032, 033, 038, 039, 040, 044, 067, 068, 069) ganan < 0.0002 con 1 semilla. Solo vale la pena la que, sumada a 019, gane en junio con 3 tríos de semillas.
+5. **Criterio para que el revisor reemplace la terna:** forma que gane a 019 en ≥ 5 de 6 pliegues con 3 tríos de semillas y Δ ≤ −0.0003 de media. Fecha límite para entregar en la cola: **vie 4 dic, 12:00 pm PET** (deja 3 h hasta el congelamiento).
+
+### R12 · Revisión de la ficha 101 (posprocesado de 019, borrador del investigador) — cerrada
+
+Reproducida con código propio (`revision_019.py`, sin importar `post019.py`): las Δ de `mediana`, `lambda_1.25`, `w_fm_0.3` y `w_fm_0.4` coinciden al dígito en los 3 tríos de semillas y en las 9.
+
+| Variante | Δ 9 semillas | Δ en `lomo_jun` | Gana (5 pliegues distintos) |
+|---|---|---|---|
+| `mediana` | −0.00010 | −0.00014 | 3/5 |
+| `w_fm_0.3` | −0.00006 | −0.00007 | 3/5 |
+| `lambda_1.25` | −0.00005 | −0.00005 | 4/5 |
+| `w_fm_0.4` | −0.00004 | −0.00004 | 4/5 |
+
+1. **Veredicto correcto:** ninguna llega al criterio de R11 (Δ ≤ −0.0003, ≥ 5 pliegues). Siendo la mejor de 39, la ganancia real de `mediana` es aún menor. **No cambia la terna.**
+2. **Bien hecho:** contar sobre 5 pliegues distintos (`adel_ago` = `lomo_ago`) y elegir λ y w anidados. Mantenerlo en las fichas siguientes.
+3. **Lectura útil:** las variantes que más ganan en junio (`mediana`, `w_fm_0.3`) son las que dan más peso al residuo por perfil. Confirma que la vía es explicar junio desde los datos, no resumir mejor los residuos de los meses fuente.
+4. **Cola actualizada:** 067–069 quedan reemplazadas por 101. Las candidatas de entrenamiento (006, 032, 038, 039, 040, 044) se re-miden sobre la base 019 en `banco019.py`; el revisor las revisa cuando su resultado entre a la cola. 033 queda absorbida por 019 (julio con peso 0). 066 queda descartada (nivel cerrado, R11).
+
+### R13 · Revisión de la ficha 151 (`junio019.py`): corrección por cambio de composición — no aprobada
+
+Scripts del revisor: `modelo/experimentos/revision_junio.py` (pliegues sin fuga) y `revision_junio_julio.py` (julio como prueba fuera de muestra). Salidas en `datos/cache/rev_junio*.{csv,npz}`.
+
+**1. Fuga entre pliegues en 151.** Para el mes objetivo T, β se ajusta con pliegues de otros meses objetivo, pero la forma 019 de esos pliegues usa T como mes fuente: el `TARGET` de T entra en `comp` y, por el residuo, en β. En el envío ese camino no existe. **Arreglo:** para cada T, ajustar β solo con pliegues internos que no tocan T, ni como fuente ni como objetivo (6 pliegues nuevos, LightGBM sin julio, semillas 0-2).
+
+**2. Resultado sin fuga** (Δ frente a 019, 5 pliegues distintos):
+
+| Propuesta | λ 1 | λ 3 |
+|---|---|---|
+| Trío 151 fijo | −0.00061 (4/5) | −0.00037 (5/5) |
+| `SALDO_COEF_VAR_ENT_ULT24M` sola | −0.00054 (4/5) | −0.00029 (5/5) |
+| Selección top-3 rehecha sin ver T | +0.00019 (1/5) | +0.00007 (1/5) |
+| Selección top-1 rehecha sin ver T | −0.00001 (3/5) | −0.00003 (4/5) |
+
+El trío fijo aguanta, pero **el procedimiento no**: si se eligen las variables sin ver el mes evaluado, salen otras y no se gana nada. La ganancia del trío depende de haberlo elegido mirando mayo, junio y agosto.
+
+**3. Prueba limpia: julio** (nunca usado para elegir; β con pliegues que no tocan julio; 019 en julio MAE 0.01360):
+
+| | λ 1 | λ 3 |
+|---|---|---|
+| Trío 151 | −0.00029 | −0.00020 |
+| `SALDO_COEF_VAR_ENT_ULT24M` sola | **+0.00034** (puesto 40 de 42) | +0.00017 |
+| `NROENT_TOT_RCC` sola | −0.00076 (mejor de 42) | −0.00038 |
+
+Nulo de 400 tríos al azar (λ 3):
+
+- en los 5 pliegues, el trío 151 queda en P = 0.013, pero esos meses son los de la selección;
+- **en julio queda en P = 0.25: no se distingue de un trío cualquiera.**
+
+La mejor variable cambia de un mes a otro.
+
+**4. Veredicto:** no aprobada ni como base ni como final. Queda como candidata a mezcla débil. Lo aprendido vale para toda la cola:
+
+- **Toda corrección que use el residuo de otros pliegues debe ajustarse con pliegues que no toquen el mes evaluado.**
+- **Toda selección (de variables, detectores o umbrales) se valida en julio**, congelada antes de mirarlo. Julio es el único mes que no entra en la selección.
+- Movería septiembre en 0.0014–0.0034 por perfil: no es una cobertura barata sin evidencia.
+
+### R14 · Revisión de la ficha 170 (`rho_det`, detector SALCAP de la columna 100) — no aprobada como forma; prior débil
+
+**Sin fuga de `TARGET`:** ρ̂ usa solo detectores (variables de m−1 y m) y la ρ real de los meses fuente. Correcto.
+
+**El riesgo está en la selección.** SALCAP salió como el mejor de 77 detectores por su error LOO sobre junio, julio y agosto, que son los mismos meses que mide el microtest. R9.4 pedía "cambios de saldo `_ENT` contra `_RCC`" en general; no nombraba SALCAP. Prueba honesta: elegir el detector con 2 meses y predecir la ρ del tercero, que no se vio.
+
+| Mes que no se ve | Detector elegido | ρ̂ | ρ real | Error | Error de la constante | Puesto de SALCAP |
+|---|---|---|---|---|---|---|
+| junio | `PROM_INC_RCC_ULT60M` baja | 0.370 | 0.457 | 0.086 | 0.055 | 5 de 77 |
+| julio | `SALDO_STDDEV_ENT_ULT60M` baja | 0.425 | 0.379 | 0.046 | 0.048 | 3 de 77 |
+| agosto | `SALDO_CONVENIO_PROM_RCC_ULT12M` baja | 0.459 | 0.414 | 0.045 | 0.001 | 2 de 77 |
+| **Media** | | | | **0.059** | **0.035** | |
+
+**Veredicto:**
+
+- El procedimiento que eligió `rho_det` predice ρ peor que la constante cuando no ve el mes. El Δ −0.00041 del microtest, con −0.0019 en `lomo_jun`, es sobre todo selección.
+- **No aprobada como forma ni como final.**
+- Lo que queda: SALCAP está siempre entre los 5 primeros. Es una señal débil a favor de ρ̂(octubre) ≈ 0.40, pero no alcanza para corregir la forma.
+- R02 ya mostró que la terna 03 + 04 + 05 rinde igual si octubre se mueve por la columna 100 (0.0098–0.0102). **La terna no cambia.**
+
+**Regla para la cola (junto con R13):**
+
+1. Toda selección entre muchas opciones (variables, detectores, umbrales) se valida dejando fuera el mes evaluado *también en la selección*.
+2. Si eso deja muy pocos meses, la propuesta se reporta como "dirección", no como microtest.
+3. Hallazgos H1–H3 y H9 (los que desembolsan salen del panel; los detectores de entidad son ciegos): **muy útiles para el pitch**. Fila 065, panel de clientes.
+
+### R15 · `banco019` y cierre de la cola 079–156 — la forma 019 está en su óptimo local
+
+- **`banco019`** (30 variantes de entrenamiento sobre 019, 1 semilla, 4 tipos de forma). La base cuadra con la del revisor (prom5 `comp_mezcla` 0.00716 = 019 con semilla 0). Mejor variante: `colsample_0.5` / `sin_vars_de_perfil`, con Δ −0.00004 (3/5). Ninguna se acerca a −0.0003. 006, 032, 038, 039, 040 y 044, re-medidas sobre 019, quedan **descartadas**.
+- **Filas 079–156:** 57 descartadas, 13 candidatas a mezcla con |Δ| ≤ 0.00013 (fuera de las que dependen de `rho_det`, R14), 2 "dirección" (R13) y 3 hallazgos. La 173 (−0.00049) es `enl3` (−0.00013) más `rho_det`; hereda R14.
+- **Lectura:**
+  - Tras 019, ni el entrenamiento, ni el posprocesado, ni la composición, ni los detectores mejoran la forma de forma verificable.
+  - El error que queda es el episódico de meses como junio (τ ≈ 0.04), y ninguna variable lo anticipa sin ver el mes (R13, R14).
+  - **La forma queda congelada en 019, y la terna en 03 + 04 + 05.**
+- **Siguiente foco del investigador (mayor valor esperado):** el MVP y el pitch de 7 minutos, con la rúbrica que llega el vie 4 dic.
+  - Material listo: el panel (H1–H3, H9 de la 170), por qué julio es raro, la columna 100, la validación sin fuga y la incertidumbre del ranking público (R02).
+  - Siga [`../evento/storytelling.md`](../evento/storytelling.md).
+  - Las propuestas de modelo nuevas solo entran si pasan las reglas de R13 y R14.
