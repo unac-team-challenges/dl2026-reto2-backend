@@ -63,7 +63,18 @@ Forma 019 del pliegue `lomo_ago` (entrenada sin ver agosto, 9 semillas) frente a
 | 25 % | 34.3 % | 34.3 % | 25 % |
 | 50 % | 63.7 % | 64.1 % | 50 % |
 
-Correlación de rangos (Spearman) entre la forma predicha y la tasa real de agosto: **0.968**. Para el negocio, el orden de prioridad del modelo es casi el perfecto. Lo incierto es el nivel del mes, no a quién llamar.
+Correlación de rangos (Spearman) entre la forma predicha y la tasa real de agosto: **0.968**.
+
+**¿Agosto es representativo? (duda posible del revisor)** La misma medida en los 4 meses, cada uno con la forma 019 entrenada sin verlo (`pitch_campana.py`, función `robustez`):
+
+| Mes | Modelo: 25 % de clientes → % de desembolsos | Orden perfecto | Spearman | Top 5 compartidos con el real |
+|---|---|---|---|---|
+| Mayo | 34.1 % | 34.1 % | 0.983 | 4/5 |
+| Junio (contraste bajo) | 33.2 % | 33.5 % | 0.899 | 3/5 |
+| Julio (nivel atípico) | 33.5 % | 33.9 % | 0.962 | 4/5 |
+| Agosto | 34.3 % | 34.3 % | 0.968 | 4/5 |
+
+El modelo queda a ≤ 0.4 puntos del orden perfecto en los 4 meses, julio incluido. El top 5 de octubre es el mismo con la forma v1 (`envio-01`, `envio-02`) que con 019: la prioridad de campaña no depende de la elección de forma, ni del nivel, ni de γ. Para el negocio, el orden de prioridad del modelo es casi el perfecto. Lo incierto es el nivel del mes, no a quién llamar.
 
 ### 360 · De dónde sale cada tasa
 
