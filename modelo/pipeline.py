@@ -144,6 +144,8 @@ def enviar(ruta: str, nivel_fijo: float | None = None, forma_id: str = "v1", gam
     out = pd.DataFrame({"ID_PERFIL": tasa.index, "TASA_ESTIMADA": tasa.map(lambda x: f"{x:.6f}")})
     out.to_csv(ruta, index=False)
     meta = metadatos(ruta, dict(nivel_fijo=nivel_fijo, forma=forma_id, gamma=gamma), nivel)
+    if meta["commit"] is None or meta["sin_commitear"]:
+        print("aviso: el .json no queda atado a un commit limpio (fuera de git o con cambios sin commitear)")
     Path(ruta).with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     print(f"nivel {nivel:.4f} | coincidencia regla/mapa {acuerdo:.4%} | escrito {ruta} y su .json")
     print(out.to_string(index=False))
@@ -157,15 +159,18 @@ def _sha256(ruta: str) -> str:
     return h.hexdigest()
 
 
-def _git(*args: str) -> str:
-    return subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
+def _git(*args: str) -> str | None:
+    """Salida de git, o None si falla (por ejemplo, fuera de un repo): así el .json no dice "limpio" sin saberlo."""
+    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
 
 
 def metadatos(ruta: str, comando: dict, nivel: float) -> dict:
     """Todo lo que hace falta para rehacer el CSV y comprobar que es el mismo (regla 6 de AGENTS.md)."""
+    estado = _git("status", "--porcelain", "--untracked-files=no")
     return dict(csv=os.path.basename(ruta), md5_csv=hashlib.md5(Path(ruta).read_bytes()).hexdigest(),
                 comando=comando, nivel_usado=round(float(nivel), 6), semillas=list(SEMILLAS),
-                commit=_git("rev-parse", "HEAD"), sin_commitear=bool(_git("status", "--porcelain", "--untracked-files=no")),
+                commit=_git("rev-parse", "HEAD"), sin_commitear=None if estado is None else bool(estado),
                 datos={f: _sha256(f"{DATOS}/{f}") for f in ("entrenamiento.csv", "prueba.csv", "mapa_perfiles_reto2.csv")},
                 versiones=dict(python=platform.python_version(), lightgbm=lgb.__version__, pandas=pd.__version__,
                                numpy=np.__version__),
