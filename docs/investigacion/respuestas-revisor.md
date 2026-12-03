@@ -223,3 +223,16 @@ La mejor variable cambia de un mes a otro.
 1. Toda selección entre muchas opciones (variables, detectores, umbrales) se valida dejando fuera el mes evaluado *también en la selección*.
 2. Si eso deja muy pocos meses, la propuesta se reporta como "dirección", no como microtest.
 3. Hallazgos H1–H3 y H9 (los que desembolsan salen del panel; los detectores de entidad son ciegos): **muy útiles para el pitch**. Fila 065, panel de clientes.
+
+### R15 · `banco019` y cierre de la cola 079–156 — la forma 019 está en su óptimo local
+
+- **`banco019`** (30 variantes de entrenamiento sobre 019, 1 semilla, 4 tipos de forma). La base cuadra con la del revisor (prom5 `comp_mezcla` 0.00716 = 019 con semilla 0). Mejor variante: `colsample_0.5` / `sin_vars_de_perfil`, con Δ −0.00004 (3/5). Ninguna se acerca a −0.0003. 006, 032, 038, 039, 040 y 044, re-medidas sobre 019, quedan **descartadas**.
+- **Filas 079–156:** 57 descartadas, 13 candidatas a mezcla con |Δ| ≤ 0.00013 (fuera de las que dependen de `rho_det`, R14), 2 "dirección" (R13) y 3 hallazgos. La 173 (−0.00049) es `enl3` (−0.00013) más `rho_det`; hereda R14.
+- **Lectura:**
+  - Tras 019, ni el entrenamiento, ni el posprocesado, ni la composición, ni los detectores mejoran la forma de forma verificable.
+  - El error que queda es el episódico de meses como junio (τ ≈ 0.04), y ninguna variable lo anticipa sin ver el mes (R13, R14).
+  - **La forma queda congelada en 019, y la terna en 03 + 04 + 05.**
+- **Siguiente foco del investigador (mayor valor esperado):** el MVP y el pitch de 7 minutos, con la rúbrica que llega el vie 4 dic.
+  - Material listo: el panel (H1–H3, H9 de la 170), por qué julio es raro, la columna 100, la validación sin fuga y la incertidumbre del ranking público (R02).
+  - Siga [`../evento/storytelling.md`](../evento/storytelling.md).
+  - Las propuestas de modelo nuevas solo entran si pasan las reglas de R13 y R14.
