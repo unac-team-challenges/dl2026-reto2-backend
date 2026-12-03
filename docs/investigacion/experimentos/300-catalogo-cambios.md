@@ -1,6 +1,6 @@
 # 300 · Catálogo de cambios funcionales posibles (modelo, código, validación, MVP y día presencial)
 
-- **Estado:** catálogo; 5 medidas hoy, el resto propuestas con protocolo y criterio fijados antes de medir
+- **Estado:** catálogo. Las filas de forma, contraste y nivel quedan cerradas por R18 (modelo terminado). 306 con 9 semillas, en la ficha [400](400-banco-forma-208.md). 322 la hizo el revisor. Quedan abiertas las de código, validación, MVP, pitch y día presencial
 - **Autor (rol):** investigador · **Fecha:** 2026-12-03
 - **Script:** `modelo/experimentos/catalogo300.py` (segundos; usa la caché de la ficha 200). Salida: `datos/cache/catalogo300.csv`
 
@@ -38,7 +38,9 @@ OMP_NUM_THREADS=1 nice -n 15 .venv/bin/python modelo/experimentos/catalogo300.py
 
 La prueba de hilos (340) entrenó el modelo de `pipeline.py` sin julio con `n_jobs` 2 y 4 y comparó las probabilidades de julio: diferencia máxima 0.0. Los envíos se reproducen bit a bit con cualquier cuota de `scripts/correr.sh`.
 
-**Lectura de 306:** es la única que mejora la prueba limpia. Baja el peso de julio (γ 1.10) y de junio (γ 0.87) como fuentes del residuo. En los 5 pliegues empata, así que no pasa R11. Siguiente paso, con criterio fijado: 9 semillas (`metodos_externos.py entrenar_extra`, ~30 min con 2 hilos). Pasa a mezcla solo si julio sigue ≤ −0.0002 en los 3 tríos.
+**Actualización (3 dic, 12:30):** con 9 semillas, 306 da Δ5 +0.00001 (2/5) y julio −0.00032 en los 3 tríos. Julio es igual en los 3 tríos porque 306 solo cambia la histórica. En el nulo de 208 variantes (ficha 400) queda en el percentil 22 %. Cerrada (R18).
+
+**Lectura de 306 (antes de las 9 semillas):** es la única que mejora la prueba limpia. Baja el peso de julio (γ 1.10) y de junio (γ 0.87) como fuentes del residuo. En los 5 pliegues empata, así que no pasa R11. Siguiente paso, con criterio fijado: 9 semillas (`metodos_externos.py entrenar_extra`, ~30 min con 2 hilos). Pasa a mezcla solo si julio sigue ≤ −0.0002 en los 3 tríos.
 
 ## Catálogo completo
 

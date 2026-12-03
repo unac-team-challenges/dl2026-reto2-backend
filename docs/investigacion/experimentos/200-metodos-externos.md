@@ -72,3 +72,23 @@ OMP_NUM_THREADS=1 nice -n 15 .venv/bin/python modelo/experimentos/metodos_extern
 - **Forma:** ninguna pasa (R11 pide Δ ≤ −0.0003 en ≥ 5 pliegues). La mejor, 202, empata (−0.00001). Se descartan 200–210 y 220–221.
 - **Nivel:** ningún cuantificador ve julio (error 0.07–0.11). Confirma el hallazgo 6: las variables no traen el nivel del mes. Los que suben el nivel de septiembre (PACC, HDy, ACC: 0.22–0.25) también se pasan en los meses normales. El nivel sigue cerrado en ~0.200 por el ranking público (R11).
 - **Para el pitch:** "probamos 9 estimadores de prevalencia publicados; ninguno anticipa un mes como julio". Es un argumento fuerte ante jurados de riesgo: el nivel no se predice, se cubre.
+
+## Nivel de octubre de cada método frente al posterior del ranking (pedido del revisor, R16–R18)
+
+Posterior del ranking público: mediana **0.2008**, p05–p95 **0.1925–0.2094**. "Corregido" resta a cada método su sesgo medio en los meses normales (pliegues que predicen mayo, junio y agosto). Esa corrección se ajusta con pocos pliegues y no arregla julio.
+
+| Método | Octubre | Sesgo en meses normales | Octubre corregido | ¿En p05–p95? (bruto / corregido) | Corregido − 0.2008 |
+|---|---|---|---|---|---|
+| Regla (media de los meses de ajuste) | 0.1858 | −0.0025 | 0.1883 | no / no | −0.0125 |
+| 212 PCC cruzado | 0.1872 | −0.0095 | 0.1967 | no / **sí** | −0.0041 |
+| 219 posestratificación por perfiles | 0.1877 | −0.0021 | 0.1898 | no / no | −0.0110 |
+| 211 PCC completo | 0.1885 | −0.0056 | 0.1942 | no / **sí** | −0.0066 |
+| 213 EMQ completo | 0.2114 | −0.0278 | 0.2392 | no / no | +0.0384 |
+| 214 EMQ cruzado | 0.2177 | −0.0123 | 0.2300 | no / no | +0.0292 |
+| 217 PACC | 0.2203 | −0.0062 | 0.2266 | no / no | +0.0258 |
+| 215 EMQ con Platt | 0.2242 | +0.0004 | 0.2237 | no / no | +0.0229 |
+| 218 HDy | 0.2325 | +0.0104 | 0.2221 | no / no | +0.0213 |
+| 216 ACC | 0.2472 | +0.0190 | 0.2282 | no / no | +0.0274 |
+
+- **En bruto, ninguno cae en el intervalo.** Los PCC y la regla quedan por debajo (0.186–0.189); los cuantificadores con ajuste de prior, por encima (0.211–0.247).
+- Corregidos, solo los dos PCC entran, pero esos mismos métodos fallan julio por ~0.10. Con R17 y R18 no es una palanca: el nivel queda cubierto por la terna.
