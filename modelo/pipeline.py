@@ -7,6 +7,10 @@ Uso (desde la raíz del repo):
     .venv/bin/python modelo/pipeline.py validar 019                        # forma 019 (ficha R01)
     .venv/bin/python modelo/pipeline.py enviar envios/x.csv 0.200 019
     .venv/bin/python modelo/pipeline.py enviar envios/x.csv 0.200 019 0.90   # con contraste γ (ficha 011)
+    .venv/bin/python modelo/pipeline.py regenerar envios/x.json             # rehace el CSV y compara el md5
+
+`enviar` deja junto al CSV un .json con el comando, el md5 del CSV, el commit, el sha256 de los datos y las versiones
+(fila 341). `regenerar` lo lee, rehace el CSV en una carpeta temporal y sale con código 1 si el md5 no coincide (344).
 
 Con contraste γ, la tasa es nivel · f^γ / media(f^γ), con la media ponderada por los clientes de prueba de cada
 perfil: el nivel pasa a ser la tasa media de octubre, en las mismas unidades que el ABC de las fichas 011 y R01.
@@ -18,8 +22,15 @@ Formas: "v1" (por defecto) = 0.5 LightGBM + 0.5 histórica. "019" = LightGBM ent
 La misma función `predecir` produce la validación y el envío.
 """
 
+import hashlib
+import json
 import os
+import platform
+import subprocess
 import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
@@ -121,8 +132,55 @@ def enviar(ruta: str, nivel_fijo: float | None = None, forma_id: str = "v1", gam
     assert tasa.notna().all(), "falta algún perfil"
     out = pd.DataFrame({"ID_PERFIL": tasa.index, "TASA_ESTIMADA": tasa.map(lambda x: f"{x:.6f}")})
     out.to_csv(ruta, index=False)
-    print(f"nivel {nivel:.4f} | coincidencia regla/mapa {acuerdo:.4%} | escrito {ruta}")
+    meta = metadatos(ruta, dict(nivel_fijo=nivel_fijo, forma=forma_id, gamma=gamma), nivel)
+    Path(ruta).with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
+    print(f"nivel {nivel:.4f} | coincidencia regla/mapa {acuerdo:.4%} | escrito {ruta} y su .json")
     print(out.to_string(index=False))
+
+
+def _sha256(ruta: str) -> str:
+    h = hashlib.sha256()
+    with open(ruta, "rb") as f:
+        for bloque in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloque)
+    return h.hexdigest()
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
+
+
+def metadatos(ruta: str, comando: dict, nivel: float) -> dict:
+    """Todo lo que hace falta para rehacer el CSV y comprobar que es el mismo (regla 6 de AGENTS.md)."""
+    return dict(csv=os.path.basename(ruta), md5_csv=hashlib.md5(Path(ruta).read_bytes()).hexdigest(),
+                comando=comando, nivel_usado=round(float(nivel), 6), semillas=list(SEMILLAS),
+                commit=_git("rev-parse", "HEAD"), sin_commitear=bool(_git("status", "--porcelain", "--untracked-files=no")),
+                datos={f: _sha256(f"{DATOS}/{f}") for f in ("entrenamiento.csv", "prueba.csv", "mapa_perfiles_reto2.csv")},
+                versiones=dict(python=platform.python_version(), lightgbm=lgb.__version__, pandas=pd.__version__,
+                               numpy=np.__version__),
+                fecha=datetime.now().astimezone().isoformat(timespec="seconds"))
+
+
+def regenerar(ruta_json: str) -> bool:
+    """Rehace el CSV descrito por un .json de `enviar` y compara su md5 con el registrado y con el CSV de al lado."""
+    m = json.loads(Path(ruta_json).read_text())
+    with tempfile.TemporaryDirectory() as tmp:
+        nuevo = f"{tmp}/{m['csv']}"
+        c = m["comando"]
+        enviar(nuevo, c["nivel_fijo"], c["forma"], c["gamma"])
+        actual = json.loads(Path(nuevo).with_suffix(".json").read_text())
+    vecino = Path(ruta_json).with_suffix(".csv")
+    esperados = {"registrado en el .json": m["md5_csv"]}
+    if vecino.exists():
+        esperados[str(vecino)] = hashlib.md5(vecino.read_bytes()).hexdigest()
+    ok = all(v == actual["md5_csv"] for v in esperados.values())
+    for k in ("datos", "versiones"):  # avisan por qué podría diferir; no deciden
+        for nombre, v in m[k].items():
+            if actual[k].get(nombre) != v:
+                print(f"aviso: {k}.{nombre} cambió ({v} → {actual[k].get(nombre)})")
+    print(f"md5 regenerado {actual['md5_csv']} | " + " | ".join(f"{k} {v}" for k, v in esperados.items()))
+    print("REPRODUCIDO" if ok else "DISTINTO")
+    return ok
 
 
 if __name__ == "__main__":
@@ -131,6 +189,8 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["enviar"] and len(sys.argv) in (3, 4, 5, 6):
         enviar(sys.argv[2], float(sys.argv[3]) if len(sys.argv) >= 4 else None, *sys.argv[4:5],
                *(float(x) for x in sys.argv[5:6]))
+    elif sys.argv[1:2] == ["regenerar"] and len(sys.argv) == 3:
+        sys.exit(0 if regenerar(sys.argv[2]) else 1)
     else:
         print(__doc__)
         sys.exit(2)
