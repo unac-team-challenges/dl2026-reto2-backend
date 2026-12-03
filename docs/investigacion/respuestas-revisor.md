@@ -224,10 +224,10 @@ La mejor variable cambia de un mes a otro.
 2. Si eso deja muy pocos meses, la propuesta se reporta como "dirección", no como microtest.
 3. Hallazgos H1–H3 y H9 (los que desembolsan salen del panel; los detectores de entidad son ciegos): **muy útiles para el pitch**. Fila 065, panel de clientes.
 
-### R15 · `banco019` y cierre de la cola 079–156 — la forma 019 está en su óptimo local
+### R15 · `banco019` y cierre de las filas 101–268 — la forma 019 está en su óptimo local
 
 - **`banco019`** (30 variantes de entrenamiento sobre 019, 1 semilla, 4 tipos de forma). La base cuadra con la del revisor (prom5 `comp_mezcla` 0.00716 = 019 con semilla 0). Mejor variante: `colsample_0.5` / `sin_vars_de_perfil`, con Δ −0.00004 (3/5). Ninguna se acerca a −0.0003. 006, 032, 038, 039, 040 y 044, re-medidas sobre 019, quedan **descartadas**.
-- **Filas 079–156:** 57 descartadas, 13 candidatas a mezcla con |Δ| ≤ 0.00013 (fuera de las que dependen de `rho_det`, R14), 2 "dirección" (R13) y 3 hallazgos. La 173 (−0.00049) es `enl3` (−0.00013) más `rho_det`; hereda R14.
+- **Filas 101–268** (numeración corregida en R16): 57 descartadas, 13 candidatas a mezcla con |Δ| ≤ 0.00013 (fuera de las que dependen de `rho_det`, R14), 2 "dirección" (R13) y 3 hallazgos. La 173 (−0.00049) es `enl3` (−0.00013) más `rho_det`; hereda R14.
 - **Lectura:**
   - Tras 019, ni el entrenamiento, ni el posprocesado, ni la composición, ni los detectores mejoran la forma de forma verificable.
   - El error que queda es el episódico de meses como junio (τ ≈ 0.04), y ninguna variable lo anticipa sin ver el mes (R13, R14).
@@ -236,3 +236,56 @@ La mejor variable cambia de un mes a otro.
   - Material listo: el panel (H1–H3, H9 de la 170), por qué julio es raro, la columna 100, la validación sin fuga y la incertidumbre del ranking público (R02).
   - Siga [`../evento/storytelling.md`](../evento/storytelling.md).
   - Las propuestas de modelo nuevas solo entran si pasan las reglas de R13 y R14.
+
+### R16 · Finales reproducibles, `ens019`, fila 119 y cierre de la cola — cerrada
+
+Ciclo del 3 dic, 11:30. Issue #14.
+
+**1. Los finales se regeneran idénticos desde `develop`.** Con un `git archive` limpio de `origin/develop` (`b2c7060`, sin `datos/cache`):
+
+```bash
+scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py enviar <csv> 0.200 019 0.90   # envio-03
+scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py enviar <csv> 0.195 019 1.05   # envio-04
+scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py enviar <csv> 0.205 019 1.00   # envio-05
+```
+
+| Envío | md5 regenerado | md5 en el tag |
+|---|---|---|
+| `envio-03` | `5b6a92bd0d6d7671d3525d3e67e1594d` | igual |
+| `envio-04` | `8ac6e21e58454aa8eed63b44fa7987e9` | igual |
+| `envio-05` | `f35700cc3c6f3caf978b485ba58cf167` | igual |
+
+Nota: los comandos "propuestos" de R01 (secciones 4 y 6) dicen γ 1.10 y 1.05 para 04 y 05. Lo subido es lo de esta tabla y de la ficha R02 (γ 1.05 y 1.00); R01 queda como registro de lo que se planeó.
+
+**2. `ens019.py` (ensambles de formas 019): descartada.** `banco019.py` guardó las formas solo de 5 de las 30 variantes (`v019`, `hgb`, `logistica`, `extra_trees`, `goss`), así que 26 de los 33 ensambles pre-registrados no se pueden medir. Con lo que hay, sobre los 5 pliegues distintos (base 019 con semilla 0, prom5 0.00716, igual que en R15):
+
+| Ensamble (media de formas) | Δ prom5 | Gana | Δ `lomo_jun` |
+|---|---|---|---|
+| 019 + `goss` | −0.00006 | 3/5 | −0.00018 |
+| 019 + `extra_trees` | −0.00000 | 3/5 | −0.00005 |
+| Las 5 | +0.00050 | 2/5 | +0.00208 |
+| 019 + `hgb` | +0.00073 | 2/5 | +0.00267 |
+| 019 + `logistica` | +0.00079 | 1/5 | +0.00276 |
+| 019 + `hgb` + `logistica` | +0.00115 | 1/5 | +0.00377 |
+
+- Las otras familias (`hgb` sola: +0.00224; `logistica` sola: +0.00239) empeoran la mezcla, sobre todo en junio. Las variantes de LightGBM suman lo mismo que otra semilla (ficha 004 y ficha 101, respuesta a R8.3).
+- No vale la pena correr las 25 variantes que faltan: ninguna sola baja de Δ −0.00007 (fila 240, R15), y la mejor pareja medida da −0.00006, a 5 veces del umbral de R11.
+- Defectos del script, para quien lo reabra:
+  - cuenta `prom6` y `gana` sobre 6 pliegues con `adel_ago` = `lomo_ago` (formas idénticas, verificado): agosto pesa doble (R12);
+  - `continue` salta en silencio los ensambles a los que les falta una forma: con 5 de 30, solo avisaría el número de filas;
+  - ordenar 33 ensambles y quedarse con el primero es una selección: aplica R14;
+  - el docstring dice "ficha 241", y la fila 241 de la cola es `colsample_0.5`;
+  - las rutas son relativas a la carpeta desde la que se corre.
+
+**3. Fila 119 ("usar 9 semillas en los finales"): no aprobada.** Esa decisión es del revisor, y no compensa:
+
+- En validación, 9 semillas no bajan el MAE (ficha 101: 0.00688 con 9 frente a 0.00684 / 0.00693 / 0.00688 por trío).
+- En el envío, el trío se separa de las 9 semillas en δ ≈ 0.0002 por perfil, y es insesgado. Con un error privado de escala E|e| ≈ 0.0103 (R03), el costo esperado de ese ruido es ≈ f(0)·δ² ≈ 31 × 0.0002² ≈ 0.000001 (0.000006 con δ = 0.00044, el peor perfil). Es despreciable.
+- Cambiarlo costaría 3 envíos, y romperíamos el vínculo "archivo subido = MAE público" en el que se apoya el ABC de los finales.
+- Los finales siguen con 3 semillas, tal como se subieron.
+
+**4. Cola cerrada.** Se aplicaron los estados que R12–R15 ya habían decidido. Las filas `descartada`, `absorbida`, `reemplazada` y `enviada` salen de la cola, según su propia regla, y quedan en una tabla de cierres con su ficha y su motivo. Siguen abiertas solo 065, 151 y 187, que son material para la presentación. Las candidatas a mezcla (101, 102, 106, 118, 174–177, 240) se cierran porque ninguna llega al criterio de R11, y mezclarlas no suma (punto 2).
+
+**5. Corrección de R15.** R15 hablaba de las "filas 079–156". Las filas nuevas son 101–123, 150–157, 170–187 y 240–268 (78). Los conteos de R15 eran sobre esas filas.
+
+**6. Sin cambios:** la forma 019, la terna 03 + 04 + 05 y el criterio de R11 con plazo el vie 4 dic a las 12:00 pm.

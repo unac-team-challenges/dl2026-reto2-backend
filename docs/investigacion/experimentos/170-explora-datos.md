@@ -1,6 +1,7 @@
 # 170 · Exploración de datos: ρ de octubre por un detector de panel, y qué no explica junio
 
 - **Estado:** hallazgos + 18 propuestas con microtest. Ninguna cumple la vara para cambiar la terna (≥5/6 pliegues, Δ ≤ −0.0003, 3 tríos). La mejor, `rho_det`, es "candidata a mezcla": no se puede medir en 2 de los 6 pliegues.
+- **Revisor (R14):** `rho_det` no aprobada: elegido sin ver el mes, el detector predice ρ peor que la constante (error 0.059 frente a 0.035). SALCAP queda solo como prior débil, ρ ≈ 0.40. Ver [`../respuestas-revisor.md`](../respuestas-revisor.md).
 - **Autor (rol):** investigador (subagente D) · **Fecha:** 2026-12-03
 - **Script:** `modelo/experimentos/explora_datos.py` con los subcomandos `indicadores`, `escaneo`, `junio`, `panel` y `microtests`. Cada uno tarda menos de 1 min con 1 hilo. No reentrena LightGBM: usa los agregados de `datos/cache/rev019.npz`.
 - **Salidas:** `datos/cache/explora_datos.csv` (resumen de microtests), `explora_datos_detalle.csv` (pliegue × trío), `explora_indicadores.csv`, `explora_detectores.csv`, `explora_escaneo.csv`, `explora_junio.csv`, `explora_transiciones.csv`.
