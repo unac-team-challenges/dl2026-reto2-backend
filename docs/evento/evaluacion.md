@@ -25,13 +25,33 @@ Consecuencia práctica: con solo 6 perfiles en el ranking público, ese puntaje 
 
 - Una sala por reto, 3 jurados por sala.
 - Antes, de 9:00 am a 3:00 pm, hay una fase de construcción con mentores.
-- **Los criterios y pesos no están publicados.** El sitio dice que "se publicarán próximamente".
+- La presentación de esta fase es **solo con diapositivas** sobre el modelo (respuesta de la organización, jue 3 dic; ver abajo).
+- **Los criterios y pesos aún no están publicados.** La organización dijo que comparte la rúbrica el **vie 4 dic**, junto con las bases.
 
 ## Filtro 3: Gran Final (sáb 5 dic)
 
 - 5 jurados + 1 jurado sorpresa.
 - Presentación ejecutiva y preguntas.
-- **Los criterios y pesos no están publicados.**
+- **Los criterios y pesos aún no están publicados** (llegan el vie 4 dic con la rúbrica).
+
+## Respuesta de la organización (jue 3 dic)
+
+Un administrador respondió por el canal interno de participantes, el jueves 3 dic:
+
+> Hola
+> Si se va tener que hacer un mbp
+> La rubrica mañana les comparto con las bases
+> Es full diapos para la fase inicial del modelo tenemos una data oculta para validar con sus resultados
+> El leaderbord que le comentamos en la sesión del reto
+
+Cómo lo leemos (la interpretación es del equipo; lo dudoso está marcado):
+
+| Frase | Lectura | Qué hacemos |
+|---|---|---|
+| "Si se va tener que hacer un mbp" | Hay que construir un **MVP** (producto mínimo viable). "mbp" se lee como errata de MVP: encaja con la fase de construcción del sábado y con el taller "IA para MVPs". | Preparar el MVP para el sábado. Ver [`entregables.md`](entregables.md). |
+| "La rubrica mañana les comparto con las bases" | La rúbrica llega el **vie 4 dic**, con una versión de las bases. | Revisar el grupo el viernes y actualizar este archivo. |
+| "Es full diapos para la fase inicial" | La primera fase de presentación (entendemos que la **semifinal**) es **solo con diapositivas**. *Dudoso:* no queda claro si "fase inicial" es la semifinal o la presentación del modelo antes del MVP. | Llevar diapositivas del modelo listas; no depender de una demo en vivo para esa fase. |
+| "tenemos una data oculta para validar con sus resultados" / "El leaderbord que le comentamos" | Los resultados se validan con datos ocultos: es el **ranking privado de Kaggle** (14 perfiles, 70 %) explicado en la sesión del reto. | Nada nuevo: seguir eligiendo los envíos finales por validación local, no por el ranking público. |
 
 ## Jurados anunciados
 
@@ -54,16 +74,17 @@ Lectura del equipo (inferencia, no regla): la semifinal tiene perfil de **riesgo
 Ninguna es una rúbrica, pero dicen qué esperan:
 
 - El taller de storytelling (27 nov) se anunció como clave "para presentar nuestras soluciones de forma clara y convincente ante el jurado" y "para preparar tu pitch de la Gran Final" (Instagram, 26 nov). **La final es un pitch.**
+- Las diapositivas de ese taller (Drive de la organización) dicen que el pitch dura **7 minutos** y que sin el hilo **Problema → Solución → Impacto** "el esfuerzo técnico pasará desapercibido". También piden buscar el insight, no mostrar "una tabla de precisión matemática". Resumen y reglas visuales: [`storytelling.md`](storytelling.md).
 - La página del evento en Luma dice que los equipos deben "desarrollar soluciones innovadoras y presentarlas ante un jurado en la Gran Final". Recomienda combinar perfiles de datos con perfiles de negocio, producto o diseño.
 - La postulación pedía una propuesta inicial de hasta 300 palabras sobre el problema y la idea de solución. Era del formato de "tracks", anterior a los retos; no hay señal de que se evalúe.
 
-## Cómo prepararnos mientras no haya rúbrica
+## Cómo prepararnos mientras no haya rúbrica (llega el vie 4 dic)
 
 Esto es criterio del equipo, no una regla oficial. Se basa en el formato anunciado (semifinal "técnica", final "ejecutiva"):
 
 | Fase | Qué conviene tener listo |
 |---|---|
-| Semifinal técnica | Código reproducible de punta a punta, validación temporal explicada, MAE local frente a MAE de Kaggle, decisiones de calibración. |
-| Gran Final | Historia de negocio: qué perfiles llamar primero, cuántos clientes y por qué. Gráficos simples. Respuestas a preguntas sobre riesgo y uso responsable de datos. |
+| Semifinal técnica | Diapositivas del modelo (la fase inicial es solo con diapositivas). Código reproducible de punta a punta, validación temporal explicada, MAE local frente a MAE de Kaggle, decisiones de calibración. |
+| Gran Final | Pitch de 7 minutos con hilo Problema → Solución → Impacto: qué perfiles llamar primero, cuántos clientes y por qué. Gráficos con las reglas de [`storytelling.md`](storytelling.md). Respuestas a preguntas sobre riesgo y uso responsable de datos. |
 
-Actualizar este archivo en cuanto la organización publique la rúbrica.
+Actualizar este archivo en cuanto la organización publique la rúbrica (anunciada para el vie 4 dic).
