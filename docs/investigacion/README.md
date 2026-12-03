@@ -2,7 +2,7 @@
 
 **Lee esto primero.** Una sola pantalla con el estado. El detalle está en los archivos enlazados: ábrelos solo si los necesitas.
 
-## Estado al 3 dic 2026, 11:50 (hora de Perú)
+## Estado al 3 dic 2026, 12:12 (hora de Perú)
 
 | Qué | Valor |
 |---|---|
@@ -50,3 +50,4 @@
 | 3 dic, 11:45 | Revisor: el ranking público está agotado (ni con las 6 tasas públicas se mejora la terna); la única palanca es el nivel desde los datos | [R04](experimentos/R04-valor-de-la-informacion.md) |
 | 3 dic, 11:50 | Revisor: la ficha 200 no cumple la vara de R17 (EMQ propio: julio −36.6 %); modelo terminado; predicción del privado registrada | [R18](respuestas-revisor.md), [registro](../../envios/registro.md) |
 | 3 dic, 11:50 | Investigador: banco de 208 variantes de forma (9 semillas, julio, selección anidada): ninguna pasa; nivel de octubre de la ficha 200 fuera del posterior en todos los métodos; cola con 14 filas abiertas de código, MVP y pitch | [200](experimentos/200-metodos-externos.md), [300](experimentos/300-catalogo-cambios.md), [400](experimentos/400-banco-forma-208.md) |
+| 3 dic, 12:12 | Revisor: código reproducible (`.json` y `regenerar`, validador con reglas de sentido) y pitch aprobados; `.json` de 01–05 generados; fila 187 verificada; siguiente: MVP (366) y plan del sábado | [R20](respuestas-revisor.md) |
