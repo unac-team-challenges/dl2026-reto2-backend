@@ -1,0 +1,29 @@
+{
+  "csv": "envio-01.csv",
+  "md5_csv": "3fa952157ee39a26155a559c38022e73",
+  "comando": {
+    "nivel_fijo": null,
+    "forma": "v1",
+    "gamma": null
+  },
+  "nivel_usado": 0.185771,
+  "semillas": [
+    0,
+    1,
+    2
+  ],
+  "commit": "a0161d0f668e75a467df4ce799d251c0a4685207",
+  "sin_commitear": false,
+  "datos": {
+    "entrenamiento.csv": "f63092bced8bd936845d53801c4e355965ae8c808f07be5066cef8cfb212b92d",
+    "prueba.csv": "ec0cb5e21a9cdf43f03a8454133fce68bd7390c425dc1e4668010192927208a3",
+    "mapa_perfiles_reto2.csv": "dbeffb44cffc9ac048e56888cdea40dec076c6ebf695d8b34eee1f5faf6619a0"
+  },
+  "versiones": {
+    "python": "3.13.16",
+    "lightgbm": "4.7.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "fecha": "2026-12-03T12:06:12-05:00"
+}

@@ -10,6 +10,24 @@ Una fila por envío. Instrucciones en [`../docs/metodologia/envios.md`](../docs/
 | 04 | 2026-12-03 01:27 (PET) | `envio-04.csv` | `envio-04` / `98b69cb` | Forma 019, nivel 0.195, γ 1.05 (unidades del ABC). Cobertura del trío (fichas R01 y R02) | `mae_nivel_real` 0.0046 / 0.0097 / 0.0052 | 0.010141 | Candidato |
 | 05 | 2026-12-03 01:27 (PET) | `envio-05.csv` | `envio-05` / `98b69cb` | Forma 019, nivel 0.205, γ 1.00 (unidades del ABC). Cobertura del trío (fichas R01 y R02) | `mae_nivel_real` 0.0046 / 0.0097 / 0.0052 | 0.009284 | Candidato |
 
+## Regeneración de 01–05 con su `.json` (filas 341 y 344, 3 dic)
+
+Los envíos 01–05 son anteriores a la fila 341. Su `.json` se creó el 3 dic **regenerándolos** con el código del commit `a0161d0`, y los 5 CSV salieron con el mismo md5. El campo `commit` del `.json` es el del código que los reproduce; el commit con el que se subió cada uno es el de su tag (tabla de arriba). Comando exacto de cada uno:
+
+| Envío | Comando (`.venv/bin/python modelo/pipeline.py …`) |
+|---|---|
+| 01 | `enviar envios/envio-01.csv` (sin nivel: usa la media sin julio, 0.185771) |
+| 02 | `enviar envios/envio-02.csv 0.200` |
+| 03 | `enviar envios/envio-03.csv 0.200 019 0.90` |
+| 04 | `enviar envios/envio-04.csv 0.195 019 1.05` |
+| 05 | `enviar envios/envio-05.csv 0.205 019 1.00` |
+
+Comprobación de un solo comando (sale con código 1 si el CSV no se reproduce):
+
+```bash
+for n in 01 02 03 04 05; do scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py regenerar envios/envio-$n.json; done
+```
+
 ## Predicción registrada del ranking privado (fila 322, 3 dic 11:50 PET)
 
 Se escribió antes de que Kaggle revele el privado (vie 4 dic, 7:00 pm), para poder contrastarla después. Viene del posterior del ABC de R03 (2 069 sorteos, 5 observaciones públicas):
