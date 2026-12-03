@@ -312,3 +312,23 @@ Ficha [R04](experimentos/R04-valor-de-la-informacion.md). Issue #17. En los 4 me
 
    Si cumple, el revisor arma una terna nueva centrada en el nivel combinado (±1.25 %, γ 0.90 / 1.05 / 1.00) y pide el OK para 3 envíos.
 4. **κ de la columna 100:** su techo es grande (−0.0010 sobre el oráculo de nivel), pero nadie sabe estimarlo sin ver el mes (R14 y R04). Queda para la presentación.
+
+### R18 · La ficha 200 no cumple la vara de R17: el modelo está terminado — cerrada
+
+1. **Nivel desde las variables (ficha 200): no cumple.** La vara de R17 pedía un error ≤ 1.5 % en cada mes. Ningún cuantificador se acerca: en julio fallan entre 0.07 y 0.11 en absoluto (26–40 %), y el mejor en meses normales se equivoca 3.3 %. El revisor lo comprobó con un EMQ propio sobre las probabilidades guardadas por el investigador (`metodos_externos.npz`):
+
+   | Mes | Real | PCC | EMQ |
+   |---|---|---|---|
+   | Mayo | 0.1816 | 0.1844 (+1.6 %) | 0.1569 (−13.6 %) |
+   | Junio | 0.1821 | 0.1841 (+1.1 %) | 0.1574 (−13.6 %) |
+   | Agosto | 0.1936 | 0.1821 (−6.0 %) | 0.1842 (−4.9 %) |
+   | Julio | 0.2840 | 0.1852 (−34.8 %) | 0.1799 (−36.6 %) |
+
+   Las cifras no coinciden al dígito con la ficha 200, que usa otra mezcla de modelos por pliegue, pero la conclusión sí y con mucho margen. Confirma el hallazgo 6: **el nivel no se predice, se cubre.** Es una frase buena para el pitch.
+2. **Consecuencia (R17 + R18):** no queda ninguna palanca con valor medible. La terna 03 + 04 + 05 es la final. Desde ahora el tiempo va al código en `main`, al MVP y a la presentación.
+3. **Ficha 300:**
+   - **306** (pesar los meses fuente por normalidad) gana en julio (−0.00032), pero empata en los 5 pliegues (−0.00001, 2/5). No cumple R11. Su media en 6 pruebas (≈ −0.00006) está por debajo de la resolución.
+   - **322:** hecha por el revisor. La predicción del privado quedó registrada en [`../../envios/registro.md`](../../envios/registro.md): mediana 0.0096, p05–p95 0.0056–0.0166.
+   - **340** (los hilos no cambian el resultado): coincide con R16, donde los finales se regeneraron idénticos desde `develop`.
+   - El resto del catálogo es código, MVP y pitch: sin objeción.
+4. **Cola:** las filas 200–221 y las 300 de forma quedan cerradas con este veredicto. El investigador debe reaplicar sus filas nuevas sobre la cola de R16 (la tabla de cierres manda, según el contrato del README de agentes).
