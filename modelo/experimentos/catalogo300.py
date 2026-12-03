@@ -8,7 +8,8 @@ Propuestas medidas (todas sin parámetros elegidos mirando el mes evaluado):
 Pliegues: los 6 de 019 más `julio` (modelo E: may, jun, ago; fuentes may, jun, ago; objetivo julio), que es la
 prueba limpia de R13: nunca se usó para elegir nada.
 
-Uso: OMP_NUM_THREADS=1 nice -n 15 .venv/bin/python modelo/experimentos/catalogo300.py
+Uso: OMP_NUM_THREADS=1 nice -n 15 .venv/bin/python modelo/experimentos/catalogo300.py          # semillas 0-2
+     OMP_NUM_THREADS=1 nice -n 15 .venv/bin/python modelo/experimentos/catalogo300.py trios    # 3 tríos + 9 semillas
 """
 import sys
 from pathlib import Path
@@ -19,6 +20,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import metodos_externos as M  # noqa: E402
 
+PESOS = {}  # pliegue → {mes fuente: (γ_m, peso de 306)}
 PLIEGUES = {**M.PLIEGUES, "julio": ("E", [M.MAY, M.JUN, M.AGO], M.JUL)}
 
 
@@ -49,11 +51,12 @@ def formas(D, pl):
     out["303_residuo_rango1"] = 0.5 * fm + 0.5 * fm * np.exp(s[0] * np.outer(u[:, 0], vt[0])).ravel()
     w = 1 / ((np.array(g) - 1) ** 2 + 0.01)
     out["306_fuentes_por_normalidad"] = 0.5 * fm + 0.5 * fm * (a * w).sum(1) / w.sum()
+    out["304_mezcla_019_306"] = 0.5 * out["019"] + 0.5 * out["306_fuentes_por_normalidad"]
+    PESOS[pl] = {m[5:7]: (round(float(gi), 3), round(float(wi / w.sum()), 3)) for m, gi, wi in zip(S, g, w)}
     return out
 
 
-def main():
-    D = M.Datos()
+def tabla(D):
     filas = [dict(pliegue=pl, propuesta=k, mae=M.mae(D, pl, f) if pl != "julio" else
                   np.abs(f * D.nivel[M.JUL] - D.gm(D.y, D.mes[M.JUL])).mean())
              for pl in PLIEGUES for k, f in formas(D, pl).items()]
@@ -62,10 +65,31 @@ def main():
     tab["delta5"] = tab[M.DISTINTOS].mean(axis=1) - b[M.DISTINTOS].mean()
     tab["gana5"] = (tab[M.DISTINTOS] < b[M.DISTINTOS] - 1e-12).sum(axis=1)
     tab["delta_julio"] = tab["julio"] - b["julio"]
+    return tab
+
+
+def main():
+    tab = tabla(M.Datos())
     pd.set_option("display.width", 250)
     print(tab.round(5).to_string())
     tab.to_csv(Path(M.P.DATOS) / "cache" / "catalogo300.csv")
 
 
+def trios():
+    """Estabilidad con 9 semillas (requiere `metodos_externos.py entrenar_extra`): cada trío y las 9 juntas.
+    Criterio de 306 fijado antes de correr (ficha 300): mezcla si Δ julio ≤ −0.0002 en los 3 tríos."""
+    pd.set_option("display.width", 250)
+    res = []
+    for t in [*M.TRIOS, tuple(range(9))]:
+        tab = tabla(M.Datos(t))
+        tab.insert(0, "semillas", "-".join(map(str, (t[0], t[-1]))))
+        res.append(tab.reset_index())
+        print(f"\n=== semillas {t} ===\n" + tab.round(5).to_string())
+    print("\nγ_m y peso de 306 por pliegue (mes fuente: (γ, peso)):")
+    for pl, d in PESOS.items():
+        print(f"  {pl}: {d}")
+    pd.concat(res).to_csv(Path(M.P.DATOS) / "cache" / "catalogo300_trios.csv", index=False)
+
+
 if __name__ == "__main__":
-    main()
+    trios() if sys.argv[1:] == ["trios"] else main()

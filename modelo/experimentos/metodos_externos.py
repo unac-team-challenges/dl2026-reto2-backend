@@ -21,6 +21,7 @@ Uso (cada `entrenar*` ~5 s por ajuste y semilla con 2 hilos; ~15 y ~30 min):
   OMP_NUM_THREADS=1 nice -n 15 .venv/bin/python modelo/experimentos/metodos_externos.py trios
   .venv/bin/python modelo/experimentos/metodos_externos.py autoprueba   # EMQ/PACC/HDy recuperan un prior conocido
 """
+import os
 import sys
 import time
 from pathlib import Path
@@ -47,7 +48,7 @@ DISTINTOS = ["lomo_may", "lomo_jun", "lomo_ago", "adel_jun", "adel_ago_hueco"]  
 SEMILLAS = (0, 1, 2)
 CACHE_EXTRA = Path(P.DATOS) / "cache" / "metodos_externos_s3a8.npz"  # semillas 3..8 (`entrenar_extra`)
 TRIOS = [(0, 1, 2), (3, 4, 5), (6, 7, 8)]
-PARAMS = {**cast(dict[str, Any], P.LGBM), "n_jobs": 2}
+PARAMS = {**cast(dict[str, Any], P.LGBM), "n_jobs": int(os.environ.get("DL_HILOS", 2))}  # hilos del rol (correr.sh); LightGBM da lo mismo con cualquier número (ficha 300, fila 340)
 
 
 def entrenar(semillas=SEMILLAS, ruta=CACHE):
