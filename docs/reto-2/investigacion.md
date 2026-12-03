@@ -32,6 +32,15 @@ Conclusión: **la forma ya está resuelta, hasta ±0.002**. La brecha con el tec
 |---|---|---|---|---|
 | 01 | 0.1858 | 0.0112 | **0.0157** | Peor de lo esperado: el nivel de octubre probablemente se desvía 0.012–0.015 |
 
+**Simulación (agosto como octubre, 38 760 grupos de 6 perfiles):** un MAE público de 0.0157 en el envío 01 solo es compatible con octubre en **17.0–17.5 %** (escenario bajo) o en **19.7–20.5 %** (escenario alto). Con octubre entre 18 y 19 % el MAE esperado sería de 0.006–0.007.
+
+| Si octubre es… | MAE público esperado, envío 02 (nivel 0.200) |
+|---|---|
+| ~20 % | ~0.006 |
+| ~17 % | ~0.030 |
+
+En los escenarios compatibles, la dirección se acierta entre el 99 y el 100 % de las veces. Supuesto: octubre conserva la forma de agosto.
+
 El ranking público usa solo 6 perfiles. Una diferencia de 0.0045 entre lo local y lo público puede ser en parte ruido, pero lo más probable es el nivel. Un envío dice cuánto nos equivocamos, no hacia dónde.
 
 ## 4. Próximos pasos, por prioridad
