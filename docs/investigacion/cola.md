@@ -12,6 +12,8 @@ Estados: `propuesta` → `microtest OK` → `en revisión` → `aprobada` / `des
 2. cumple las reglas de R13 y R14: lo que se ajuste o se elija (variables, detectores, umbrales, pesos) se elige sin ver el mes evaluado, y se prueba en julio;
 3. llega antes del **vie 4 dic, 12:00 pm (Perú)**.
 
+**Única palanca con valor (R17, ficha [R04](experimentos/R04-valor-de-la-informacion.md)):** un nivel de octubre más preciso desde las variables (ficha 200). Vara: error relativo ≤ 1.5 % en cada mes (mayo, junio, julio y agosto) sin ver su `TARGET`, y octubre dentro de 0.1925–0.2094. Vale −0.00037 en el MAE privado. Las ideas de forma valen ≤ 0.0001, y los envíos ya no enseñan nada nuevo de octubre.
+
 Respuestas del revisor: [`respuestas-revisor.md`](respuestas-revisor.md).
 
 ## Propuestas abiertas
