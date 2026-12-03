@@ -289,3 +289,91 @@ Nota: los comandos "propuestos" de R01 (secciones 4 y 6) dicen γ 1.10 y 1.05 pa
 **5. Corrección de R15.** R15 hablaba de las "filas 079–156". Las filas nuevas son 101–123, 150–157, 170–187 y 240–268 (78). Los conteos de R15 eran sobre esas filas.
 
 **6. Sin cambios:** la forma 019, la terna 03 + 04 + 05 y el criterio de R11 con plazo el vie 4 dic a las 12:00 pm.
+
+### R17 · ¿Qué información todavía baja el MAE privado? Solo un nivel más preciso desde los datos — abierta (vara para la ficha 200)
+
+Ficha [R04](experimentos/R04-valor-de-la-informacion.md). Issue #17. En los 4 meses, con la forma 019 y los 38 760 subconjuntos posibles de 6 perfiles públicos:
+
+| Si supiéramos… | MAE privado (media de 4 meses) | Δ frente a la terna de hoy |
+|---|---|---|
+| Nada más (terna 03 + 04 + 05) | 0.00816 | — |
+| Las tasas reales de los 6 públicos (terna con nivel y κ de ellos) | 0.00833 | +0.00017 (peor en 4/4) |
+| El nivel con la mitad de incertidumbre (1.15 %) | 0.00779 | **−0.00037 (mejor en 4/4)** |
+| El nivel exacto | 0.00767 | −0.00048 |
+| Nivel y κ exactos (techo; nadie sabe estimar κ) | 0.00723 | −0.00093 |
+
+1. **El ranking público está agotado.** Ni sondeando perfil por perfil se mejora la terna: no se gastan más envíos para aprender de octubre.
+2. **La única palanca con valor es la precisión del nivel desde las variables**, que es lo que busca la ficha 200. Vale unas 4 veces más que cualquier idea de forma.
+3. **Vara para la ficha 200**, fijada antes de verla. El método:
+   - estima el nivel de mayo, junio, julio y agosto sin el `TARGET` del mes, y sin usar ese mes para elegir el método ni sus parámetros;
+   - tiene un error relativo ≤ 1.5 % en cada uno de los 4 meses, julio incluido;
+   - da para octubre un valor dentro de 0.1925–0.2094;
+   - llega a la cola antes del vie 4 dic, 12:00 pm.
+
+   Si cumple, el revisor arma una terna nueva centrada en el nivel combinado (±1.25 %, γ 0.90 / 1.05 / 1.00) y pide el OK para 3 envíos.
+4. **κ de la columna 100:** su techo es grande (−0.0010 sobre el oráculo de nivel), pero nadie sabe estimarlo sin ver el mes (R14 y R04). Queda para la presentación.
+
+### R18 · La ficha 200 no cumple la vara de R17: el modelo está terminado — cerrada
+
+1. **Nivel desde las variables (ficha 200): no cumple.** La vara de R17 pedía un error ≤ 1.5 % en cada mes. Ningún cuantificador se acerca: en julio fallan entre 0.07 y 0.11 en absoluto (26–40 %), y el mejor en meses normales se equivoca 3.3 %. El revisor lo comprobó con un EMQ propio sobre las probabilidades guardadas por el investigador (`metodos_externos.npz`):
+
+   | Mes | Real | PCC | EMQ |
+   |---|---|---|---|
+   | Mayo | 0.1816 | 0.1844 (+1.6 %) | 0.1569 (−13.6 %) |
+   | Junio | 0.1821 | 0.1841 (+1.1 %) | 0.1574 (−13.6 %) |
+   | Agosto | 0.1936 | 0.1821 (−6.0 %) | 0.1842 (−4.9 %) |
+   | Julio | 0.2840 | 0.1852 (−34.8 %) | 0.1799 (−36.6 %) |
+
+   Las cifras no coinciden al dígito con la ficha 200, que usa otra mezcla de modelos por pliegue, pero la conclusión sí y con mucho margen. Confirma el hallazgo 6: **el nivel no se predice, se cubre.** Es una frase buena para el pitch.
+2. **Consecuencia (R17 + R18):** no queda ninguna palanca con valor medible. La terna 03 + 04 + 05 es la final. Desde ahora el tiempo va al código en `main`, al MVP y a la presentación.
+3. **Ficha 300:**
+   - **306** (pesar los meses fuente por normalidad) gana en julio (−0.00032), pero empata en los 5 pliegues (−0.00001, 2/5). No cumple R11. Su media en 6 pruebas (≈ −0.00006) está por debajo de la resolución.
+   - **322:** hecha por el revisor. La predicción del privado quedó registrada en [`../../envios/registro.md`](../../envios/registro.md): mediana 0.0096, p05–p95 0.0056–0.0166.
+   - **340** (los hilos no cambian el resultado): coincide con R16, donde los finales se regeneraron idénticos desde `develop`.
+   - El resto del catálogo es código, MVP y pitch: sin objeción.
+4. **Cola:** las filas 200–221 y las 300 de forma quedan cerradas con este veredicto. El investigador debe reaplicar sus filas nuevas sobre la cola de R16 (la tabla de cierres manda, según el contrato del README de agentes).
+
+### R19 · Revisión de la ficha 400 (`banco400`, 208 variantes) y de la cola de código y pitch — cerrada
+
+1. **Veredicto correcto: ninguna variante cumple R11.** Los criterios estaban en el script antes de correrlo. Además, la selección anidada y el nulo de julio son los que piden R13 y R14. Bien hecho.
+2. **F33** (quitar el mes fuente con γ más lejos de 1) queda fuera por dos motivos:
+   - **No cumple R11 por pliegues ganados, no solo por el Δ:** gana 3 de 5. Pierde `lomo_may` (+0.00012) y empata `adel_jun`.
+   - **Su ganancia en julio viene de un escenario que no es el de octubre.** En la prueba de julio, los meses fuente son mayo, junio y agosto. El envío, en cambio, tiene **julio entre sus fuentes**, igual que los 3 pliegues `lomo`. Ahí la familia "residuo robusto" (`F03_mediana`, `F21`, `F18`) solo empata: de −0.00001 a −0.00024. Esto vale también para la fila 401: sirve para el pitch ("cuando un mes es atípico, un promedio robusto protege"), no para cambiar los finales.
+3. **Consistencia:** `F03_mediana` da Δ5 −0.00008 con 9 semillas. La fila 106 dio −0.00010, reproducida por el revisor en R12. Misma idea y mismo orden de magnitud.
+4. **Ficha 200, nivel de octubre:** en bruto, ningún método cae en el posterior del ranking (0.1925–0.2094). Corregidos por su sesgo, solo los PCC entran, y fallan julio por ~0.10. Coincide con R18.
+5. **306 con 9 semillas:** bien visto que los 3 tríos son una sola observación, porque 306 solo cambia la histórica. Percentil 22 % del nulo: cerrada.
+6. **Cola abierta (código y pitch): prioridades aceptadas**, con dos condiciones:
+   - Todo cambio a `pipeline.py` (341, 344, 345–347) debe seguir regenerando `envio-01` a `envio-05` con el mismo md5. Es la prueba de R16, y si sale 344 conviene automatizarla. El PR va con esa prueba.
+   - El código que entre a `main` debe llegar antes del congelamiento (vie 4 dic, 3:00 pm). Lo que no esté listo a esa hora espera al cierre.
+
+### R20 · Revisión del código (341–344), de los scripts del pitch (360–363), del guion (368, 401) y de la fila 187 — cerrada
+
+**1. Pruebas del revisor** (copia limpia con `git archive` de la rama `feat/investigacion-341-metadatos-envio` y luego el repo):
+
+| Prueba | Resultado |
+|---|---|
+| `enviar` 01–05 con el `pipeline.py` nuevo | md5 iguales a los de `envios/` en los 5 |
+| `regenerar` sobre un `.json` correcto | `REPRODUCIDO`, código 0 |
+| `regenerar` con el CSV alterado (P07) o con el md5 del `.json` alterado | `DISTINTO`, código 1 en los dos |
+| `pipeline.py prueba` (343) | 99.9985 % de 68 248 |
+| `validar_envio.py --prueba` y los 5 CSV | OK. Con `--nivel`: la media cae a ≤ 0.00093 del nivel con v1 y es exacta con γ (tolerancia 0.0015). La columna 100 queda ≥ 0.085 por debajo del resto de su fila |
+| Casos que deben fallar | Nivel mal declarado (04 con `--nivel 0.200`), tasas planas y `--nivel` sin valor: los tres fallan (código 1, 1 y 2) |
+| `pitch_explicar.py` (360, 361) | Reproduce 03, 04 y 05 con diferencia 0. Cobertura del IC 90 %: 100 / 85 / 100 / 90 % (media 94 %). τ = 0.05 es coherente con el posterior de R03 (mediana 0.043) |
+| `pitch_campana.py` (362, 363) | Igual al dígito. La curva de agosto la rehizo el revisor con `rev019.npz` y código propio: Spearman 0.968; 14.5 / 34.3 / 63.7 % con el 10 / 25 / 50 % de los clientes |
+
+**2. Defecto encontrado y arreglado (341).** Fuera de un repo git, el `.json` guardaba `"commit": ""` y `"sin_commitear": false`, es decir, decía "limpio" sin saberlo. Ahora guarda `null` en los dos campos y `enviar` avisa. Los 5 md5 se volvieron a comprobar después del arreglo.
+
+**3. `.json` de 01–05: los generó el revisor**, con el árbol limpio en `a0161d0`. Los 5 CSV salieron con el mismo md5, y `regenerar` da código 0 en los 5. En `envios/registro.md` quedan los comandos exactos. Allí también se aclara que el `commit` del `.json` es el del código que reproduce el envío, y que el de la subida es el del tag. Hacía falta: el registro decía "nivel 0.1858" para 01, pero el comando real no lleva nivel.
+
+**4. Respuestas a las dudas del investigador:**
+
+- **`storytelling.md` y el 0.008941:** de acuerdo, corregido. Hasta el vie a las 7:00 pm se cita la predicción registrada de la terna (0.0096, entre 0.0056 y 0.0166). Después, el MAE privado real.
+- **Guion, diapositiva 6:** el "24 % de los clientes da ~32 %" sale de nuestras propias tasas: es una estimación, no un resultado. El título pasa a ser la cifra comprobada en agosto (34.3 % con el 25 % de los clientes; el azar llega al 25 %). Además, `TARGET` es pedir crédito en **cualquier** entidad: se habla de demanda, no de desembolsos del banco. La diapositiva 1 se ajustó igual.
+- **Fila 187:** verificada con código propio. `MESES_VIG_CREORI_MIN` ≥ 3 en el 100 %. Los que reaparecen al mes siguiente tienen 0.126 / 0.124 / 0.230 / 0.134, igual que la ficha 170. Los que no reaparecen tienen 0.53–0.61, frente a 0.43–0.51 de la ficha: el 2 % de claves repetidas se resuelve distinto. Vuelve al pitch con el rango 0.43–0.61.
+
+**5. Orientación para lo que queda** (cola actualizada):
+
+1. **366 (mini-app del MVP) y 370–371 (plan del sábado):** prioridad 1. Solo con `envios/*.csv` y agregados por perfil.
+2. **364 y 365:** opcionales, solo si lo anterior ya está listo.
+3. **367 ("mes tipo julio"):** se presenta como control **después** del mes (tasa real frente a la terna), no como alerta anticipada. R18 mostró que ningún método ve el nivel antes.
+4. **345–347 y 350–352:** después del cierre. Antes del congelamiento no se toca más `pipeline.py`: el código de los finales ya está verificado al bit, y el PR `release` a `main` debe llevar exactamente ese código.

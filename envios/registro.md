@@ -9,3 +9,48 @@ Una fila por envío. Instrucciones en [`../docs/metodologia/envios.md`](../docs/
 | 03 | 2026-12-03 01:09 (PET) | `envio-03.csv` | `envio-03` / `59291ef` | Forma 019 (LightGBM sin julio + histórica corregida por composición), nivel 0.200 y contraste γ 0.90 en unidades del ABC. Primer envío del trío de finales; sirve de sondeo de contraste (ficha R01) | `mae_nivel_real` 0.0046 / 0.0097 / 0.0052 (may/jun/ago) | 0.009714 | Candidato |
 | 04 | 2026-12-03 01:27 (PET) | `envio-04.csv` | `envio-04` / `98b69cb` | Forma 019, nivel 0.195, γ 1.05 (unidades del ABC). Cobertura del trío (fichas R01 y R02) | `mae_nivel_real` 0.0046 / 0.0097 / 0.0052 | 0.010141 | Candidato |
 | 05 | 2026-12-03 01:27 (PET) | `envio-05.csv` | `envio-05` / `98b69cb` | Forma 019, nivel 0.205, γ 1.00 (unidades del ABC). Cobertura del trío (fichas R01 y R02) | `mae_nivel_real` 0.0046 / 0.0097 / 0.0052 | 0.009284 | Candidato |
+
+## Regeneración de 01–05 con su `.json` (filas 341 y 344, 3 dic)
+
+Los envíos 01–05 son anteriores a la fila 341. Su `.json` se creó el 3 dic **regenerándolos** con el código del commit `a0161d0`, y los 5 CSV salieron con el mismo md5. El campo `commit` del `.json` es el del código que los reproduce; el commit con el que se subió cada uno es el de su tag (tabla de arriba). Comando exacto de cada uno:
+
+| Envío | Comando (`.venv/bin/python modelo/pipeline.py …`) |
+|---|---|
+| 01 | `enviar envios/envio-01.csv` (sin nivel: usa la media sin julio, 0.185771) |
+| 02 | `enviar envios/envio-02.csv 0.200` |
+| 03 | `enviar envios/envio-03.csv 0.200 019 0.90` |
+| 04 | `enviar envios/envio-04.csv 0.195 019 1.05` |
+| 05 | `enviar envios/envio-05.csv 0.205 019 1.00` |
+
+Comprobación de un solo comando (sale con código 1 si el CSV no se reproduce):
+
+```bash
+for n in 01 02 03 04 05; do scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py regenerar envios/envio-$n.json; done
+```
+
+## Predicción registrada del ranking privado (fila 322, 3 dic 11:50 PET)
+
+Se escribió antes de que Kaggle revele el privado (vie 4 dic, 7:00 pm), para poder contrastarla después. Viene del posterior del ABC de R03 (2 069 sorteos, 5 observaciones públicas):
+
+```bash
+.venv/bin/python modelo/experimentos/revision_prerregistro.py
+```
+
+Terna propuesta: `envio-03` + `envio-04` + `envio-05`. La nota es la mejor de las 3.
+
+| | Valor |
+|---|---|
+| MAE privado de la terna (p05 / p25 / mediana / p75 / p95) | 0.0056 / 0.0076 / **0.0096** / 0.0123 / 0.0166 · media 0.0102 |
+| P(es la mejor en privado) | `envio-03` 0.25 · `envio-04` 0.31 · `envio-05` 0.45 |
+
+Qué final debería ganar según cómo sea octubre:
+
+| Escenario | Final más probable |
+|---|---|
+| Nivel bajo (T < 0.199) | `envio-04` (0.64) |
+| Nivel medio (0.199–0.203) | `envio-05` (0.42) o `envio-03` (0.34) |
+| Nivel alto (T > 0.203) | `envio-05` (0.81) |
+| Contraste bajo (γ < 0.97, tipo junio) | `envio-03` (0.55) |
+| Contraste alto (γ > 1.03) | `envio-05` (0.52) o `envio-04` (0.46) |
+
+Si el MAE privado de la terna queda fuera de 0.0056–0.0166, el modelo generativo del ABC no describía bien octubre.

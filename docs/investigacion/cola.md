@@ -12,6 +12,8 @@ Estados: `propuesta` → `microtest OK` → `en revisión` → `aprobada` / `des
 2. cumple las reglas de R13 y R14: lo que se ajuste o se elija (variables, detectores, umbrales, pesos) se elige sin ver el mes evaluado, y se prueba en julio;
 3. llega antes del **vie 4 dic, 12:00 pm (Perú)**.
 
+**Única palanca con valor (R17, ficha [R04](experimentos/R04-valor-de-la-informacion.md)):** un nivel de octubre más preciso desde las variables (ficha 200). Vara: error relativo ≤ 1.5 % en cada mes (mayo, junio, julio y agosto) sin ver su `TARGET`, y octubre dentro de 0.1925–0.2094. Vale −0.00037 en el MAE privado. Las ideas de forma valen ≤ 0.0001, y los envíos ya no enseñan nada nuevo de octubre.
+
 Respuestas del revisor: [`respuestas-revisor.md`](respuestas-revisor.md).
 
 ## Propuestas abiertas
@@ -20,7 +22,11 @@ Respuestas del revisor: [`respuestas-revisor.md`](respuestas-revisor.md).
 |---|---|---|---|---|---|
 | 065 | Panel de clientes para la presentación (rotación, transiciones entre perfiles) | — | propuesta (no es modelo) | — | Lectura para los jurados de riesgo. [ficha 018](experimentos/018-panel-de-clientes.md) |
 | 151 | Descomposición del error de 019 en junio por perfil | lomo_jun MAE 0.00969, E[z²] 3.29; columna 100 = 20 % del MAE; 4 peores = 42 %: P20 z +4.2 (+17 %), P14 z −3.1 (−14 %), P02 −2.2, P08 −2.1, P19 +1.7. adel_jun igual | hallazgo (diagnóstico) | exp/investigacion-tigers-nivel | Junio no fue la columna 100: la fila de avance ≥ 65 % se abre frente a P14/P02/P08 + [ficha](experimentos/151-junio.md) |
-| 187 | Hallazgo: la población exige crédito de ≥ 3 meses; quien desembolsa sale del panel (TARGET de los que no reaparecen 0.43–0.51 frente a 0.12–0.23) | No es una forma; explica el 80 % de enlace y la inestabilidad de LAG1 (018) | hallazgo | exp/investigacion-tigers-nivel | No se puede usar en septiembre: necesita el corte de octubre. Revisar el enlace de 018 con esta clave. [ficha](experimentos/170-explora-datos.md) |
+| 366 | Mini-app (MVP del sábado): las 20 tasas en la matriz 4 × 5, control de nivel y γ, y lista "a quién llamar primero" | — | propuesta (**A**, MVP; R20) | — | Prioridad 1 junto con 370–371. Usa solo `envios/*.csv` y agregados por perfil. [ficha 300](experimentos/300-catalogo-cambios.md) |
+| 370–371 | Plan de la fase de construcción (sáb 9:00 am – 3:00 pm) con lista de comprobación; equipo sin conexión (`.venv`, datos, caché verificados el viernes) | — | propuesta (A, día presencial) | — | [ficha 300](experimentos/300-catalogo-cambios.md) |
+| 364, 365 | Importancia por familia de variables (`_ENT`, `_RCC`, demográficas); flujo entre perfiles (con 065) | — | propuesta (B, pitch; R20) | — | Opcional: solo si 366 y 370–371 están listos. [ficha 300](experimentos/300-catalogo-cambios.md) |
+| 367 | Monitoreo "mes tipo julio" | — | propuesta (B, solo después del mes; R20) | — | Se presenta como control **ex post** (tasa real frente a la terna cuando se conoce el mes), no como alerta anticipada: ningún método ve el nivel antes (R18). [ficha 300](experimentos/300-catalogo-cambios.md) |
+| 345–347, 350–352 | Caché por hash, `validar 019 --pliegues`, quitar `Pandas4Warning`; julio como 7.º pliegue, nulo reutilizable, criterio pre-registrado | — | después del cierre (R20) | — | No tocar `pipeline.py` antes del cierre: el código de los finales ya está verificado al bit. [ficha 300](experimentos/300-catalogo-cambios.md) |
 
 ## Filas cerradas (R16)
 
@@ -47,3 +53,12 @@ Respuestas del revisor: [`respuestas-revisor.md`](respuestas-revisor.md).
 | 170–186 | [170](experimentos/170-explora-datos.md) | 170–173: no aprobadas (R14); SALCAP solo como prior débil, ρ ≈ 0.40. 174–177: no llegan al criterio de R11 (mejor: 176, Δ −0.00014, empeora junio). El resto, descartadas |
 | 240–268 | [240](experimentos/240-banco-entrenamiento-019.md) | 240 no llega al criterio de R11 (Δ −0.00007). El resto, descartadas (R15) |
 | `ens019.py` (sin fila) | — | Descartada (R16): ensambles de formas 019, mejor Δ −0.00006 en 5 pliegues distintos |
+| 341–344 | [500](experimentos/500-codigo-y-pitch.md) | Aprobadas (R20): los 5 envíos se regeneran con el mismo md5; `regenerar` sale con 0 o con 1 según corresponda (probado con un CSV y un `.json` alterados); el validador rechaza los casos malos. El revisor arregló el `.json` fuera de git (`commit` nulo) y generó los `.json` de 01–05 |
+| 360–363 | [500](experimentos/500-codigo-y-pitch.md) | Aprobadas (R20): reproducidas en una copia limpia; la curva de agosto (34.3 %, Spearman 0.968) coincide con el cálculo propio del revisor sobre `rev019.npz` |
+| 368, 401 | [500](experimentos/500-codigo-y-pitch.md), [`../evento/guion-pitch.md`](../evento/guion-pitch.md) | Aprobadas con cambios (R20): la diapositiva 6 separa lo comprobado en agosto de lo estimado para octubre, y se habla de demanda, no de desembolsos del banco |
+| 187 | [170](experimentos/170-explora-datos.md) | Verificada por el revisor (R20) y llevada al pitch |
+| 200–221 | [200](experimentos/200-metodos-externos.md) | Cerradas (R18). Forma: ninguna cumple R11 (mejor 202, Δ −0.00001); 208/209 equivalen a γ 0.93–0.94. Nivel: ninguno cumple la vara de R17 (julio −26 a −40 %); octubre en bruto fuera de 0.1925–0.2094 en todos |
+| 301–318, 320, 330, 331 | [300](experimentos/300-catalogo-cambios.md) | Cerradas (R18). 306: julio −0.00032 pero Δ5 +0.00001 con 9 semillas (percentil 22 % del nulo de julio). 301 y 303 descartadas; 302, 304, 305, 307, 308, 317 sin correr (modelo terminado); 309–313, 315, 316, 318 descartadas a priori; 314 dirección; 320, 330, 331 hallazgos |
+| 321, 322 | [300](experimentos/300-catalogo-cambios.md) | 321 sin objeto (306 no entra). 322 hecha por el revisor: predicción del privado en `envios/registro.md` |
+| 340 | [300](experimentos/300-catalogo-cambios.md) | Hallazgo: LightGBM da lo mismo con 2 y 4 hilos (coincide con R16) |
+| 400 (208 variantes, `banco400.py`) | [400](experimentos/400-banco-forma-208.md) | Ninguna pasa R11. Candidatas F33 (Δ5 −0.00029, 3/5) y F52 (−0.00013, 4/5) no sobreviven a la selección anidada (+0.00012, +0.00051, +0.00294). Dirección en 401 |
