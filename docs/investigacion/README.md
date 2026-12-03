@@ -29,7 +29,7 @@
 
 1. **Envíos finales (ficha 011, prioridad 1):** la forma de v1 con niveles **0.1925, 0.200 y 0.21**. Da E[MAE privado] 0.0103, frente a 0.0121 del plan anterior (0.200, 0.2025 y una variante). Antes, confirmar que Kaggle puntúa la mejor de las finales elegidas.
 2. **No gastar envíos en el nivel** (ficha 010): un envío más vale ≤ 0.0001.
-3. **La forma está cerca de su techo** (ficha 009): las filas 005–007 son de prioridad baja. Siguen 012 (validación hacia adelante) y 013 (sondeo de contraste).
+3. **La forma está cerca de su techo** (ficha 009): las filas 005–007 son de prioridad baja. 012 confirma v1 hacia adelante (0.00767) y descarta 007. 013 es un sondeo opcional de contraste, con la regla de decisión ya escrita.
 
 ## Historial de decisiones
 
