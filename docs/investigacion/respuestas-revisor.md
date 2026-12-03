@@ -197,3 +197,29 @@ La mejor variable cambia de un mes a otro.
 - **Toda corrección que use el residuo de otros pliegues debe ajustarse con pliegues que no toquen el mes evaluado.**
 - **Toda selección (de variables, detectores o umbrales) se valida en julio**, congelada antes de mirarlo. Julio es el único mes que no entra en la selección.
 - Movería septiembre en 0.0014–0.0034 por perfil: no es una cobertura barata sin evidencia.
+
+### R14 · Revisión de la ficha 170 (`rho_det`, detector SALCAP de la columna 100) — no aprobada como forma; prior débil
+
+**Sin fuga de `TARGET`:** ρ̂ usa solo detectores (variables de m−1 y m) y la ρ real de los meses fuente. Correcto.
+
+**El riesgo está en la selección.** SALCAP salió como el mejor de 77 detectores por su error LOO sobre junio, julio y agosto, que son los mismos meses que mide el microtest. R9.4 pedía "cambios de saldo `_ENT` contra `_RCC`" en general; no nombraba SALCAP. Prueba honesta: elegir el detector con 2 meses y predecir la ρ del tercero, que no se vio.
+
+| Mes que no se ve | Detector elegido | ρ̂ | ρ real | Error | Error de la constante | Puesto de SALCAP |
+|---|---|---|---|---|---|---|
+| junio | `PROM_INC_RCC_ULT60M` baja | 0.370 | 0.457 | 0.086 | 0.055 | 5 de 77 |
+| julio | `SALDO_STDDEV_ENT_ULT60M` baja | 0.425 | 0.379 | 0.046 | 0.048 | 3 de 77 |
+| agosto | `SALDO_CONVENIO_PROM_RCC_ULT12M` baja | 0.459 | 0.414 | 0.045 | 0.001 | 2 de 77 |
+| **Media** | | | | **0.059** | **0.035** | |
+
+**Veredicto:**
+
+- El procedimiento que eligió `rho_det` predice ρ peor que la constante cuando no ve el mes. El Δ −0.00041 del microtest, con −0.0019 en `lomo_jun`, es sobre todo selección.
+- **No aprobada como forma ni como final.**
+- Lo que queda: SALCAP está siempre entre los 5 primeros. Es una señal débil a favor de ρ̂(octubre) ≈ 0.40, pero no alcanza para corregir la forma.
+- R02 ya mostró que la terna 03 + 04 + 05 rinde igual si octubre se mueve por la columna 100 (0.0098–0.0102). **La terna no cambia.**
+
+**Regla para la cola (junto con R13):**
+
+1. Toda selección entre muchas opciones (variables, detectores, umbrales) se valida dejando fuera el mes evaluado *también en la selección*.
+2. Si eso deja muy pocos meses, la propuesta se reporta como "dirección", no como microtest.
+3. Hallazgos H1–H3 y H9 (los que desembolsan salen del panel; los detectores de entidad son ciegos): **muy útiles para el pitch**. Fila 065, panel de clientes.
