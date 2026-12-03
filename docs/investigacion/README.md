@@ -6,12 +6,12 @@
 
 | Qué | Valor |
 |---|---|
-| Mejor envío | `envio-02` · MAE público **0.008941** · 1.º del ranking público |
+| Mejor envío público | `envio-02` · **0.008941** · 2.º del ranking público al 3 dic 01:00 (1.º: 0.008273) · `envio-03` (019): 0.009714 |
 | Modelo base (v1) | Forma = 0.5 LightGBM + 0.5 histórica; nivel de octubre fijo en **0.200** |
 | Validación local de la forma (`mae_nivel_real`) | 0.0072 · piso de ruido 0.0058 |
 | Revisión v0 ([R01](experimentos/R01-revision-v0.md)) | Forma **019** aprobada: `mae_nivel_real` LOMO 0.0065 (v1 0.0072). Trío listo, sin subir |
 | Palanca actual | Cubrir nivel y contraste con las 3 finales (la nota es la mejor de las 3: confirmado) |
-| Envíos del día UTC 3 dic (hasta 7:00 pm de Perú) | 2 de 10 |
+| Envíos del día UTC 3 dic (hasta 7:00 pm de Perú) | 3 de 10 |
 | Cierre de Kaggle | **vie 4 dic, 6:00 pm**; elegir los 3 finales antes de las 5:00 pm |
 
 ## Archivos
@@ -28,7 +28,7 @@
 
 ## Próximos pasos
 
-1. **Envíos finales (R01, pendiente del OK del humano):** forma 019 con (0.200, γ 0.90), (0.195, γ 1.10) y (0.205, γ 1.05), en unidades del ABC. E[MAE privado del mejor] ≈ 0.0100, frente a 0.0114 de un solo envío. Se suben de a uno y se reajustan con el ABC secuencial.
+1. **Envíos finales (R01):** `envio-03` subido (019, 0.200, γ 0.90; MAE público 0.009714). El ABC secuencial propone completar con (0.195, γ 1.05) y (0.205, γ 1.05): E[MAE privado del mejor] ≈ 0.0100–0.0103, frente a ≈ 0.0114 de un solo envío. Cada uno, con el OK del humano.
 2. **No gastar envíos en el nivel** (ficha 010): un envío más vale ≤ 0.0001.
 3. **Forma 019 aprobada (R01):** en `pipeline.py` (`validar 019`, `enviar … 019 γ`). Es la nueva base para medir ideas de forma. Respuestas del revisor: [`respuestas-revisor.md`](respuestas-revisor.md).
 4. **Datos:** los meses son un panel de clientes con ID nuevo (ficha 018); el lag del objetivo no ayuda.

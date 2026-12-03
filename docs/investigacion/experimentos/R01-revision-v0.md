@@ -82,3 +82,38 @@ scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py enviar envios/envi
 | (0.205, γ 1.05) | `294e4311…` | OK |
 
 **Plan v1 (sondeo sin costo extra, ficha 013 mejorada):** subir primero (0.200, γ 0.90). Su MAE público es una tercera observación para el ABC: reajustar los otros dos del trío con el posterior nuevo antes de subirlos. Así el sondeo de 013 no cuesta un envío aparte.
+
+## 5. Resultado de `envio-03` (subido con el OK del humano, 3 dic 01:09)
+
+| | |
+|---|---|
+| Archivo | `envios/envio-03.csv` · tag `envio-03` · commit `59291ef` · md5 `5b6a92bd…` (igual al del commit antes de subir) |
+| Descripción en Kaggle | `envio-03 59291ef forma 019 nivel 0.200 gamma 0.90 (trio R01, 1 de 3)` · ref 59288654 |
+| **MAE público** | **0.009714** (envio-02: 0.008941) |
+| Esperado por el ABC antes de subir | p05–p95 0.0047–0.0121 (verdad en 019), 0.0059–0.0143 (verdad en v1); medianas 0.0079 y 0.0102 |
+
+Lectura: el valor cae dentro del rango esperado. Ser mayor que el de `envio-02` no dice que 019 sea peor: con 6 perfiles, el ranking público no distingue cambios de forma menores a ~0.002 ([`../validacion.md`](../validacion.md)), y este envío además cambia γ. Su uso es como tercera observación del ABC secuencial (sección 6).
+
+## 6. ABC secuencial con los 3 envíos subidos
+
+`revision_trio.py` ahora lee las tasas exactas de cada CSV subido (lista `SUBIDOS`) y propone el mejor par que acompaña al último envío. 3 semillas de Monte Carlo × verdad centrada en v1 o en 019; ~5 000 sorteos aceptados en cada corrida.
+
+```bash
+.venv/bin/python -u modelo/experimentos/revision_trio.py 1 2 3   # ~5 min por semilla, 1 hilo
+```
+
+| | Resultado |
+|---|---|
+| Posterior con 3 observaciones | T 0.191 / 0.200 / 0.209 (p05 / mediana / p95) · γ 0.87 / 1.00 / 1.15 · τ 0.007 / 0.042 / 0.075 |
+| ¿`envio-03` informó γ? | Poco: el rango de γ pasó de 0.84–1.17 a 0.87–1.15 |
+| Mejor par para completar el trío (forma 019) | **(0.195, γ 1.05) y (0.205, γ 1.05)** en 5 de 6 corridas (la otra: 0.195 con γ 1.10) |
+| E[MAE privado del mejor de 3], `envio-03` + par | 0.00998–0.01029 |
+| Mejor trío elegido desde cero | 0.00999–0.01026: quedarse con `envio-03` no cuesta nada |
+| `envio-03` sola | ≈ 0.0124 (peor que un único envío a 0.200, ≈ 0.0114: es una cobertura, no un envío individual) |
+
+**Siguientes envíos propuestos** (cada uno con el OK del humano; tras cada uno se rehace el ABC con su MAE público):
+
+```bash
+scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py enviar envios/envio-04.csv 0.195 019 1.05
+scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py enviar envios/envio-05.csv 0.205 019 1.05
+```

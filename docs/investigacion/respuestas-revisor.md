@@ -60,3 +60,63 @@ Por orden de valor esperado:
 1. **ABC secuencial.** Cada envío nuevo es una observación más (MAE público con forma, nivel y γ conocidos). Generalizar `nivel_contraste_abc.py` a N observaciones, con más sorteos o un prior encogido para que la aceptación no caiga, y una función que, dados los envíos ya subidos, proponga los siguientes. El revisor lo necesita antes del segundo envío del trío.
 2. **Encogimiento explícito de `comp`** (R5): `fm · (r/c)^λ`, λ fijado antes. Medir sobre la base 019.
 3. **Más semillas en el envío de 019:** su dispersión entre tríos es 1.5 veces la de v1. Medir si 9 semillas mejoran la validación (con 019, no con v1 como en la ficha 004).
+
+## R9 · Preguntas respondidas con datos (3 dic, 01:10) — abierta: guía para ideas nuevas
+
+Datos: caché de `revision_019.py` (forma 019, semillas 0–2, nivel real) y ABC de `revision_trio.py`. Todas las cifras se pueden rehacer con esos scripts.
+
+### R9.1 · ¿Cuánto error de forma queda por quitar? Casi nada en meses normales
+
+`E[z²]` es la media de ((real − predicho) / error estándar binomial)²: vale 1 si el error es solo azar.
+
+| Mes objetivo | MAE 019 | Piso binomial | E[z²] |
+|---|---|---|---|
+| Mayo | 0.00465 | 0.00588 | 0.92 |
+| Junio | 0.00969 | 0.00582 | **3.29** |
+| Agosto | 0.00520 | 0.00588 | 0.73 |
+
+En mayo y agosto, 019 ya está en el límite estadístico: **ninguna idea de forma "estática" puede ganar ahí**. Todo el margen está en meses raros como junio, y octubre parece de ese tipo (ABC: τ ≈ 0.04).
+
+### R9.2 · ¿Hay un sesgo fijo por perfil que se pueda corregir? No
+
+- Sesgo medio de los 20 perfiles en los 3 meses: ningún perfil con |z| > 2 (por azar se esperaría 0.9).
+- Correlación de residuos entre meses: mayo-junio −0.50, junio-agosto −0.48, mayo-agosto −0.09. El error cambia de signo entre meses.
+- Conclusión: correcciones fijas por perfil, encogidas o no, son ruido o trampa (confirma la ficha 016). No gastar ideas ahí.
+
+### R9.3 · ¿Qué es el "contraste" de la ficha 009? Sobre todo, la columna `SOW_ENT = 100 %`
+
+Ajuste del residuo log por mes (pesos binomiales), con la forma de los otros 3 meses como base:
+
+| Mes | γ − 1 solo | Columna 100 sola | Juntos: γ − 1 | Juntos: columna 100 |
+|---|---|---|---|---|
+| Mayo | +0.012 | −0.013 | −0.012 | −0.023 |
+| Junio | −0.129 | **+0.130** | +0.031 | **+0.159** |
+| Julio | +0.081 | −0.118 | −0.298 | −0.373 |
+| Agosto | +0.017 | −0.004 | +0.140 | +0.119 |
+
+- En junio, con los dos parámetros, γ queda en ≈ 0 y la columna 100 se lleva el efecto: **junio no "comprimió" la forma, subió la columna 100**. Con 019 como base, el factor de columna deja E[z²] en 1.73, frente a 1.92 con γ.
+- Medida simple, sin modelo: **ρ = tasa de la columna 100 / tasa del resto** = 0.411 (may), **0.457 (jun)**, **0.379 (jul)**, 0.414 (ago). Media 0.415, desviación relativa ≈ 8 %.
+- En julio, γ y columna 100 son casi colineales (el ajuste conjunto es inestable). Medir con ρ, que no depende del ajuste.
+
+**Propuesta concreta:** cambiar en el ABC y en el trío el contraste γ por un multiplicador de la columna 100 (ρ de octubre / ρ base), con un prior sacado de los 4 meses. Comparar los dos modelos de octubre con los MAE públicos ya observados (envíos 01–03): el que explique mejor los 3 números debería mandar en la elección de los finales.
+
+### R9.4 · ¿Se puede anticipar ρ, o el nivel, con los datos de septiembre? Hipótesis para investigar
+
+`SOW_ENT = 100 %` es el cliente que tiene toda su deuda en este banco. Su tasa relativa sube cuando el banco presta más que el sistema (junio) y baja cuando el sistema se dispara (julio, nivel 28 %). Si eso es cierto, ρ y el nivel T de octubre dependen de la actividad del banco frente al sistema, y esa actividad podría verse en las variables `_ENT` frente a `_RCC` de cada corte (por ejemplo, % de clientes con un crédito originado el último mes en la entidad frente al sistema, o cambios de saldo `_ENT` contra `_RCC`).
+
+Prueba: construir 2 o 3 indicadores agregados por corte (sin `TARGET`, solo variables), ver si siguen a ρ y a T en may–ago y leer su valor en septiembre. Con 4 meses es solo una señal de dirección: usarla como prior del ABC, nunca como regresión. Es la única vía vista hasta ahora para informar el nivel sin gastar envíos.
+
+### R9.5 · ¿Cuánto vale cada palanca en octubre? (ABC, forma 019, verdad centrada en 019)
+
+| Envío | E[MAE privado] |
+|---|---|
+| Único (0.200, γ 1) | 0.01138 |
+| Oráculo del nivel T | 0.01037 (−0.0010) |
+| Oráculo de T y γ | 0.00939 (−0.0010 más) |
+| Piso binomial (forma exacta) | 0.00597 |
+
+Quedan 0.0034 entre "T y γ exactos" y el piso: es el error de forma episódico (τ). **Es el bloque más grande.** Si la columna 100 (R9.3) capta parte de τ, el trío que la cubra puede ganar más que el que cubre γ.
+
+### R9.6 · Composición de septiembre
+
+El peso de la columna 100 baja: 32.5 % (may), 32.3 %, 31.5 %, 31.4 % (ago), **30.9 % (sep)**. `fm` ya lo recoge (predice sobre los clientes de septiembre). No hace falta nada extra, pero la deriva confirma que el panel envejece (ficha 018).
