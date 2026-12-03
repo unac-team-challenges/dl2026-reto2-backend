@@ -120,3 +120,13 @@ Quedan 0.0034 entre "T y γ exactos" y el piso: es el error de forma episódico 
 ### R9.6 · Composición de septiembre
 
 El peso de la columna 100 baja: 32.5 % (may), 32.3 %, 31.5 %, 31.4 % (ago), **30.9 % (sep)**. `fm` ya lo recoge (predice sobre los clientes de septiembre). No hace falta nada extra, pero la deriva confirma que el panel envejece (ficha 018).
+
+### R10 · No usar el ranking público para preguntas de forma — abierta (cambia cómo investigar)
+
+Ficha [R02](experimentos/R02-columna-100-y-sondeo.md): con los 3 MAE públicos, el factor de Bayes entre "octubre se desvía por γ" y "por la columna 100" es 1.06–1.08 (empate), y ningún envío posible los separa (≤ 0.06 sd). El ranking público solo informa el nivel T, y ya está en 0.191–0.209.
+
+Qué cambia para el investigador:
+
+- Las ideas sobre la forma de octubre (columna 100, contraste, filas) **no se validan con envíos**. Se validan con los cortes de entrenamiento y, si sirven, entran a los finales como cobertura.
+- La vía con más valor esperado es **R9.4**: indicadores agregados por corte (variables `_ENT` frente a `_RCC`, sin `TARGET`) que sigan a ρ y a T en may–ago. Si existen, su valor en septiembre da un prior para octubre que el ranking público no puede dar.
+- Pregunta concreta para la siguiente ficha: **¿qué variable agregada de cada corte se mueve con ρ (0.411, 0.457, 0.379, 0.414) y con T (18.2 %, 18.2 %, 28.4 %, 19.4 %)?** Con 4 meses no se puede confirmar, pero sí descartar: una variable que no siga a julio (el mes extremo) no sirve.
