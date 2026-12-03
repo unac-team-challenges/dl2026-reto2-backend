@@ -1,0 +1,25 @@
+# Datos de la competencia: nunca a git (reglas de Kaggle)
+datos/*
+!datos/README.md
+*.zip
+*.parquet
+*.pkl
+*.joblib
+
+# Credenciales
+kaggle.json
+.env
+.env.*
+
+# Python y notebooks
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store

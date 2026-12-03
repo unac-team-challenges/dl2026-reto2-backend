@@ -1,0 +1,24 @@
+name: Experimento
+description: Probar una idea de modelado y medirla con MAE
+labels: [experimento]
+body:
+  - type: textarea
+    id: hipotesis
+    attributes:
+      label: Hipótesis
+      description: Qué cambio se prueba y por qué debería bajar el MAE.
+      placeholder: "Si calibramos por mes con isotonic, el MAE local baja porque..."
+    validations:
+      required: true
+  - type: textarea
+    id: validacion
+    attributes:
+      label: Cómo se valida
+      description: Esquema de validación local (meses de entrenamiento y de validación) y línea base contra la que se compara.
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: Resultado
+      description: Se completa al cerrar. MAE local, MAE público si hubo envío, y conclusión (se adopta o se descarta).

@@ -1,0 +1,26 @@
+name: Tarea
+description: Trabajo planificado (código, docs, configuración, presentación)
+labels: [tarea]
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Qué se logra y para qué.
+    validations:
+      required: true
+  - type: textarea
+    id: aceptacion
+    attributes:
+      label: Criterio de aceptación
+      description: Cómo se verifica que está hecho.
+      placeholder: "- [ ] Dado X, cuando Y, entonces Z"
+    validations:
+      required: true
+  - type: dropdown
+    id: tamano
+    attributes:
+      label: Tamaño estimado
+      options: ["XS (<1 h)", "S (<3 h)", "M (<1 día)", "L (dividir en sub-issues)"]
+    validations:
+      required: true

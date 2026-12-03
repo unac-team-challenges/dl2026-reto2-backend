@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  envios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Autoprueba del validador
+        run: python3 scripts/validar_envio.py --prueba
+      - name: Validar CSV de envios/
+        run: |
+          shopt -s nullglob
+          archivos=(envios/*.csv)
+          if [ ${#archivos[@]} -eq 0 ]; then echo "Sin envíos todavía."; exit 0; fi
+          python3 scripts/validar_envio.py "${archivos[@]}"
+      - name: Ningún dato de la competencia en el repo
+        run: |
+          if git ls-files | grep -Eiq '(^|/)(entrenamiento|prueba|mapa_perfiles_reto2)\.csv$|kaggle\.json$'; then
+            echo "::error::Hay datos de la competencia o credenciales versionados."; exit 1
+          fi

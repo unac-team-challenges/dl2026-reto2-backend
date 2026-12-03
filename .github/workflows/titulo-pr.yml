@@ -1,0 +1,35 @@
+name: titulo-pr
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  titulo-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar título y rama de origen
+        env:
+          # Los valores van por env, nunca interpolados en el script (evita inyección).
+          TITULO: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          ORIGEN: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ "$BASE" = "main" ]; then
+            # main solo recibe versiones desde develop o arreglos urgentes desde fix/*.
+            case "$ORIGEN" in
+              develop) patron='^release: v[0-9]+\.[0-9]+\.[0-9]+$' ;;
+              fix/*)   patron='^fix(\([a-z0-9-]+\))?!?: [a-z0-9áéíóúñ`(].+$' ;;
+              *) echo "::error::main solo acepta PRs desde develop (release) o fix/* (hotfix), no desde '$ORIGEN'."; exit 1 ;;
+            esac
+          else
+            patron='^(feat|fix|docs|chore|refactor|test|perf|ci|build|revert|exp)(\([a-z0-9-]+\))?!?: [a-z0-9áéíóúñ`(].+$'
+          fi
+          if printf '%s' "$TITULO" | grep -Eq "$patron"; then
+            echo "OK: $TITULO"
+          else
+            echo "::error::Título inválido para base '$BASE': '$TITULO'. Formato: tipo(alcance): descripción en minúscula. Ver docs/metodologia/flujo.md."
+            exit 1
+          fi
