@@ -289,3 +289,26 @@ Nota: los comandos "propuestos" de R01 (secciones 4 y 6) dicen γ 1.10 y 1.05 pa
 **5. Corrección de R15.** R15 hablaba de las "filas 079–156". Las filas nuevas son 101–123, 150–157, 170–187 y 240–268 (78). Los conteos de R15 eran sobre esas filas.
 
 **6. Sin cambios:** la forma 019, la terna 03 + 04 + 05 y el criterio de R11 con plazo el vie 4 dic a las 12:00 pm.
+
+### R17 · ¿Qué información todavía baja el MAE privado? Solo un nivel más preciso desde los datos — abierta (vara para la ficha 200)
+
+Ficha [R04](experimentos/R04-valor-de-la-informacion.md). Issue #17. En los 4 meses, con la forma 019 y los 38 760 subconjuntos posibles de 6 perfiles públicos:
+
+| Si supiéramos… | MAE privado (media de 4 meses) | Δ frente a la terna de hoy |
+|---|---|---|
+| Nada más (terna 03 + 04 + 05) | 0.00816 | — |
+| Las tasas reales de los 6 públicos (terna con nivel y κ de ellos) | 0.00833 | +0.00017 (peor en 4/4) |
+| El nivel con la mitad de incertidumbre (1.15 %) | 0.00779 | **−0.00037 (mejor en 4/4)** |
+| El nivel exacto | 0.00767 | −0.00048 |
+| Nivel y κ exactos (techo; nadie sabe estimar κ) | 0.00723 | −0.00093 |
+
+1. **El ranking público está agotado.** Ni sondeando perfil por perfil se mejora la terna: no se gastan más envíos para aprender de octubre.
+2. **La única palanca con valor es la precisión del nivel desde las variables**, que es lo que busca la ficha 200. Vale unas 4 veces más que cualquier idea de forma.
+3. **Vara para la ficha 200**, fijada antes de verla. El método:
+   - estima el nivel de mayo, junio, julio y agosto sin el `TARGET` del mes, y sin usar ese mes para elegir el método ni sus parámetros;
+   - tiene un error relativo ≤ 1.5 % en cada uno de los 4 meses, julio incluido;
+   - da para octubre un valor dentro de 0.1925–0.2094;
+   - llega a la cola antes del vie 4 dic, 12:00 pm.
+
+   Si cumple, el revisor arma una terna nueva centrada en el nivel combinado (±1.25 %, γ 0.90 / 1.05 / 1.00) y pide el OK para 3 envíos.
+4. **κ de la columna 100:** su techo es grande (−0.0010 sobre el oráculo de nivel), pero nadie sabe estimarlo sin ver el mes (R14 y R04). Queda para la presentación.
