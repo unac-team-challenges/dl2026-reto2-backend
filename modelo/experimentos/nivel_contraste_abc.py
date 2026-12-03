@@ -105,3 +105,4 @@ for i in range(5):
     print(f"MAE público {cortes[i]:.4f}–{cortes[i + 1]:.4f} | γ mediana {np.median(gam[sel]):.2f} | trío "
           f"{[(float(L), float(G)) for L, G in (cand[j] for j in c)]} | B {vb:.5f}")
 print(f"E[min MAE privado] con sondeo y regla: {tot / (~A).sum():.5f} (sin sondeo, trío fijo en B: {mp[~A][:, list(cA)].min(1).mean():.5f})")
+np.savez_compressed("datos/cache/abc.npz", T=T, gam=gam, tau=tau, r=r, S=S, f=f, n=n)  # para abc_estrategias.py
