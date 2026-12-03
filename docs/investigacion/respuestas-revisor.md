@@ -159,3 +159,41 @@ Reproducida con código propio (`revision_019.py`, sin importar `post019.py`): l
 2. **Bien hecho:** contar sobre 5 pliegues distintos (`adel_ago` = `lomo_ago`) y elegir λ y w anidados. Mantenerlo en las fichas siguientes.
 3. **Lectura útil:** las variantes que más ganan en junio (`mediana`, `w_fm_0.3`) son las que dan más peso al residuo por perfil. Confirma que la vía es explicar junio desde los datos, no resumir mejor los residuos de los meses fuente.
 4. **Cola actualizada:** 067–069 quedan reemplazadas por 101. Las candidatas de entrenamiento (006, 032, 038, 039, 040, 044) se re-miden sobre la base 019 en `banco019.py`; el revisor las revisa cuando su resultado entre a la cola. 033 queda absorbida por 019 (julio con peso 0). 066 queda descartada (nivel cerrado, R11).
+
+### R13 · Revisión de la ficha 151 (`junio019.py`): corrección por cambio de composición — no aprobada
+
+Scripts del revisor: `modelo/experimentos/revision_junio.py` (pliegues sin fuga) y `revision_junio_julio.py` (julio como prueba fuera de muestra). Salidas en `datos/cache/rev_junio*.{csv,npz}`.
+
+**1. Fuga entre pliegues en 151.** Para el mes objetivo T, β se ajusta con pliegues de otros meses objetivo, pero la forma 019 de esos pliegues usa T como mes fuente: el `TARGET` de T entra en `comp` y, por el residuo, en β. En el envío ese camino no existe. **Arreglo:** para cada T, ajustar β solo con pliegues internos que no tocan T, ni como fuente ni como objetivo (6 pliegues nuevos, LightGBM sin julio, semillas 0-2).
+
+**2. Resultado sin fuga** (Δ frente a 019, 5 pliegues distintos):
+
+| Propuesta | λ 1 | λ 3 |
+|---|---|---|
+| Trío 151 fijo | −0.00061 (4/5) | −0.00037 (5/5) |
+| `SALDO_COEF_VAR_ENT_ULT24M` sola | −0.00054 (4/5) | −0.00029 (5/5) |
+| Selección top-3 rehecha sin ver T | +0.00019 (1/5) | +0.00007 (1/5) |
+| Selección top-1 rehecha sin ver T | −0.00001 (3/5) | −0.00003 (4/5) |
+
+El trío fijo aguanta, pero **el procedimiento no**: si se eligen las variables sin ver el mes evaluado, salen otras y no se gana nada. La ganancia del trío depende de haberlo elegido mirando mayo, junio y agosto.
+
+**3. Prueba limpia: julio** (nunca usado para elegir; β con pliegues que no tocan julio; 019 en julio MAE 0.01360):
+
+| | λ 1 | λ 3 |
+|---|---|---|
+| Trío 151 | −0.00029 | −0.00020 |
+| `SALDO_COEF_VAR_ENT_ULT24M` sola | **+0.00034** (puesto 40 de 42) | +0.00017 |
+| `NROENT_TOT_RCC` sola | −0.00076 (mejor de 42) | −0.00038 |
+
+Nulo de 400 tríos al azar (λ 3):
+
+- en los 5 pliegues, el trío 151 queda en P = 0.013, pero esos meses son los de la selección;
+- **en julio queda en P = 0.25: no se distingue de un trío cualquiera.**
+
+La mejor variable cambia de un mes a otro.
+
+**4. Veredicto:** no aprobada ni como base ni como final. Queda como candidata a mezcla débil. Lo aprendido vale para toda la cola:
+
+- **Toda corrección que use el residuo de otros pliegues debe ajustarse con pliegues que no toquen el mes evaluado.**
+- **Toda selección (de variables, detectores o umbrales) se valida en julio**, congelada antes de mirarlo. Julio es el único mes que no entra en la selección.
+- Movería septiembre en 0.0014–0.0034 por perfil: no es una cobertura barata sin evidencia.
