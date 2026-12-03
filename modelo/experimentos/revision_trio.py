@@ -4,7 +4,7 @@ Cambios frente a nivel_contraste_abc.py (mismo modelo generativo):
   1. Unidades coherentes: todo envío candidato es L · g(f, γ), con g normalizada a media 1 ponderada por clientes
      de prueba. La forma enviada en envio-02 tiene media ponderada 1.0047, así que `pipeline.py enviar … L`
      NO produce el candidato L del ABC (produce 1.0047 · L). Los CSV se generan desde aquí, no desde el pipeline.
-  2. Nivel exacto del envío 01: 0.185771 (media sin julio), no 0.1858.
+  2. Usa las tasas exactas de cada CSV subido (lista SUBIDOS), no nivel × forma aproximados.
   3. Varias semillas de Monte Carlo, para ver si el trío elegido es estable.
   4. La verdad de octubre puede centrarse en la forma v1 o en otra (p. ej. 019): p = T · g(f_verdad, γ) · e^η.
      Los MAE públicos observados siempre se simulan con lo que de verdad se subió (forma v1).
@@ -23,9 +23,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import revision_019 as R  # noqa: E402
 
 EPS = 0.0004
-OBS = np.array([0.015700, 0.008941])          # MAE públicos de envio-01 y envio-02 (envios/registro.md)
-LS = np.array([0.18577071792600153, 0.200])   # niveles exactos con que se generaron
-F_V1 = (pd.read_csv("envios/envio-02.csv").set_index("ID_PERFIL").TASA_ESTIMADA / 0.200).reindex(R.PERF).to_numpy()
+# Envíos subidos y su MAE público (envios/registro.md). Agregar cada envío nuevo aquí: el ABC usa las tasas exactas
+# de cada CSV, así que no importa con qué nivel o forma se generó.
+SUBIDOS = [("envios/envio-01.csv", 0.015700), ("envios/envio-02.csv", 0.008941), ("envios/envio-03.csv", 0.009714)]
+_leer = lambda ruta: pd.read_csv(ruta).set_index("ID_PERFIL").TASA_ESTIMADA.reindex(R.PERF).to_numpy()  # noqa: E731
+SUB_OBS = np.stack([_leer(r) for r, _ in SUBIDOS])
+OBS = np.array([m for _, m in SUBIDOS])
+F_V1 = _leer("envios/envio-02.csv") / 0.200
 N = pd.read_csv("datos/mapa_perfiles_reto2.csv").ID_PERFIL.value_counts().reindex(R.PERF).to_numpy()
 LG = np.round(np.arange(0.1875, 0.2151, 0.0025), 4)
 GG = np.array([0.85, 0.90, 0.95, 1.0, 1.05, 1.10])
@@ -37,10 +41,10 @@ def g(f, gam):
     return x / np.average(x, weights=N, axis=1)[:, None]
 
 
-def posterior(f_verdad, semilla, lotes=60, n=200_000, sd_gam=0.10, tau_max=0.08):
+def posterior(f_verdad, semilla, lotes=200, n=200_000, sd_gam=0.10, tau_max=0.08):
     rng = np.random.default_rng(semilla)
     acc = {k: [] for k in ("T", "gam", "tau", "r", "S")}
-    sub_obs = np.stack([L * F_V1 for L in LS])                    # lo que de verdad se subió
+    sub_obs = SUB_OBS                                             # lo que de verdad se subió
     for _ in range(lotes):
         T = rng.uniform(0.17, 0.235, n)
         gam = rng.normal(1, sd_gam, n)
@@ -77,7 +81,13 @@ def evaluar(post, f_env):
     top = np.argsort(mp[A].mean(0))[:40]
     t_all = min(itertools.combinations(top, 3), key=lambda c: mp[A][:, list(c)].min(1).mean())
     fijo = [cand.index((L, 1.0)) for L in (0.1925, 0.2, 0.21)]
-    return {"(0.200,1) B": mp[B][:, i_ref].mean(), "mejor único": (cand[uno], mp[B][:, uno].mean()),
+    # con envios ya subidos: el trío puede incluirlos (son finales elegibles); mejor par que acompaña al último
+    ms = mae_priv(post, SUB_OBS)
+    ult = ms[:, -1]
+    par = min(itertools.combinations(top, 2), key=lambda c: np.minimum(ult[A], mp[A][:, list(c)].min(1)).mean())
+    v_par = np.minimum(ult[B], mp[B][:, list(par)].min(1)).mean()
+    return {"último subido solo B": ult[B].mean(), "último + mejor par": ([cand[i] for i in par], v_par),
+            "(0.200,1) B": mp[B][:, i_ref].mean(), "mejor único": (cand[uno], mp[B][:, uno].mean()),
             "trío 011 fijo B": mp[B][:, fijo].min(1).mean(),
             "trío niveles": ([cand[i][0] for i in t_niv], mp[B][:, list(t_niv)].min(1).mean()),
             "trío nivel+γ": ([cand[i] for i in t_all], mp[B][:, list(t_all)].min(1).mean())}
