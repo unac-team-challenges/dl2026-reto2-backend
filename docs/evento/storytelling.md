@@ -121,7 +121,7 @@ Criterio del equipo, no regla oficial. Datos del modelo en [`../investigacion/RE
 | Insight | La demanda no es pareja: depende del avance en el pago de cuotas y de cuánta deuda tiene el cliente en el banco (la matriz de 20 perfiles). |
 | Decisión | Qué perfiles llamar primero, en orden de tasa estimada. |
 | Impacto | Más desembolsos por llamada y menos clientes molestados. Cuantificarlo con nuestras tasas estimadas, no con cifras inventadas. |
-| Prueba de confianza | MAE público 0.008941 (1.º del ranking público) y validación temporal local. Va al final y en una línea, no como tabla. |
+| Prueba de confianza | Hasta el vie 7:00 pm: la predicción registrada del MAE privado de la terna, 0.0096 (entre 0.0056 y 0.0166, [`../../envios/registro.md`](../../envios/registro.md)). Después, el MAE privado real. Nunca el 0.008941: es de `envio-02`, que no está entre los finales. Va al final y en una línea, no como tabla. |
 
 **Según la audiencia** (cruza la diapositiva 9 con los jurados de [`evaluacion.md`](evaluacion.md)):
 
