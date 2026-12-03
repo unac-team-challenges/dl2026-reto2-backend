@@ -143,3 +143,19 @@ Fichas [R02](experimentos/R02-columna-100-y-sondeo.md) (predicción registrada y
    - **Columna 100 desde las variables del corte** (R9.4, R10): ¿qué agregado de `_ENT` frente a `_RCC` sigue a ρ (0.411, 0.457, 0.379, 0.414)?
    - **Las 9 candidatas a mezcla** (032, 033, 038, 039, 040, 044, 067, 068, 069) ganan < 0.0002 con 1 semilla. Solo vale la pena la que, sumada a 019, gane en junio con 3 tríos de semillas.
 5. **Criterio para que el revisor reemplace la terna:** forma que gane a 019 en ≥ 5 de 6 pliegues con 3 tríos de semillas y Δ ≤ −0.0003 de media. Fecha límite para entregar en la cola: **vie 4 dic, 12:00 pm PET** (deja 3 h hasta el congelamiento).
+
+### R12 · Revisión de la ficha 101 (posprocesado de 019, borrador del investigador) — cerrada
+
+Reproducida con código propio (`revision_019.py`, sin importar `post019.py`): las Δ de `mediana`, `lambda_1.25`, `w_fm_0.3` y `w_fm_0.4` coinciden al dígito en los 3 tríos de semillas y en las 9.
+
+| Variante | Δ 9 semillas | Δ en `lomo_jun` | Gana (5 pliegues distintos) |
+|---|---|---|---|
+| `mediana` | −0.00010 | −0.00014 | 3/5 |
+| `w_fm_0.3` | −0.00006 | −0.00007 | 3/5 |
+| `lambda_1.25` | −0.00005 | −0.00005 | 4/5 |
+| `w_fm_0.4` | −0.00004 | −0.00004 | 4/5 |
+
+1. **Veredicto correcto:** ninguna llega al criterio de R11 (Δ ≤ −0.0003, ≥ 5 pliegues). Siendo la mejor de 39, la ganancia real de `mediana` es aún menor. **No cambia la terna.**
+2. **Bien hecho:** contar sobre 5 pliegues distintos (`adel_ago` = `lomo_ago`) y elegir λ y w anidados. Mantenerlo en las fichas siguientes.
+3. **Lectura útil:** las variantes que más ganan en junio (`mediana`, `w_fm_0.3`) son las que dan más peso al residuo por perfil. Confirma que la vía es explicar junio desde los datos, no resumir mejor los residuos de los meses fuente.
+4. **Cola actualizada:** 067–069 quedan reemplazadas por 101. Las candidatas de entrenamiento (006, 032, 038, 039, 040, 044) se re-miden sobre la base 019 en `banco019.py`; el revisor las revisa cuando su resultado entre a la cola. 033 queda absorbida por 019 (julio con peso 0). 066 queda descartada (nivel cerrado, R11).
