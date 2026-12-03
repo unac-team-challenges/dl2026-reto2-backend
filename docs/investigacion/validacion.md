@@ -23,7 +23,9 @@ Toda idea se mide así antes de entrar a la cola de revisión.
 | Mejora de 0.0005 a 0.002 | Solo como candidata a mezcla o a envío final de cobertura |
 | Menos de 0.0005, o signo distinto entre meses | Ruido: se descarta |
 
-El ruido entre semillas y entre meses es de ±0.002. Con 6 perfiles, el ranking público no distingue diferencias de forma menores a ~0.002.
+El ruido entre semillas y entre meses es de ±0.002.
+
+**Límite (ficha 009, 2 dic):** v1 está a ~0.0013 del piso de ruido, así que ningún ajuste de forma puede mejorar 0.002. Para la forma se usa el **bootstrap pareado** de `modelo/experimentos/microtests_forma.py`: Δ contra v1 con IC 90 % y P(mejor). Para pasar a revisión, el IC 90 % no debe cruzar 0 y el mismo signo debe darse en los 3 meses. Las decisiones de nivel y de envíos finales se miden con el ABC de las fichas 010 y 011. Con 6 perfiles, el ranking público no distingue diferencias de forma menores a ~0.002.
 
 ## Referencias actuales (v1, forma = 0.5 LightGBM + 0.5 histórica)
 

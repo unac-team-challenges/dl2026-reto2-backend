@@ -27,12 +27,9 @@
 
 ## Próximos pasos
 
-1. **P3, mejoras de la forma:** filas 004–007 de [`cola.md`](cola.md). Ganancia esperada menor de 0.002 cada una; pueden sumar en mezcla.
-2. **Búsqueda de ideas nuevas:** el investigador revisa competencias de propensión a crédito y de estimación de tasas por grupo.
-3. **Elección de los 3 envíos finales (vie 4 dic, antes de las 5:00 pm):**
-   - `envio-02` (nivel 0.200);
-   - la misma forma con nivel 0.2025;
-   - la mejor variante aprobada de P3, o un nivel intermedio como cobertura.
+1. **Envíos finales (ficha 011, prioridad 1):** la forma de v1 con niveles **0.1925, 0.200 y 0.21**. Da E[MAE privado] 0.0103, frente a 0.0121 del plan anterior (0.200, 0.2025 y una variante). Antes, confirmar que Kaggle puntúa la mejor de las finales elegidas.
+2. **No gastar envíos en el nivel** (ficha 010): un envío más vale ≤ 0.0001.
+3. **La forma está cerca de su techo** (ficha 009): las filas 005–007 son de prioridad baja. Siguen 012 (validación hacia adelante) y 013 (sondeo de contraste).
 
 ## Historial de decisiones
 
@@ -42,3 +39,4 @@
 | 2 dic | Nivel de octubre ≈ 0.200, estimado con los envíos 01 y 02 | [002](experimentos/002-nivel-octubre.md) |
 | 3 dic | P2 (forma que depende del nivel) descartada | [003](experimentos/003-p2-forma-por-nivel.md) |
 | 3 dic | El ranking público no distingue cambios de forma < 0.002: no gastar envíos en eso | [`validacion.md`](validacion.md) |
+| 2 dic (noche) | Forma en su techo; octubre tipo junio; 3 finales que cubran el nivel | [009](experimentos/009-forma-episodica-contraste.md), [010](experimentos/010-nivel-abc.md), [011](experimentos/011-trio-finales.md) |
