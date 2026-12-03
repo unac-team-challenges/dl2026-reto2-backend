@@ -8,6 +8,7 @@ Uso (desde la raíz del repo):
     .venv/bin/python modelo/pipeline.py enviar envios/x.csv 0.200 019
     .venv/bin/python modelo/pipeline.py enviar envios/x.csv 0.200 019 0.90   # con contraste γ (ficha 011)
     .venv/bin/python modelo/pipeline.py regenerar envios/x.json             # rehace el CSV y compara el md5
+    .venv/bin/python modelo/pipeline.py prueba                              # regla de perfiles contra el mapa
 
 `enviar` deja junto al CSV un .json con el comando, el md5 del CSV, el commit, el sha256 de los datos y las versiones
 (fila 341). `regenerar` lo lee, rehace el CSV en una carpeta temporal y sale con código 1 si el md5 no coincide (344).
@@ -96,6 +97,16 @@ def cargar():
             if not pd.api.types.is_numeric_dtype(te[c]) and c not in ("ID_REGISTRO", "FECHA")]
     tr["P"] = perfil(tr)
     return tr.dropna(subset=["P"]), te, cats
+
+
+def prueba() -> None:
+    """Fila 343: la regla de perfiles (hallazgo 1) coincide con el mapa oficial en ≥ 99.99 % de la prueba."""
+    _, te, _ = cargar()
+    mapa = pd.read_csv(f"{DATOS}/mapa_perfiles_reto2.csv")
+    te = te.merge(mapa, on="ID_REGISTRO", how="left", validate="one_to_one")
+    acuerdo = (perfil(te) == te.ID_PERFIL).mean()
+    assert acuerdo >= 0.9999, f"la regla de perfiles no coincide con el mapa ({acuerdo:.4%})"
+    print(f"prueba OK: regla de perfiles = mapa en {acuerdo:.4%} de {len(te)} registros")
 
 
 def validar(forma_id: str = "v1") -> None:
@@ -189,6 +200,8 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["enviar"] and len(sys.argv) in (3, 4, 5, 6):
         enviar(sys.argv[2], float(sys.argv[3]) if len(sys.argv) >= 4 else None, *sys.argv[4:5],
                *(float(x) for x in sys.argv[5:6]))
+    elif sys.argv[1:] == ["prueba"]:
+        prueba()
     elif sys.argv[1:2] == ["regenerar"] and len(sys.argv) == 3:
         sys.exit(0 if regenerar(sys.argv[2]) else 1)
     else:
