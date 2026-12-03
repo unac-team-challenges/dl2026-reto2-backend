@@ -33,7 +33,7 @@ Mismo hilo, con otro peso:
 | ¿Se sobreajustaron al ranking público? | No elegimos la forma por el ranking (6 perfiles, ruido de ±0.002). El nivel 0.200 sí sale de él, y por eso los finales lo cubren de 0.195 a 0.205. | `validacion.md`, R10, R03 |
 | ¿Cómo validaron? | Por mes, nunca aleatoria; julio como prueba que nunca se usó para elegir; selección anidada; bootstrap pareado. | R13, R14, ficha 400 |
 | ¿Es reproducible? | Sí: `pipeline.py regenerar` rehace los 5 envíos con el mismo md5. | Ficha 500 |
-| ¿Por qué la columna 100 % pide menos? | Clientes con toda su deuda en el banco: piden la mitad, y el orden se repite todos los meses. (La fila 187, "quien desembolsa sale del panel", no está verificada por el revisor: no decirla como hecho.) | Hallazgo 3 |
+| ¿Por qué la columna 100 % pide menos? | Clientes con toda su deuda en el banco: piden la mitad, y el orden se repite todos los meses. Además, la base solo tiene clientes con créditos de ≥ 3 meses: quien toma un crédito nuevo sale de ella. Los clientes que no reaparecen al mes siguiente tenían 4 veces más demanda (0.43–0.61 frente a 0.12–0.23, según cómo se resuelvan las claves repetidas). | Hallazgo 3, fila 187 (verificada por el revisor, R20) |
 | ¿Qué harían con más tiempo? | Variables de cambio del panel entre un mes y el siguiente (fila 307) y una alerta de "mes tipo julio" (fila 367). | Ficha 300 |
 | ¿Por qué no un modelo más complejo? | Probamos más de 270 variantes (familias, hiperparámetros, posprocesado) y ninguna gana a la forma 019 fuera de muestra. | Fichas 014, 240, 400 |
 
