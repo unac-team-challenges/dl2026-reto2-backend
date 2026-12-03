@@ -2,89 +2,48 @@
 
 La escribe el **investigador**; la procesa el **revisor**. Una fila por propuesta, en orden de prioridad. Detalle en `experimentos/NNN-*.md`.
 
-**Para el revisor:** procesa primero 011 y la mejor de 019–031 (`sin_julio_en_lgbm` + `comp_mezcla`, ficha 014), luego el resto por número. Las filas 019–060 y 067–087 vienen de bancos con 1 semilla: confírmalas con 3+. Cuando una fila llegue a `descartada` o `enviada`, bórrala de aquí: su ficha guarda el detalle.
-
-**Revisión v0 (3 dic, ficha [R01](experimentos/R01-revision-v0.md)):** 019 aprobada y ya en `pipeline.py`; trío de 011 auditado; respuestas en [`respuestas-revisor.md`](respuestas-revisor.md). Nueva base de forma: **019**.
+Cuando una fila llega a `descartada` o `enviada`, sale de la cola: su ficha guarda el detalle y la tabla de cierres de abajo, el motivo.
 
 Estados: `propuesta` → `microtest OK` → `en revisión` → `aprobada` / `descartada` → `enviada (envio-NN)`.
 
-| N.º | Propuesta | Microtest (`mae_nivel_real` vs 0.0072) | Estado | Rama / PR | Notas |
+**Estado (R16, 3 dic):** la forma queda congelada en **019** y los finales propuestos son **03 + 04 + 05** (ficha [R03](experimentos/R03-finales.md)). Una propuesta de modelo nueva entra solo si:
+
+1. cumple el criterio de R11 (gana a 019 en ≥ 5 de 6 pliegues con 3 tríos de semillas y Δ ≤ −0.0003 de media);
+2. cumple las reglas de R13 y R14: lo que se ajuste o se elija (variables, detectores, umbrales, pesos) se elige sin ver el mes evaluado, y se prueba en julio;
+3. llega antes del **vie 4 dic, 12:00 pm (Perú)**.
+
+Respuestas del revisor: [`respuestas-revisor.md`](respuestas-revisor.md).
+
+## Propuestas abiertas
+
+| N.º | Propuesta | Microtest (`mae_nivel_real` vs 019) | Estado | Rama / PR | Notas |
 |---|---|---|---|---|---|
-| 011 | **Trío de envíos finales**: niveles 0.1925 / 0.200 / 0.21 (opcional: con contraste γ) | E[MAE privado del mejor de 3] 0.0103 vs 0.0115 (3 × 0.200) | aprobada (revisor, con cambios) | `exp/investigacion-tigers-nivel` (rama local, sin push) | **Revisor (R01):** regla de Kaggle confirmada por el humano. Forma 019, unidades corregidas (R1). Subidos 03, 04 y 05 (0.009714, 0.010141, 0.009284); terna propuesta 03 + 04 + 05 (R03). Lo único que mueve la nota ahora es una forma mejor que 019: ver R11 en `respuestas-revisor.md` (junio primero; entregar antes del vie 12:00 pm). **Prioridad 1.** Confirmar que Kaggle usa la mejor de las finales elegidas. Hace falta una opción γ en `pipeline.py`. [ficha](experimentos/011-trio-finales.md) |
-| 010 | No más envíos de nivel: 0.200 confirmado (ABC) | Un envío extra de nivel vale ≤ 0.0001 | microtest OK | `exp/investigacion-tigers-nivel` | Ahorra envíos. MAE privado esperado real ~0.009–0.013. [ficha](experimentos/010-nivel-abc.md) |
-| 004 | Más semillas (3 → 10) en LightGBM | Δ 0.00000 (1, 3 y 6 semillas) | descartada | — | [ficha](experimentos/004-mas-semillas.md) |
-| 008 | Forma histórica aditiva logit con interacción encogida | Δ −0.00001 a +0.0009 | descartada | — | La interacción es real. [ficha](experimentos/008-forma-aditiva-encogida.md) |
-| 005 | Regresión logística como tercera familia en la mezcla | — | propuesta (baja) | — | La forma ya está a ~0.0013 del piso (ficha 009). Medir por su aporte a la mezcla y por la correlación de residuos, no sola (TheTigers `12` §1) |
-| 006 | Ajuste de hiperparámetros de LightGBM (hojas, `min_child_samples`, `learning_rate`) | — | re-medir sobre 019 (banco019) | — | Mismo techo que 005. Elegir con un hold interno, no con la validación (TheTigers `18` §1) |
-| 007 | Pesar más los meses recientes | Hacia adelante: +0.00021, peor en 3/3 pliegues | descartada | — | [ficha 012](experimentos/012-validacion-adelante.md) |
-| 012 | Validación hacia adelante como segunda vara | v1 = 0.00767; ninguna variante gana en ≥ 2/3 pliegues | revisada (R3: lomo_ago = adel_ago) | `exp/investigacion-tigers-nivel` | Herramienta: `validacion_adelante.py`. [ficha](experimentos/012-validacion-adelante.md) |
-| 013 | Sondeo de contraste (0.200, γ 0.90) con regla de decisión ya fijada | Trío con regla 0.00989 vs 0.01011 sin sondeo | reemplazada por envío secuencial | `exp/investigacion-tigers-nivel` | **Revisor (R01):** el sondeo se hace subiendo primero (0.200, γ 0.90) del trío; no cuesta un envío aparte. Opcional, 1 envío; antes de fijar 011. Tabla en la [ficha](experimentos/013-sondeo-contraste.md) |
-| 019 | LightGBM entrenado sin julio (la histórica sí lo usa) · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00060, gana 6/6 pliegues | aprobada (revisor) | `exp/investigacion-tigers-nivel` | **Revisor (R01):** 3 tríos de semillas, Δ −0.00050 a −0.00058, 6/6. En `pipeline.py` como forma `019`. `banco.py sin_julio_en_lgbm`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 020 | Desplazamiento por nivel + sin julio · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00056, gana 6/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py init_sin_julio`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 021 | Sin julio + `min_child_samples` 500 · mejor forma: hist. corregida por composición | Δ -0.00053, gana 4/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py sin_julio_min_hijos_500`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 022 | Sin julio + `num_leaves` 15 · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00050, gana 5/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py sin_julio_hojas_15`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 023 | Sin julio + sin las 5 con deriva · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00048, gana 6/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py sin_julio_sin_top5_deriva`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 024 | Sin julio + antigüedades relativas · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00046, gana 5/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py sin_julio_antig_relativa`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 025 | Igualar meses + desplazamiento por nivel · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00041, gana 6/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py iguala_init`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 026 | Igualar meses + variables derivadas · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00041, gana 5/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py iguala_derivadas`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 027 | LightGBM con pesos que igualan la tasa de cada mes (neutraliza julio) · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00039, gana 6/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py peso_iguala_meses`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 028 | Sin las 5 variables con más deriva adversarial (antigüedades y tasas) · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00037, gana 6/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py sin_top5_deriva`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 029 | LightGBM `extra_trees` (cortes al azar, más regular) · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00036, gana 5/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py extra_trees`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 030 | LightGBM con desplazamiento logit(nivel del mes) (`init_score`): aprende la anomalía, no el nivel · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00036, gana 6/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py init_nivel_mes`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 031 | Igualar meses + `num_leaves` 15 · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00036, gana 5/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | Mismo mecanismo que 019; no suma (ficha 014). `banco.py iguala_hojas_15`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 032 | Solo variables del sistema (`_RCC`) y de perfil · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00021, gana 4/6 pliegues | re-medir sobre 019 (banco019) | `exp/investigacion-tigers-nivel` | `banco.py solo_rcc_y_perfil`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 033 | Julio con peso 0.5 en LightGBM · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00021, gana 5/6 pliegues | absorbida por 019 | `exp/investigacion-tigers-nivel` | `banco.py julio_peso_0.5`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 034 | Bosque aleatorio (hojas ≥ 200) · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00018, gana 3/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py bosque_aleatorio`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 035 | 7 variables derivadas (deuda/ingreso, tarjeta/deuda, cuotas restantes, nulos…) · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00011, gana 3/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py variables_derivadas`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 036 | LightGBM regresión L2 sobre 0/1 · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00009, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py objetivo_l2`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 037 | `reg_lambda` 20 · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00008, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py lambda_l2_20`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 038 | `min_child_samples` 2000 · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00008, gana 4/6 pliegues | re-medir sobre 019 (banco019) | `exp/investigacion-tigers-nivel` | `banco.py min_hijos_2000`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 039 | HistGradientBoosting de sklearn · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00008, gana 5/6 pliegues | re-medir sobre 019 (banco019) | `exp/investigacion-tigers-nivel` | `banco.py hgb_sklearn`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 040 | `num_leaves` 15 · mejor forma: mezcla v1 | Δ -0.00004, gana 4/6 pliegues | re-medir sobre 019 (banco019) | `exp/investigacion-tigers-nivel` | `banco.py hojas_15`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 041 | `min_child_samples` 500 · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00004, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py min_hijos_500`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 042 | Sin `AVANCE_CUO_TOT` ni `SOW_ENT` · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00004, gana 3/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py sin_vars_de_perfil`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 043 | Pesos p/(1−p) por parecido con septiembre (validación adversarial) · mejor forma: hist. corregida por composición | Δ -0.00004, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py peso_adversarial`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 044 | `num_leaves` 31 · mejor forma: mezcla v1 | Δ -0.00002, gana 4/6 pliegues | re-medir sobre 019 (banco019) | `exp/investigacion-tigers-nivel` | `banco.py hojas_31`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 045 | `colsample_bytree` 0.4 · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ -0.00001, gana 3/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py colsample_0.4`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 046 | 150 árboles · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ +0.00000, gana 3/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py arboles_150`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 047 | LightGBM GOSS · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ +0.00000, gana 3/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py goss`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 048 | Regresión logística sobre deciles (3.ª familia; fila 005) · mejor forma: 0.5 modelo + 0.5 hist. corregida | Δ +0.00001, gana 5/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py logistica_binned`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 049 | `min_child_samples` 20 · mejor forma: mezcla v1 | Δ +0.00003, gana 1/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py min_hijos_20`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 050 | `path_smooth` 100 · mejor forma: mezcla v1 | Δ +0.00004, gana 1/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py path_smooth_100`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 051 | `learning_rate` 0.02 con 1000 árboles · mejor forma: mezcla v1 | Δ +0.00004, gana 1/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py lr_0.02_x1000`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 052 | 900 árboles · mejor forma: mezcla v1 | Δ +0.00004, gana 3/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py arboles_900`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 053 | `num_leaves` 127 · mejor forma: mezcla v1 | Δ +0.00005, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py hojas_127`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 054 | LightGBM DART · mejor forma: hist. corregida por composición | Δ +0.00006, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py dart`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 055 | Antigüedades llevadas a mayo (−1 por mes: el panel envejece) · mejor forma: mezcla v1 | Δ +0.00007, gana 3/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py antig_relativa`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 056 | `max_bin` 31 · mejor forma: mezcla v1 | Δ +0.00007, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py max_bin_31`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 057 | Sin variables demográficas (género, edad, estado civil, vivienda, educación, ingreso) · mejor forma: mezcla v1 | Δ +0.00008, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py sin_demograficas`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 058 | Mes más reciente con peso 2 en LightGBM · mejor forma: hist. corregida por composición | Δ +0.00010, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py peso_reciente_2x`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 059 | `is_unbalance` (control) · mejor forma: hist. corregida por composición | Δ +0.00012, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py is_unbalance`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 060 | Perfil como variable categórica · mejor forma: mezcla v1 | Δ +0.00013, gana 2/6 pliegues | descartada (1 semilla) | `exp/investigacion-tigers-nivel` | `banco.py perfil_como_categoria`. [ficha 014](experimentos/014-banco-entrenamiento.md) |
-| 061 | Trío final por k-medianas sobre el posterior (S2) | E[MAE privado] 0.01008 vs 0.01026 del trío de nivel | descartada (revisor) | `exp/investigacion-tigers-nivel` | **Revisor (R01):** empata con el trío de 011 dentro del ruido de Monte Carlo (±0.0001). Alternativa a 011. Tasas en `datos/cache/trio_kmedianas.npy`. [ficha 017](experimentos/017-estrategias-envio-abc.md) |
-| 062 | Trío por terciles de T | 0.01035 | descartada (peor que 011) | — | [ficha 017](experimentos/017-estrategias-envio-abc.md) |
-| 063 | Trío por terciles de γ / envío único Bayes-óptimo | 0.01054 / 0.01147 (= v1) | descartada | — | Confirma que v1 a 0.200 es el mejor envío único. [ficha 017](experimentos/017-estrategias-envio-abc.md) |
-| 064 | `LAG1` del panel con relación por mes, o entrenado solo con agosto | `LAG1` simple: 0.01184 vs 0.01129 (peor) | propuesta (riesgo alto) | — | La relación cambia de ×2 a ×10 entre meses. No se puede validar hacia adelante. [ficha 018](experimentos/018-panel-de-clientes.md) |
 | 065 | Panel de clientes para la presentación (rotación, transiciones entre perfiles) | — | propuesta (no es modelo) | — | Lectura para los jurados de riesgo. [ficha 018](experimentos/018-panel-de-clientes.md) |
-| 066 | Nivel de octubre desde la mezcla enlazados / no enlazados | Da ~0.15 frente a 0.200 del ranking | descartada (revisor: nivel cerrado, R11) | — | Primero entender por qué agosto es ×10. [ficha 018](experimentos/018-panel-de-clientes.md) |
-| 067 | Posprocesado: `contraste_0.95` | Δ -0.00014, IC 90 % [-0.00044, +0.00026], P(mejor) 0.66 | reemplazada por 101 (sobre 019) | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 068 | Posprocesado: `hist_julio_contraste_corregido` | Δ -0.00005, IC 90 % [-0.00015, +0.00008], P(mejor) 0.68 | reemplazada por 101 (sobre 019) | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 069 | Posprocesado: `columna_100_solo_hist` | Δ -0.00002, IC 90 % [-0.00015, +0.00009], P(mejor) 0.66 | reemplazada por 101 (sobre 019) | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 070 | Posprocesado: `hist_mediana_meses` | Δ -0.00002, IC 90 % [-0.00026, +0.00025], P(mejor) 0.54 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 071 | Posprocesado: `hist_pond_clientes` | Δ -0.00001, IC 90 % [-0.00001, +0.00001], P(mejor) 0.55 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 072 | Posprocesado: `mezcla_geometrica` | Δ -0.00000, IC 90 % [-0.00001, +0.00000], P(mejor) 0.66 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 073 | Posprocesado: `mezcla_en_logit` | Δ +0.00000, IC 90 % [-0.00000, +0.00000], P(mejor) 0.64 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 074 | Posprocesado: `bayes_kappa_5000` | Δ +0.00001, IC 90 % [-0.00012, +0.00012], P(mejor) 0.50 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 075 | Posprocesado: `bayes_kappa_20000` | Δ +0.00007, IC 90 % [-0.00012, +0.00026], P(mejor) 0.28 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 076 | Posprocesado: `recorte_rango_hist` | Δ +0.00008, IC 90 % [-0.00001, +0.00008], P(mejor) 0.06 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 077 | Posprocesado: `hist_logit_medio` | Δ +0.00015, IC 90 % [+0.00001, +0.00029], P(mejor) 0.03 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 078 | Posprocesado: `bayes_kappa_60000` | Δ +0.00018, IC 90 % [-0.00014, +0.00048], P(mejor) 0.18 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 079 | Posprocesado: `contraste_anidado` | Δ +0.00023, IC 90 % [-0.00009, +0.00049], P(mejor) 0.14 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 080 | Posprocesado: `peso_inverso_varianza` | Δ +0.00025, IC 90 % [-0.00003, +0.00044], P(mejor) 0.07 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 081 | Posprocesado: `hist_sin_mes_extremo` | Δ +0.00026, IC 90 % [-0.00025, +0.00064], P(mejor) 0.22 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 082 | Posprocesado: `pendiente_lgbm_anidada` | Δ +0.00028, IC 90 % [-0.00007, +0.00052], P(mejor) 0.12 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 083 | Posprocesado: `contraste_0.9` | Δ +0.00031, IC 90 % [-0.00037, +0.00086], P(mejor) 0.24 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 084 | Posprocesado: `contraste_1.05` | Δ +0.00056, IC 90 % [+0.00016, +0.00086], P(mejor) 0.01 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 085 | Posprocesado: `peso_lgbm_anidado` | Δ +0.00065, IC 90 % [+0.00017, +0.00065], P(mejor) 0.00 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 086 | Posprocesado: `contraste_1.1` | Δ +0.00174, IC 90 % [+0.00079, +0.00203], P(mejor) 0.00 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
-| 087 | Posprocesado: `sesgo_perfil_anidado (trampa)` | Δ +0.00292, IC 90 % [+0.00128, +0.00289], P(mejor) 0.00 | descartada | `exp/investigacion-tigers-nivel` | [ficha 016](experimentos/016-posprocesado-forma.md) |
+| 151 | Descomposición del error de 019 en junio por perfil | lomo_jun MAE 0.00969, E[z²] 3.29; columna 100 = 20 % del MAE; 4 peores = 42 %: P20 z +4.2 (+17 %), P14 z −3.1 (−14 %), P02 −2.2, P08 −2.1, P19 +1.7. adel_jun igual | hallazgo (diagnóstico) | exp/investigacion-tigers-nivel | Junio no fue la columna 100: la fila de avance ≥ 65 % se abre frente a P14/P02/P08 + [ficha](experimentos/151-junio.md) |
+| 187 | Hallazgo: la población exige crédito de ≥ 3 meses; quien desembolsa sale del panel (TARGET de los que no reaparecen 0.43–0.51 frente a 0.12–0.23) | No es una forma; explica el 80 % de enlace y la inestabilidad de LAG1 (018) | hallazgo | exp/investigacion-tigers-nivel | No se puede usar en septiembre: necesita el corte de octubre. Revisar el enlace de 018 con esta clave. [ficha](experimentos/170-explora-datos.md) |
+
+## Filas cerradas (R16)
+
+| Filas | Ficha | Cierre |
+|---|---|---|
+| 004, 007, 008 | [004](experimentos/004-mas-semillas.md), [012](experimentos/012-validacion-adelante.md), [008](experimentos/008-forma-aditiva-encogida.md) | Descartadas |
+| 005 | [014](experimentos/014-banco-entrenamiento.md), [240](experimentos/240-banco-entrenamiento-019.md) | Descartada: la logística como tercera familia no suma (fila 048: Δ +0.00001; mezclada con 019, Δ +0.00079 en R16) |
+| 006, 032, 038, 039, 040, 044 | [240](experimentos/240-banco-entrenamiento-019.md) | Descartadas al re-medirlas sobre 019 (R15) |
+| 010 | [010](experimentos/010-nivel-abc.md) | Aprobada y aplicada: no más envíos de nivel (R11) |
+| 011 | [011](experimentos/011-trio-finales.md), [R03](experimentos/R03-finales.md) | Enviada (`envio-03`, `envio-04`, `envio-05`) |
+| 012 | [012](experimentos/012-validacion-adelante.md) | Herramienta en uso (`validacion_adelante.py`); `adel_ago` = `lomo_ago` (R3) |
+| 013 | [013](experimentos/013-sondeo-contraste.md) | Reemplazada por el envío secuencial (R01) |
+| 019 | [014](experimentos/014-banco-entrenamiento.md), [R01](experimentos/R01-revision-v0.md) | Aprobada: forma base, en `pipeline.py` |
+| 020–031, 033 | [014](experimentos/014-banco-entrenamiento.md) | Absorbidas por 019 |
+| 034–037, 041–043, 045–060 | [014](experimentos/014-banco-entrenamiento.md) | Descartadas (1 semilla) |
+| 061–063 | [017](experimentos/017-estrategias-envio-abc.md) | Descartadas (061 por el revisor en R01) |
+| 064 | [018](experimentos/018-panel-de-clientes.md) | Descartada: `LAG1` simple empeora (0.01184 vs 0.01129) y la relación por mes cambia de ×2 a ×10 entre meses: no se puede validar hacia adelante |
+| 066 | [018](experimentos/018-panel-de-clientes.md) | Descartada: nivel cerrado (R11) |
+| 067–069 | [016](experimentos/016-posprocesado-forma.md) | Reemplazadas por 101 (R12) |
+| 070–087 | [016](experimentos/016-posprocesado-forma.md) | Descartadas |
+| 101–123 | [101](experimentos/101-post019.md) | 101, 102, 106 y 118 no llegan al criterio de R11 (mejor: 106, Δ −0.00010; R12). 119 (9 semillas en los finales): no aprobada (R16). El resto, descartadas |
+| 150 | [150](experimentos/150-abc-rho.md) | Cerrada: el ranking público no separa κ de γ (R10, ficha R02) |
+| 152–157 | [151](experimentos/151-junio.md) | No aprobadas (R13): la selección sin ver el mes no gana y el trío fijo no pasa julio. 152 y 156 quedan como dirección |
+| 170–186 | [170](experimentos/170-explora-datos.md) | 170–173: no aprobadas (R14); SALCAP solo como prior débil, ρ ≈ 0.40. 174–177: no llegan al criterio de R11 (mejor: 176, Δ −0.00014, empeora junio). El resto, descartadas |
+| 240–268 | [240](experimentos/240-banco-entrenamiento-019.md) | 240 no llega al criterio de R11 (Δ −0.00007). El resto, descartadas (R15) |
+| `ens019.py` (sin fila) | — | Descartada (R16): ensambles de formas 019, mejor Δ −0.00006 en 5 pliegues distintos |
