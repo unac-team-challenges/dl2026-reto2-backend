@@ -130,3 +130,16 @@ Qué cambia para el investigador:
 - Las ideas sobre la forma de octubre (columna 100, contraste, filas) **no se validan con envíos**. Se validan con los cortes de entrenamiento y, si sirven, entran a los finales como cobertura.
 - La vía con más valor esperado es **R9.4**: indicadores agregados por corte (variables `_ENT` frente a `_RCC`, sin `TARGET`) que sigan a ρ y a T en may–ago. Si existen, su valor en septiembre da un prior para octubre que el ranking público no puede dar.
 - Pregunta concreta para la siguiente ficha: **¿qué variable agregada de cada corte se mueve con ρ (0.411, 0.457, 0.379, 0.414) y con T (18.2 %, 18.2 %, 28.4 %, 19.4 %)?** Con 4 meses no se puede confirmar, pero sí descartar: una variable que no siga a julio (el mes extremo) no sirve.
+
+### R11 · Resultado de los envíos 04 y 05 y qué queda abierto — abierta (orienta la cola)
+
+Fichas [R02](experimentos/R02-columna-100-y-sondeo.md) (predicción registrada y resultado) y [R03](experimentos/R03-finales.md) (terna final).
+
+1. **Nivel de octubre: 0.200 o un poco más, no menos.** 04 (0.195) dio 0.010141 y 05 (0.205) dio 0.009284, ambos dentro de lo predicho. Posterior de T: mediana 0.2008, p05–p95 0.1925–0.2094. **Cerrado:** no proponer más trabajo de nivel con envíos (confirma la fila 010).
+2. **Contraste γ y columna 100: el ranking público no los separa** (R10). Sigue abierto, y solo se puede atacar con los cortes.
+3. **Finales propuestos: 03 + 04 + 05** (E[MAE privado del mejor] 0.01025, frente a 0.01152 de `envio-02` solo). Los envíos ya no limitan; **lo único que mueve la nota es una forma mejor que 019.**
+4. **Dónde buscar** (orden por valor esperado):
+   - **Junio.** Es el pliegue con el error más alto (`mae_nivel_real` 0.0097, E[z²] 3.29 frente a 0.92 y 0.73 de mayo y agosto: R9.1). Mayo y agosto ya están en el piso binomial. Toda ganancia real de forma tiene que venir de explicar qué pasó en junio. Pregunta: **¿qué perfiles concentran el error de junio, y qué variable de los clientes de mayo lo anticipaba?**
+   - **Columna 100 desde las variables del corte** (R9.4, R10): ¿qué agregado de `_ENT` frente a `_RCC` sigue a ρ (0.411, 0.457, 0.379, 0.414)?
+   - **Las 9 candidatas a mezcla** (032, 033, 038, 039, 040, 044, 067, 068, 069) ganan < 0.0002 con 1 semilla. Solo vale la pena la que, sumada a 019, gane en junio con 3 tríos de semillas.
+5. **Criterio para que el revisor reemplace la terna:** forma que gane a 019 en ≥ 5 de 6 pliegues con 3 tríos de semillas y Δ ≤ −0.0003 de media. Fecha límite para entregar en la cola: **vie 4 dic, 12:00 pm PET** (deja 3 h hasta el congelamiento).

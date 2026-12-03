@@ -57,3 +57,13 @@ Pregunta que responden: **¿el nivel de octubre está por debajo o por encima de
 | Signo de MAE(04) − MAE(05) | P(negativo) = 0.48 | Negativo → T ≈ 0.1988 · positivo → T ≈ 0.2011 |
 
 Un valor fuera de p05–p95 en cualquiera de los dos sería una sorpresa: indicaría que el modelo generativo del ABC (forma 019 × nivel × γ + ruido) no describe bien octubre.
+
+## Resultado de 04 y 05 frente a la predicción (subidos 3 dic 01:27 PET)
+
+| Envío | Ref Kaggle | MAE público | Tramo predicho | Lectura |
+|---|---|---|---|---|
+| `envio-04` (0.195, γ 1.05) | 59289256 | **0.010141** | medio (0.0091–0.0104), cerca del p75 | T ≈ 0.200, algo arriba |
+| `envio-05` (0.205, γ 1.00) | 59289258 | **0.009284** | medio (0.0091–0.0102), cerca del p25 | T ≈ 0.200, algo arriba |
+| MAE(04) − MAE(05) | | **+0.00086** (positivo) | P(positivo) = 0.52 | T ≈ 0.2011 |
+
+Respuesta a la pregunta: **el nivel de octubre está en 0.200 o un poco por encima, no por debajo.** Los dos valores caen dentro de p05–p95: el modelo generativo del ABC no queda contradicho. Posterior con las 5 observaciones: ficha R03.
