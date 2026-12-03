@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import banco as B  # noqa: E402  (al importar corre la validación adversarial, ~20 s)
 
 SALIDA = Path(B.P.DATOS) / "cache" / "banco019.csv"
+FORMAS = Path(B.P.DATOS) / "cache" / "formas019"  # una .npz por variante: forma comp_mezcla y real por pliegue (ensambles)
 J = B.JUL
 V = {
     "v019": {},
@@ -128,7 +129,7 @@ def ajustar019(h, o, spec):
 
 def correr(nombres):
     for nombre in nombres:
-        spec, t0, filas = V[nombre], time.time(), []
+        spec, t0, filas, guardar = V[nombre], time.time(), [], {}
         for pl, fuentes, obj in B.PLIEGUES:
             h = B.preparar(B.tr[B.tr.FECHA.isin(fuentes)], spec)
             o = B.preparar(B.tr[B.tr.FECHA == obj], spec)
@@ -137,6 +138,10 @@ def correr(nombres):
             real, L = o.groupby("P").TARGET.mean().reindex(fm.index), o.TARGET.mean()
             for tipo, f in (("mezcla", 0.5 * fm + 0.5 * fh), ("solo", fm), ("comp", comp), ("comp_mezcla", 0.5 * fm + 0.5 * comp)):
                 filas.append(dict(variante=nombre, pliegue=pl, tipo=tipo, mae=float((f * L - real).abs().mean())))
+            guardar[f"{pl}|forma"] = (0.5 * fm + 0.5 * comp).to_numpy()
+            guardar[f"{pl}|real"], guardar[f"{pl}|L"] = real.to_numpy(), np.array(L)
+        FORMAS.mkdir(exist_ok=True)
+        np.savez(FORMAS / f"{nombre}.npz", **guardar)
         pd.DataFrame(filas).to_csv(SALIDA, mode="a", header=not SALIDA.exists(), index=False)
         print(f"{nombre}: {time.time() - t0:.0f} s", flush=True)
 
