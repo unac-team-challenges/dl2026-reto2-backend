@@ -25,7 +25,8 @@ import revision_019 as R  # noqa: E402
 EPS = 0.0004
 # Envíos subidos y su MAE público (envios/registro.md). Agregar cada envío nuevo aquí: el ABC usa las tasas exactas
 # de cada CSV, así que no importa con qué nivel o forma se generó.
-SUBIDOS = [("envios/envio-01.csv", 0.015700), ("envios/envio-02.csv", 0.008941), ("envios/envio-03.csv", 0.009714)]
+SUBIDOS = [("envios/envio-01.csv", 0.015700), ("envios/envio-02.csv", 0.008941), ("envios/envio-03.csv", 0.009714),
+           ("envios/envio-04.csv", 0.010141), ("envios/envio-05.csv", 0.009284)]
 _leer = lambda ruta: pd.read_csv(ruta).set_index("ID_PERFIL").TASA_ESTIMADA.reindex(R.PERF).to_numpy()  # noqa: E731
 SUB_OBS = np.stack([_leer(r) for r, _ in SUBIDOS])
 OBS = np.array([m for _, m in SUBIDOS])
