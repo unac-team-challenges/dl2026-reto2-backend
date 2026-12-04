@@ -10,7 +10,7 @@ Desde las 7:00 pm (PET) del 3 dic corre un día UTC nuevo con 10 envíos, así q
 Datos: los 5 883 sorteos aceptados de la ficha 600 (verdad 019, v1 y mezcla; mismas semillas 1..6). Cada sorteo
 guarda la tasa real de los 20 perfiles (r) y los 6 públicos (S). Los cuantiles de b) se calculan SOLO en la mitad A.
 
-REGLA FIJADA ANTES DE CORRER (3 dic, 21:00):
+REGLA FIJADA ANTES DE CORRER (3 dic, antes de las 20:54, hora del commit; corregida en R22, decía 21:00):
   Se elige en A (sorteos pares) y se mide en B (impares). Se propone un envío nuevo al revisor solo si:
   1. reemplazar a uno de 03 / 04 / 05 por él baja el E[MAE privado del mejor] en B (las 3 verdades juntas) en
      ≥ 0.0002;

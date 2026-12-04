@@ -7,7 +7,7 @@ Sorteos: los 5 883 aceptados del ABC de R03 con la verdad centrada en 019, v1 y 
 juntados como en la ficha 600 (cada sorteo aceptado vale lo mismo = mezcla pesada por el factor de Bayes).
 Candidatos: L · g(f, γ) con f ∈ {019, v1, mezcla}, L 0.1900–0.2125 (paso 0.0025), γ 0.85–1.15 (paso 0.05).
 
-REGLA FIJADA ANTES DE CORRER (3 dic, 21:00 PET):
+REGLA FIJADA ANTES DE CORRER (3 dic, ≈ 20:49 PET; hora corregida en R22, decía 21:00):
   - Se elige en la mitad A de los sorteos y se mide en la B.
   - Se propone subir envíos nuevos solo si la mejor cartera (1, 2 o 3 envíos nuevos + los subidos que queden)
     gana ≥ 0.0001 en B frente a 03 + 04 + 05, con error estándar pareado de la ganancia < la mitad de la ganancia,
@@ -106,7 +106,8 @@ def lider(publico=0.007587):
     rS = np.take_along_axis(r, S, 1)
     print(f"\nparte 2 · MAE público con el mejor (L, γ) por sorteo (cota optimista), frente al 1.º ({publico}):")
     for fn, f in (("019", f019), ("v1", T.F_V1)):
-        subs = np.stack([L * T.g(f, G)[0] for L in np.arange(0.185, 0.2201, 0.0025) for G in np.arange(0.8, 1.21, 0.05)])
+        malla = [(L, G) for L in np.arange(0.185, 0.2201, 0.0025) for G in np.arange(0.8, 1.21, 0.05)]
+        subs = np.stack([L * T.g(f, G)[0] for L, G in malla])
         mejor = np.stack([np.abs(s[S] - rS).mean(1) for s in subs], 1).min(1)
         q = " / ".join(f"{v:.5f}" for v in np.quantile(mejor, [.05, .25, .5, .75, .95]))
         print(f"  forma {fn}: p05/p25/med/p75/p95 {q} · P(≤ {publico}) {np.mean(mejor <= publico):.2f}")

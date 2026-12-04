@@ -11,7 +11,7 @@ Métodos (ninguno elige nada mirando el mes evaluado, así que no hay selección
   N-1  Nivel por tendencia: recta del nivel contra el número de mes con los meses que no son el evaluado ni julio.
 Referencia: la constante = media de ρ (o del nivel) de los otros 3 meses.
 
-VARA FIJADA ANTES DE CORRER (3 dic, 22:40), de R14 y R17:
+VARA FIJADA ANTES DE CORRER (3 dic, antes de las 21:04, hora del commit; corregida en R22, decía 22:40), de R14 y R17:
   κ: error |ρ̂ − ρ| menor que el de la constante en los 4 meses, y medio ≤ 0.013 (la mitad de la desviación de ρ en
      los meses normales, 0.026: con más error, la terna, que ya cubre ρ 0.405–0.461, no gana nada).
   N: error relativo ≤ 1.5 % en los 4 meses (R17).
