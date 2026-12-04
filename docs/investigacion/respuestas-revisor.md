@@ -459,3 +459,12 @@ Revisión del trabajo del investigador en `exp/investigacion-score-noche` (commi
 ### R27 · Techo del error: más cómputo no cambia el resultado; finales marcados en el repo — cerrada
 
 Detalle: [ficha R08](experimentos/R08-techo-del-error.md). E[MAE privado] de la terna: 0.01022. El azar de octubre pone 0.0059 (58 %), el nivel y γ 0.0005 (5 %) y la deriva de cada perfil más la forma ~0.0038 (38 %). Más hardware solo ataca la forma (techo ≤ 0.0007, lo medido ≤ 0.0003). Las apuestas 06–09 cayeron donde se predijo. **No se hacen más apuestas.** Finales propuestos en `envios/registro.md`: 03 + 04 + 05. Kaggle solo deja marcarlos en la web.
+
+### R28 · Banco 604 corrido: ninguna variante pasa la criba; la cola de modelo queda cerrada — cerrada (3 dic, 22:11)
+
+Detalle: [ficha 604](experimentos/604-banco-variables.md). La enmienda de R26 se commiteó antes de entrenar (`40bcd4e`). Las 9 variantes van con la semilla 0, con 3 procesos de 3 hilos, dentro de la cuota del revisor.
+
+- **Ninguna pasa la criba.** La mejor, `tray2`, da −0.00005 frente a un umbral de −0.0001. Sus ceros exactos son estructurales: los modelos C y D solo ven mayo y junio, donde no hay m−2. `fases` (entrenamiento por fases) da +0.00035 y empeora agosto.
+- **Fuga:** no la hay. Revisé el código de nuevo: el enlace va solo hacia atrás, `TARGET` se usa solo en los meses de ajuste y los percentiles y medianas se calculan por mes, sin `TARGET`.
+- **Para enviar:** el arnés no predice septiembre. Si una variante hubiera pasado, faltaba agregar esa predicción. No hizo falta.
+- **Kaggle:** no se sube nada. Nada tiene un «tal vez» local, y un envío daría un público dentro del ruido de 06 (R25).
