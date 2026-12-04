@@ -42,4 +42,5 @@ for j in prueba:
 g_hoy, g_new = np.array(g_hoy), np.array(g_new); d = g_hoy - g_new
 print(f"terna hoy {g_hoy.mean():.5f} · con sondeo (cota: r públicos exactos, 2 envíos nuevos) "
       f"{g_new.mean():.5f} · "
-      f"ganancia {d.mean():+.5f} ± {d.std()/np.sqrt(d.size):.5f} · gana en {np.mean(d > 0):.0%}, pierde en {np.mean(d < 0):.0%}")
+      f"ganancia {d.mean():+.5f} ± {d.std()/np.sqrt(d.size):.5f} · "
+      f"gana en {np.mean(d > 0):.0%}, pierde en {np.mean(d < 0):.0%}")
