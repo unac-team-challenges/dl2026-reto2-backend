@@ -14,6 +14,7 @@ Busca tu pregunta y abre solo el archivo indicado.
 | ¿De qué trata el reto 2? | [`reto-2/enunciado.md`](reto-2/enunciado.md) | 20 perfiles, matriz, octubre, calibración, estrategia |
 | ¿Qué datos hay y qué significa cada variable? | [`reto-2/datos.md`](reto-2/datos.md) | descarga, columnas, TARGET, _ENT, _RCC, calidad |
 | ¿En qué estado está el modelo? ¿Qué se probó y qué sigue? | [`investigacion/README.md`](investigacion/README.md) | estado, mejor envío, nivel, forma, cola, experimentos, validación |
+| ¿Cómo cerró Kaggle? ¿Qué cifras y hallazgos usamos en el pitch y el MVP? | [`investigacion/cierre-kaggle.md`](investigacion/cierre-kaggle.md) | finales 03 + 05 + 11, 0.008250, 5.º de 12, panel, D1, qué no sirvió |
 | ¿Cómo trabajan los agentes (revisor, investigador)? ¿Cuidado del equipo? | [`agentes/README.md`](agentes/README.md) | roles, prompts, worktree, recursos, temperatura, flujo |
 | ¿Cómo trabajo una tarea? Ramas, PRs, versiones | [`metodologia/flujo.md`](metodologia/flujo.md) | develop, main, squash, release, hotfix, hook |
 | ¿Cómo registro un envío a Kaggle? | [`metodologia/envios.md`](metodologia/envios.md) | tag, envio-NN, registro, reproducible |
