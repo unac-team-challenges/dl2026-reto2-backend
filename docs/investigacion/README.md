@@ -2,18 +2,18 @@
 
 **Lee esto primero.** Una sola pantalla con el estado. El detalle está en los archivos enlazados: ábrelos solo si los necesitas.
 
-## Estado al 3 dic 2026, 21:08 (hora de Perú)
+## Estado al 4 dic 2026, 14:42 (hora de Perú): modelo cerrado
 
 | Qué | Valor |
 |---|---|
-| Mejor envío público | `envio-06` · **0.008674** (019, nivel 0.200, γ 1.00; predicho 0.0087, R23). `envio-02` 0.008941 (forma v1). Con forma 019: `envio-05` 0.009284, `envio-03` 0.009714, `envio-04` 0.010141 |
-| Modelo | Forma **019** (LightGBM sin julio + histórica corregida por composición), **congelada** (R15, R16). Nivel de octubre ≈ 0.2008 |
+| **Finales marcados en Kaggle** | **03 + 05 + 11** (el humano, 14:42). 04 sale y entra 11 como cobertura de un octubre «tipo D1» ([ficha R15](experimentos/R15-terna-con-d1.md)): 1.ª de 220 ternas en valor esperado y en peor caso (0.01108 frente a 0.01200) |
+| Mejor envío público | `envio-11` · **0.008250** (D1, panel reciente: LightGBM solo con agosto + si el cliente recibió crédito el mes anterior). `envio-12` 0.008264 (½ D1 + ½ 019). `envio-06` 0.008674 (019) |
+| Modelo | Base: forma **019** (LightGBM sin julio + histórica corregida por composición), nivel 0.200. Cobertura: D1. Ninguna variante gana a 019 en validación local (fichas 701–711 y R09–R15) |
 | Validación local de la forma (`mae_nivel_real`) | 019: 0.0065 (v1: 0.0072) · piso de ruido 0.0058 |
-| Finales propuestos ([R03](experimentos/R03-finales.md)) | **03 + 04 + 05**, E[MAE privado del mejor] 0.01025. Se regeneran idénticos desde `develop` (R16) |
-| Qué puede cambiar la terna | Nada medible. La única palanca era un nivel más preciso desde las variables ([R04](experimentos/R04-valor-de-la-informacion.md), −0.00037), y la ficha 200 no la alcanza (R18). **La terna 03 + 04 + 05 es la final.** Predicción del privado registrada: mediana 0.0096 |
-| Envíos del día UTC 4 dic (desde el jue 7:00 pm hasta el cierre) | 5 de 10 (06, R23; apuestas 07–09, R25; 10, mezcla C3, R10: público 0.008768). Ningún candidato cambia la terna |
-| Tabla pública (4 dic, 11:45) | 7.º de **11 equipos** (envío 06, 0.008674); pasan los 10 mejores del privado. Los 3 primeros (0.0061–0.0072, 10–14 envíos) están fuera de lo alcanzable con cualquier forma medida (P ≤ 0.03, [R09](experimentos/R09-formas-rival.md)). 4 equipos figuran con 1 integrante; las bases piden 2 a 4 |
-| Cierre de Kaggle | **vie 4 dic, 6:00 pm**; elegir los 3 finales antes de las 5:00 pm |
+| Tabla pública (4 dic, 13:12) | **5.º de 12 equipos**; pasan los 10 mejores del **privado** (14 perfiles), que se publica a las 7:00 pm |
+| Envíos del día UTC 4 dic | 7 de 10 (06–12); los 3 restantes no se usaron: ningún candidato pasaba una regla |
+| Reproducibilidad | Todos los envíos con tag `envio-NN` en GitHub; 03–06, 10, 11 y 12 regenerados al bit el 4 dic. Código del 11: `modelo/experimentos/apuestas_d.py` (PR #43) |
+| Resumen para el pitch y el MVP | [`cierre-kaggle.md`](cierre-kaggle.md) |
 
 ## Archivos
 
@@ -29,12 +29,11 @@
 
 ## Próximos pasos
 
-1. **Envíos finales (R03):** subidos 03, 04 y 05 (019 con (0.200, γ 0.90), (0.195, γ 1.05), (0.205, γ 1.00); públicos 0.009714, 0.010141, 0.009284). Terna propuesta: **03 + 04 + 05**, E[MAE privado del mejor] 0.01025. Nivel de octubre ≈ 0.2008. Solo la cambia una forma mejor que 019 (R11).
-2. **Código de los finales en `main`: hecho** (#16, `release: v1.0.0`). Falta el tag `v1.0.0` en `origin`, y un PR `release: v1.1.0` antes del vie 3:00 pm para que `main` tenga `regenerar`, los `.json` y el MVP (R22). Pendiente del humano: marcar 03, 04 y 05 en Kaggle antes del vie 5:00 pm (si no, Kaggle suele elegir por puntaje público y tomaría `envio-02`).
-3. **Modelo terminado (R17, R18):** el ranking público está agotado y el nivel no se predice desde las variables (julio: −35 %). El tiempo va al código en `main`, al MVP y a la presentación.
-4. **No gastar envíos en el nivel ni en semillas** (ficha 010; R16: 9 semillas valen ≈ 0.000001).
-5. **Forma 019 congelada** (R15, R16): `pipeline.py` (`validar 019`, `enviar … 019 γ`). La cola está cerrada salvo el material de la presentación (065, 151, 187). Respuestas del revisor: [`respuestas-revisor.md`](respuestas-revisor.md).
-6. **Presentación:** panel de clientes (ficha 018, hallazgos de la 170), por qué julio es raro, la columna 100 y la validación sin fuga. Guía: [`../evento/storytelling.md`](../evento/storytelling.md).
+1. **Modelo cerrado.** No se hacen más envíos ni cambios de forma.
+2. **Vie 7:00 pm:** descargar el ranking privado y contrastarlo con lo predicho (R15: E[mejor de 3] ≈ 0.0105, peor caso 0.0111), en una ficha nueva.
+3. **Código del 11 en `main`:** fusionar el PR #43 en `develop` y hacer el release a `main` (decisión del humano).
+4. **Rúbrica de la semifinal:** cuando llegue, actualizar [`../evento/evaluacion.md`](../evento/evaluacion.md).
+5. **Pitch y MVP:** usar las cifras de [`cierre-kaggle.md`](cierre-kaggle.md).
 
 ## Historial de decisiones
 
@@ -60,3 +59,5 @@
 | 3 dic, 22:00 | Revisor: techo del error (R08): azar 58 %, deriva de octubre + forma 38 %, nivel y γ 5 %; más hardware solo ataca la forma (≤ 0.0007); no más apuestas; 03 + 04 + 05 marcados como finales propuestos en el registro | [R08](experimentos/R08-techo-del-error.md), [R27](respuestas-revisor.md) |
 | 3 dic, 22:11 | Revisor: banco 604 corrido con la regla enmendada; ninguna de las 9 variantes (incluido el entrenamiento por fases) pasa la criba; la cola de modelo queda cerrada; no se sube nada | [604](experimentos/604-banco-variables.md), [R28](respuestas-revisor.md) |
 | 4 dic, 12:48 | Revisor: R09, ninguna forma tipo rival supera a 019 (factor de Bayes 0.75–0.97); 701–706 del investigador descartadas (CatBoost y XGBoost incluidos); R10, mezcla C3 subida como envío 10: público 0.008768, dentro de lo predicho; la terna 03 + 04 + 05 no cambia | [R09](experimentos/R09-formas-rival.md), [R10](experimentos/R10-mezcla-de-ganadoras.md) |
+| 4 dic, 13:11 | Revisor: apuesta D1 (panel reciente, ficha 707) como envío 11: público 0.008250, el mejor propio (5.º de 12); envío 12 (½ D1 + ½ 019): 0.008264. Datos sintéticos (R12), terna libre (R11) y patrón por columna (710) descartados | [R11](experimentos/R11-terna-libre.md), [R12](experimentos/R12-datos-sinteticos.md), [R13](experimentos/R13-apuesta-panel-reciente.md), [R14](experimentos/R14-envio-12-d1e9.md) |
+| 4 dic, 14:42 | Revisor + humano: ABC con 12 observaciones y 3 verdades (019, intermedia D1e9 y D1; factores de Bayes 1.75 y 1.54 frente a 019). Finales **03 + 05 + 11**, marcados por el humano. Modelo cerrado | [R15](experimentos/R15-terna-con-d1.md), [registro](../../envios/registro.md) |
