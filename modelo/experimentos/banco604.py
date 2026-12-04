@@ -138,7 +138,7 @@ def inestables(X, y, fit, k, top=5):
         if v.nunique() < 5:
             continue
         b = pd.qcut(v.rank(method="first"), 10, labels=False)
-        t = pd.DataFrame({"b": b.to_numpy(), "k": k[fit], "y": y[fit]})
+        t = pd.DataFrame({"b": np.asarray(b), "k": k[fit], "y": y[fit]})
         tasa = t.groupby(["k", "b"]).y.mean().unstack() / t.groupby("k").y.mean().to_numpy()[:, None]
         puntaje[c] = float(tasa.std(axis=0).mean())
     return sorted(puntaje, key=lambda c: puntaje[c], reverse=True)[:top]
@@ -190,7 +190,7 @@ def ruta(variante, semillas):
     return R.CACHE / f"b604_{variante}_s{s}.npz"
 
 
-def deltas_por_pliegue(variante, C, semillas):
+def deltas_por_pliegue(C, semillas):
     D = M.Datos(semillas)
     out = {}
     for pl in B4.PLIEGUES:
@@ -207,7 +207,7 @@ def criba():
         if not r.exists():
             print(f"falta {r.name}")
             continue
-        filas[v] = deltas_por_pliegue(v, np.load(r), (0,))
+        filas[v] = deltas_por_pliegue(np.load(r), (0,))
     tab = pd.DataFrame(filas).T
     tab["d5"] = tab[M.DISTINTOS].mean(axis=1)
     tab["d3"] = tab[R.TRES].mean(axis=1)
@@ -222,7 +222,7 @@ def criba():
 
 def medir(variante):
     C = np.load(ruta(variante, tuple(range(9))))
-    res = {f"{t[0]}-{t[-1]}": deltas_por_pliegue(variante, C, t) for t in [*M.TRIOS, tuple(range(9))]}
+    res = {f"{t[0]}-{t[-1]}": deltas_por_pliegue(C, t) for t in [*M.TRIOS, tuple(range(9))]}
     tab = pd.DataFrame(res).T
     print(tab.round(5).to_string())
     nueve, trios = tab.loc["0-8"], tab.drop(index="0-8")
