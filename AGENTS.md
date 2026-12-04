@@ -34,6 +34,7 @@ Punto de entrada para personas y agentes de IA. No leas toda la carpeta `docs/`:
 ├─ envios/                    CSV enviados a Kaggle + registro.md
 ├─ modelo/pipeline.py         modelo v1: validar y generar envíos
 ├─ modelo/experimentos/       un script por experimento
+├─ mvp/generar.py             MVP del sábado: genera mvp/index.html (sin internet)
 ├─ scripts/validar_envio.py   valida el CSV antes de subirlo
 ├─ scripts/proteger-ramas.sh  aplica las reglas de rama si el repo pasa a público
 ├─ scripts/correr.sh          límites de CPU y memoria por rol
