@@ -53,7 +53,7 @@ def forma_de(p, o):
 def guardar(forma, salida, nombre):
     out = pd.DataFrame({"ID_PERFIL": R.PERF, "TASA_ESTIMADA": np.round(forma * NIVEL, 6)})
     Path(salida).mkdir(parents=True, exist_ok=True)
-    out.to_csv(f"{salida}/{nombre}.csv", index=False)
+    out.to_csv(f"{salida}/{nombre}.csv", index=False, float_format="%.6f")
     print(out.to_string(index=False))
     w = te.P.value_counts().reindex(R.PERF).to_numpy()
     print(f"media ponderada por clientes de prueba: {(out.TASA_ESTIMADA * w).sum() / w.sum():.6f}")
