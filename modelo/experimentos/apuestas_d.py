@@ -1,4 +1,4 @@
-# pyright: reportCallIssue=false, reportAttributeAccessIssue=false, reportArgumentType=false
+# pyright: reportCallIssue=false, reportAttributeAccessIssue=false, reportArgumentType=false, reportIndexIssue=false
 """Ficha 707: apuestas drásticas D1 (panel reciente) y D2 (cambio de población), por encargo del revisor (4 dic).
 
 Regla fijada antes de medir (vie 4 dic 2026, 12:54 PET, hora de `date`). Son apuestas para envíos sueltos:
