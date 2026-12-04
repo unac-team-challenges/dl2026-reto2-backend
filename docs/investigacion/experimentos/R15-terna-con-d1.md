@@ -1,6 +1,6 @@
 # R15 · ¿Cambiar un final por D1 (envío 11)? Terna bajo octubres «tipo 019» y «tipo D1»
 
-- **Estado:** cerrada por la regla · los finales NO cambian (falla la pérdida bajo verdad 019 en A: 0.00038 > 0.0002). Decisión final del humano, con el control 711
+- **Estado:** cerrada · **finales 03 + 05 + 11, marcados por el humano en Kaggle el 4 dic, 14:42**, por recomendación del revisor tras el control 711 (la regla original decía que no; ver «Transparencia»)
 - **Autor (rol):** revisor · **Fecha:** 2026-12-04
 - **Scripts:** `modelo/experimentos/revision_d1_bf.py` (ABC) y `revision_terna_d1.py` (ternas)
 

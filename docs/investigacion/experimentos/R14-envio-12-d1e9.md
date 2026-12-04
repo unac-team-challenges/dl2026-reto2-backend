@@ -35,4 +35,4 @@ Público p05 / mediana / p95 = **0.00679 / 0.00795 / 0.00877**; P(< 0.008250) 0.
 
 - MAE público **0.008264**: dentro de lo predicho (0.00679–0.00877), por encima de la mediana (0.00795). Igual al 11 (0.008250; +0.000014).
 - **Lectura:** ir solo la mitad del camino de 06 a D1 da el mismo público que D1 completa. En los 6 perfiles públicos, la ganancia de D1 se logra a medio camino y después se aplana: unos perfiles mejoran y otros empeoran. No hay una dirección que siga bajando el público. Lo esperable en el privado sigue igual: los finales no cambian.
-- Quedan 3 envíos del día UTC.
+- Quedan 3 envíos del día UTC (no se usaron).

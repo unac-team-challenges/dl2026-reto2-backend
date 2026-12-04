@@ -1,6 +1,6 @@
 # R13 · Apuesta drástica D1 (panel reciente) como envío 11
 
-- **Estado:** preparada · espera el OK del humano
+- **Estado:** subida (público 0.008250, mejor propio) · **final desde el 4 dic, 14:42** (R15)
 - **Autor (rol):** revisor · **Fecha:** 2026-12-04
 - **Origen:** ficha 707 del investigador (D1), regla en `b14b969` (12:54, antes de medir). Código: `modelo/experimentos/apuestas_d.py`
 
@@ -31,3 +31,9 @@ Posterior de R25 (9 observaciones, 1 098 sorteos):
 
 `envios/envio-11.csv` · md5 `8a6443047786ecd72315bb7f7f319f6b`: reproducido al bit por el revisor con
 `PYTHONPATH=. DL_HILOS=3 scripts/correr.sh revisor .venv/bin/python modelo/experimentos/apuestas_d.py d1 <carpeta>`.
+
+## Resultado en Kaggle (4 dic, 13:11 PET, tag `envio-11` / `dce04ba`)
+
+- MAE público **0.008250**: mejor público propio; percentil 16 de lo predicho. Pasamos del 7.º al 5.º de 12 en la tabla pública.
+- No llegó a ≤ 0.0075, así que la regla 2 no se activó. Igual se corrió un control (R15): el ABC con D1 como verdad da un factor de Bayes de 1.15 (11 observaciones) y de 1.54 (12 observaciones).
+- **Desenlace:** entra a los finales en lugar de 04 (R15), como cobertura de un octubre «tipo D1».
