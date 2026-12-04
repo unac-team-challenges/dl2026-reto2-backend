@@ -25,6 +25,9 @@ REGLA FIJADA ANTES DE CORRER (3 dic, 21:15, hora de `date`):
   2. Con 9 semillas: pasa (R11) si Δ5 ≤ −0.0003, gana ≥ 5 de 6 pliegues en cada trío y Δ julio ≤ 0 (en las del
      panel: los 3 pliegues medibles en cada trío y lomo_may, adel_jun ≤ +0.0001). Candidata a mezcla si
      Δ ≤ −0.0001 en los 3 tríos y Δ julio ≤ 0.
+ENMIENDA DEL REVISOR ANTES DE ENTRENAR (R26/R28, 3 dic, 22:06, hora de `date`): en las variantes del panel, la
+  regla 2 ya no exige lomo_may ni adel_jun ≤ +0.0001: mayo no tiene mes anterior (variables NaN) y septiembre sí, así
+  que esa condición castigaba un artefacto que el envío no tiene. Se reportan sin decidir.
   3. Selección: con 9 variantes (más 603) la ganadora de la criba está sesgada. Toda finalista se reporta con la
      selección anidada por mes de la ficha 400 y con su percentil de julio frente a las demás.
 
@@ -229,7 +232,7 @@ def medir(variante):
     if variante in PANEL:
         d = nueve[R.TRES].mean()
         gana = (trios[R.TRES] < 0).sum(axis=1)
-        pasa = d <= -0.0003 and (gana == 3).all() and nueve.julio <= 0 and max(nueve.lomo_may, nueve.adel_jun) <= 1e-4
+        pasa = d <= -0.0003 and (gana == 3).all() and nueve.julio <= 0  # lomo_may y adel_jun solo se reportan (R28)
         cand = (trios[R.TRES].mean(axis=1) <= -0.0001).all() and nueve.julio <= 0
     else:
         d = nueve[M.DISTINTOS].mean()
