@@ -1,6 +1,6 @@
 # R15 · ¿Cambiar un final por D1 (envío 11)? Terna bajo octubres «tipo 019» y «tipo D1»
 
-- **Estado:** en curso
+- **Estado:** cerrada por la regla · los finales NO cambian (falla la pérdida bajo verdad 019 en A: 0.00038 > 0.0002). Decisión final del humano, con el control 711
 - **Autor (rol):** revisor · **Fecha:** 2026-12-04
 - **Scripts:** `modelo/experimentos/revision_d1_bf.py` (ABC) y `revision_terna_d1.py` (ternas)
 
@@ -20,3 +20,24 @@ Se propone al humano **cambiar los finales** por la terna T* solo si se cumplen 
 4. El punto de equilibrio p* (la P(tipo D1) que iguala las dos ternas) es **≤ 0.25**.
 
 T* es la terna que minimiza el máximo arrepentimiento entre las dos verdades, elegida en A. Si no se cumplen las 4 condiciones, los finales no cambian.
+
+## Resultado (4 dic, 14:12; `scripts/correr.sh revisor .venv/bin/python -u modelo/experimentos/revision_terna_d1.py`)
+
+ABC con 12 observaciones, EPS 0.0005, 6 semillas por verdad: **019 215 sorteos · D1 331 sorteos · factor de Bayes D1/019 = 1.54**.
+
+| Terna | A: verdad 019 · verdad D1 | B: verdad 019 · verdad D1 | p* (A · B) |
+|---|---|---|---|
+| **03 + 05 + 11 (T*)** | 0.01025 · 0.01023 | 0.01108 · 0.01058 | 0.21 · 0.10 |
+| 04 + 05 + 11 | 0.01026 · 0.01029 | 0.01111 · 0.01065 | 0.22 · 0.13 |
+| 05 + 06 + 11 | 0.01032 · 0.01034 | 0.01123 · 0.01064 | 0.25 · 0.19 |
+| 03 + 05 + 12 | 0.01006 · 0.01089 | 0.01102 · 0.01123 | 0.20 · 0.13 |
+| **03 + 04 + 05 (actual)** | **0.00987** · 0.01167 | **0.01091** · 0.01200 | — |
+
+Condiciones para T* = 03 + 05 + 11: n ≥ 100 sí · pérdida bajo 019 en A **0.00038 (no ≤ 0.0002)** · ganancia bajo D1 en A 0.00144 sí · pérdida en B 0.00017 sí · ganancia en B 0.00142 sí · p* ≤ 0.25 sí.
+
+## Lectura
+
+- El público favorece algo más la forma de D1 con 12 observaciones (1.54) que con 11 (1.15). La validación local (710) no da una razón previa para «octubre tipo D1».
+- El cambio de 04 por 11 es un **seguro**. Si octubre se parece a 019, cuesta 0.0002–0.0004. Si se parece a D1, ahorra ~0.0014. Con P(tipo D1) = 0.21, el valor esperado está cerca de 0 en A y es de +0.00016 en B.
+- El peor caso baja: 03 + 04 + 05 da 0.0117–0.0120 si octubre es tipo D1; 03 + 05 + 11 se queda en ≤ 0.0111 en los dos escenarios.
+- **Por la regla fijada, no se cambia.** Falla una de 6 condiciones, por 0.00018. Se reporta al humano como decisión suya, con el control de la 711 (verdad intermedia D1e9).
