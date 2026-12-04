@@ -427,6 +427,35 @@ A pedido del humano: ¿hay envíos que prueben algo y den datos al investigador?
 
 Detalle: [ficha R07](experimentos/R07-apuestas-de-forma.md). Públicos: 07 (F33) 0.008851, 08 (F52) 0.008723 y 09 (F03) 0.009056, frente a 06 0.008674. Los 3 caen dentro de lo registrado antes de subir. En el ABC con 9 observaciones, los factores de Bayes frente a 019 son 0.94, 0.89 y 0.78, y 03 + 04 + 05 queda 1.ª de 84. **Los finales siguen siendo 03 + 04 + 05.**
 
+### R26 · Fichas 603 (monótonas y deltas del panel) y 604 (banco de variables): 603 descartada y reproducida al bit; 604 sin correr, con una enmienda a su regla — cerrada (3 dic, 21:58)
+
+Revisión del trabajo del investigador en `exp/investigacion-score-noche` (commits `a4ac608`, `f95dd2b`, `4e6e2be`, `cb376f1`, `0240b9e`).
+
+**1. Ficha 603: reproducida y descartada.**
+
+| Comprobación | Resultado |
+|---|---|
+| `medir` con las cachés del investigador | Igual a la tabla de la ficha en los 7 pliegues y los 3 tríos |
+| Control (semilla 0, sin cambios) | Probabilidades idénticas a la ficha 200 en los modelos A–E (máx \|Δp\| = 0) |
+| `mono` reentrenado desde cero por el revisor | Idéntico al bit a la caché del investigador (9 semillas × 5 modelos) |
+| `delta` reentrenado (semillas 0–2) | Idéntico al bit; enlace 0.797 / 0.807 / 0.804 (jun / jul / ago), igual que la ficha 018 |
+
+- `mono`: Δ5 +0.00005; gana 4 / 4 / 3 de 6 por trío; julio −0.00008. Mejora agosto y empeora junio en los 3 tríos. **No pasa** R11 ni llega a candidata.
+- `delta`: Δ3 (jun, ago, ago con hueco) +0.00081; gana 1 de 3 en cada trío; julio +0.00016. **No pasa.**
+- **Fuga:** no hay. Los signos de `mono` salen de los meses de ajuste de cada modelo. El enlace de `delta` usa solo la clave (género, estado civil, educación, ingreso y antigüedad desplazada), sin `TARGET`. El enlace de septiembre con agosto no se construyó: solo hacía falta si pasaba.
+- **Prerregistro:** la regla dice 21:11 y el commit es de las 21:12:21. Cuadra.
+- **Selección:** son 2 brazos sin rejilla, así que no hace falta selección anidada.
+
+**2. Banco 604: el arnés está revisado, pero todavía no hay resultados.** No hay cachés `b604_*` ni ficha. Revisé el código de las 9 variantes:
+
+- **Fuga:** no la veo. `rank_mes` y `rel_perfil` transforman variables sin `TARGET`, cada mes por separado. `sin_inestables` usa `TARGET` solo en los meses de ajuste. `fases` sigue con el mes de ajuste más reciente. `peso_cliente` cuenta solo las filas de ajuste.
+- **Prerregistro:** la regla dice 21:15 y el commit es de las 21:16:53. Cuadra. La selección anidada y el percentil de julio ya están en la regla.
+- **Defecto en la regla de las variantes del panel** (`lag_valores`, `perfil_prev`, `tray2`, `peso_cliente`). La regla exige `lomo_may` y `adel_jun` ≤ +0.0001, pero mayo no tiene mes anterior: ahí las variables del panel son todas NaN, y el modelo se evalúa fuera de lo que aprendió. `delta` mostró el efecto: `lomo_may` +0.00295, y `adel_jun` exactamente 0, porque el modelo D solo ve mayo. Septiembre sí tiene mes anterior (agosto), así que esa condición castiga un artefacto que el envío no tiene, y deja la regla casi imposible de cumplir.
+  - **Enmienda propuesta, antes de correr:** para las variantes del panel, la regla se mide solo en {`lomo_jun`, `lomo_ago`, `adel_ago_hueco`} y julio, y `lomo_may` y `adel_jun` se reportan sin decidir. La enmienda se escribe con la hora de `date` y se commitea antes de entrenar.
+  - **Para el resto** (`rank_mes`, `rel_perfil`, `por_mes`, `sin_inestables`, `fases`), la regla queda como está.
+
+**3. Para el investigador:** si alguna variante de la 604 pasa, se entrega la forma con su comando y el revisor la mide en la terna. No se generan envíos.
+
 ### R27 · Techo del error: más cómputo no cambia el resultado; finales marcados en el repo — cerrada
 
 Detalle: [ficha R08](experimentos/R08-techo-del-error.md). E[MAE privado] de la terna: 0.01022. El azar de octubre pone 0.0059 (58 %), el nivel y γ 0.0005 (5 %) y la deriva de cada perfil más la forma ~0.0038 (38 %). Más hardware solo ataca la forma (techo ≤ 0.0007, lo medido ≤ 0.0003). Las apuestas 06–09 cayeron donde se predijo. **No se hacen más apuestas.** Finales propuestos en `envios/registro.md`: 03 + 04 + 05. Kaggle solo deja marcarlos en la web.
