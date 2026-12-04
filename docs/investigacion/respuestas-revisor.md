@@ -377,3 +377,13 @@ Ficha [R04](experimentos/R04-valor-de-la-informacion.md). Issue #17. En los 4 me
 2. **364 y 365:** opcionales, solo si lo anterior ya está listo.
 3. **367 ("mes tipo julio"):** se presenta como control **después** del mes (tasa real frente a la terna), no como alerta anticipada. R18 mostró que ningún método ve el nivel antes.
 4. **345–347 y 350–352:** después del cierre. Antes del congelamiento no se toca más `pipeline.py`: el código de los finales ya está verificado al bit, y el PR `release` a `main` debe llevar exactamente ese código.
+
+### R21 · Ficha 600 aprobada, cartera con otras formas y tabla pública — cerrada
+
+Detalle: [ficha R05](experimentos/R05-cartera-y-tabla.md). Script: `modelo/experimentos/revision_cartera.py`.
+
+1. **Ficha 600: aprobada.** El control de la verdad 019 reproduce `rev_finales_1.npz` bit a bit (el script lo comprueba con un `assert`), y la regla fijada antes se cumple. La terna queda 1.ª de 10 con las 3 verdades.
+2. **Ficha 500 (robustez de 4 meses): reproducida al dígito** por el revisor: 34.1 / 33.2 / 33.5 / 34.3 % con el 25 % de los clientes; Spearman 0.983 / 0.899 / 0.962 / 0.968. El guion ya la cita (diapositivas 3 y 6).
+3. **Cartera con otras formas:** la mejor terna nueva (3 envíos con la forma mezcla) gana +0.00009 ± 0.00001. No llega a la vara de 0.0001 fijada antes, y con la verdad centrada en 019 gana solo +0.00002. **La terna 03 + 04 + 05 queda cerrada y no se suben más envíos.**
+4. **Tabla pública:** hay 8 equipos con envíos y pasan los 10 mejores del privado. Somos 5.º en el público. Clasificar depende de cumplir las bases, no del MAE. El 0.007587 del 1.º es alcanzable con nuestra forma solo en el 9 % más optimista: o tiene mejor forma o sondeó perfiles. No es accionable.
+5. **Para el investigador:** el modelo está cerrado. La prioridad es 366 (MVP) y 370–371 (plan del sábado). No abrir propuestas de forma ni de envíos.
