@@ -398,3 +398,16 @@ Detalle: [ficha R06](experimentos/R06-prior-del-abc.md). Script: `modelo/experim
 4. **366 aprobada; 370–371 aprobadas con una corrección:** el plan necesita el release `v1.1.0`, porque `v1.0.0` no trae `regenerar` ni los `.json`.
 5. **Horas de «regla fijada» corregidas** en 4 archivos (también las del revisor). Desde ahora la hora sale de `date`.
 6. **Para el investigador:** no quedan palancas de score medibles (601, 602, R05, R06). Cualquier idea nueva entra con la vara de R11/R17 y la hora real.
+
+### R23 · Envío 06 (019, nivel 0.200, γ 1.00): el puntaje cae donde se predijo y la terna no cambia — cerrada
+
+A pedido del humano se subió el centro del modelo (issue #23), con la predicción registrada antes de subir en `envios/registro.md`.
+
+| | Predicción (posterior de la ficha 600) | Observado |
+|---|---|---|
+| MAE público de `envio-06` | p05 / mediana / p95 = 0.0079 / **0.0087** / 0.0095 | **0.008674** |
+
+1. **El modelo de octubre acierta el público de un envío que no vio.** El 0.008674 cae en la mediana predicha. Es el mejor público propio, pero la diferencia con 02 (0.008941) es ruido de 6 perfiles, como estaba previsto (P = 0.67 de bajar de 0.008941).
+2. **La terna no cambia** (`modelo/experimentos/revision_obs6.py`). Con la 6.ª observación quedan 1 291 de 2 069 sorteos (verdad 019) y 3 545 de 5 883 (3 verdades). La mediana del nivel sigue en 0.2008. 03 + 04 + 05 queda 1.ª de 20 en los dos casos (B 0.01025 y 0.01032). La siguiente, 04 + 05 + 06, está a +0.00013.
+3. **`envio-06` es el mejor envío solo** (E[MAE privado] 0.01138), pero no se marca: la mejor de 3 con niveles y γ distintos rinde más que el mejor envío solo.
+4. **Lo que esto aclara para la investigación:** el ranking confirma el modelo, pero no enseña nada nuevo. Otro envío solo movería decimales del público. Quedan 9 envíos del día UTC 4 dic y no se usan.
