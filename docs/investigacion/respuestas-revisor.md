@@ -411,3 +411,14 @@ A pedido del humano se subió el centro del modelo (issue #23), con la predicci�
 2. **La terna no cambia** (`modelo/experimentos/revision_obs6.py`). Con la 6.ª observación quedan 1 291 de 2 069 sorteos (verdad 019) y 3 545 de 5 883 (3 verdades). La mediana del nivel sigue en 0.2008. 03 + 04 + 05 queda 1.ª de 20 en los dos casos (B 0.01025 y 0.01032). La siguiente, 04 + 05 + 06, está a +0.00013.
 3. **`envio-06` es el mejor envío solo** (E[MAE privado] 0.01138), pero no se marca: la mejor de 3 con niveles y γ distintos rinde más que el mejor envío solo.
 4. **Lo que esto aclara para la investigación:** el ranking confirma el modelo, pero no enseña nada nuevo. Otro envío solo movería decimales del público. Quedan 9 envíos del día UTC 4 dic y no se usan.
+
+### R24 · ¿Sondear el ranking público con los 9 envíos que quedan? No vale para el privado — cerrada
+
+A pedido del humano: ¿hay envíos que prueben algo y den datos al investigador? (3 dic, 21:22)
+
+1. **El sondeo es posible** (`modelo/experimentos/revision_sonda.py`). Se suben 7 envíos sobre `envio-06`, cada uno con 3 perfiles subidos +0.10, +0.30 y +0.70. En los 3 545 sorteos que aciertan las 6 observaciones, la decodificación identifica los 6 perfiles públicos en el **100 %**. Con 4 perfiles por envío (5 envíos) baja al 48 %.
+2. **Pero no mejora el privado** (`modelo/experimentos/revision_voi.py`). Aun suponiendo que se conoce la tasa real **exacta** de los 6 públicos, y rehaciendo la terna con los 2 envíos que quedarían: terna actual 0.01027, con sondeo 0.01023. **Ganancia +0.00004 ± 0.00003, ruido.** Gana en el 40 % de los casos y pierde en el 28 %.
+3. **Por qué:** los 6 envíos subidos ya extraen del público lo que importa (el nivel). Los 14 privados se desvían de forma propia (τ, R06), y conocer los 6 públicos no los predice. Es lo mismo que mostró R04 con los meses de entrenamiento, ahora con el posterior de octubre.
+4. **Un 1.º puesto público por sondeo no sirve:** con las tasas públicas exactas, el MAE público bajaría casi a 0, pero el privado no cambiaría. Además se vería como manipular la tabla. No se hace.
+5. **Para el investigador:** el sondeo solo daría la deriva real de octubre en 6 perfiles. R06 ya mostró que la terna no depende de esa deriva. No se gastan envíos en eso.
+6. **Para el humano:** que no seamos 1.º en el público no indica un modelo peor. El 0.0076 del 1.º está en el 9 % más optimista de lo alcanzable con nuestra forma (R05), y el privado (14 perfiles) se decide aparte.
