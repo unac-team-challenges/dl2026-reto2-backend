@@ -11,7 +11,7 @@
 | Validación local de la forma (`mae_nivel_real`) | 019: 0.0065 (v1: 0.0072) · piso de ruido 0.0058 |
 | Finales propuestos ([R03](experimentos/R03-finales.md)) | **03 + 04 + 05**, E[MAE privado del mejor] 0.01025. Se regeneran idénticos desde `develop` (R16) |
 | Qué puede cambiar la terna | Nada medible. La única palanca era un nivel más preciso desde las variables ([R04](experimentos/R04-valor-de-la-informacion.md), −0.00037), y la ficha 200 no la alcanza (R18). **La terna 03 + 04 + 05 es la final.** Predicción del privado registrada: mediana 0.0096 |
-| Envíos del día UTC 4 dic (desde el jue 7:00 pm hasta el cierre) | 1 de 10 (envío 06, R23). Los otros 9 no se usan: ninguna cartera nueva cumple la vara (R05) |
+| Envíos del día UTC 4 dic (desde el jue 7:00 pm hasta el cierre) | 4 de 10 (06, R23; apuestas 07–09, R25). Los otros 6 no se usan: ninguna cartera nueva cumple la vara (R05) |
 | Tabla pública (3 dic, 21:16) | 4.º de **8 equipos** (envío 06); pasan los 10 mejores del privado. Clasificar depende de cumplir las bases, no del MAE ([R05](experimentos/R05-cartera-y-tabla.md)) |
 | Cierre de Kaggle | **vie 4 dic, 6:00 pm**; elegir los 3 finales antes de las 5:00 pm |
 
@@ -56,3 +56,4 @@
 | 3 dic, 21:08 | Revisor: la terna no depende del prior del ABC (τ hasta 0.15); MAE privado esperado más alto con ese prior (mediana 0.011); 601 y 602 reproducidas y descartadas; MVP y plan del sábado aprobados (falta el release `v1.1.0`) | [R06](experimentos/R06-prior-del-abc.md), [R22](respuestas-revisor.md) |
 | 3 dic, 21:16 | Revisor: envío 06 (019, 0.200, γ 1.00) con predicción registrada: público 0.008674, en la mediana predicha; la terna 03 + 04 + 05 no cambia con la 6.ª observación | [R23](respuestas-revisor.md), [registro](../../envios/registro.md) |
 | 3 dic, 21:22 | Revisor: sondear el público con 7 envíos identificaría los 6 perfiles públicos, pero con sus tasas exactas el privado gana +0.00004 (ruido): no se sondea; release `v1.1.0` en el PR #25 | [R24](respuestas-revisor.md) |
+| 3 dic, 21:56 | Revisor: apuestas de forma 07–09 (F33, F52, F03) a pedido del humano: públicos 0.008851 / 0.008723 / 0.009056, dentro de lo predicho y peores que 06; factores de Bayes ≤ 0.94; la terna no cambia | [R07](experimentos/R07-apuestas-de-forma.md), [R25](respuestas-revisor.md) |
