@@ -1,3 +1,4 @@
+# pyright: reportCallIssue=false, reportAttributeAccessIssue=false, reportArgumentType=false
 """Ficha 702: ¿la tasa del mes anterior de los enlazados (LAG1), por perfil, anuncia el residuo de la forma 019?
 
 Encargo del revisor (4 dic). Regla fijada antes de correr (vie 4 dic 2026, 11:50 PET, hora de `date`):
