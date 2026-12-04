@@ -65,5 +65,23 @@ def main():
     print("CAMBIAR FINALES a " + nombre(c) if all(cond) else "los finales NO cambian")
 
 
+
+def tres():
+    """Control 711: ternas bajo las verdades 019, D1e9 (intermedia) y D1, cada una por separado (no cambia la regla)."""
+    M = {}
+    subs = np.stack([T._leer(f"envios/envio-{n}.csv") for n in NOM])
+    for v in ("019", "D1e9", "D1"):
+        ps = [dict(np.load(f)) for f in sorted(A.CACHE_ABC.glob(f"rev_r15_{v}_*.npz"))]
+        if not ps:
+            continue
+        r = np.concatenate([p["r"] for p in ps])
+        S = np.concatenate([p["S"] for p in ps])
+        M[v] = T.mae_priv({"r": r, "S": S}, subs)
+    print("sorteos por verdad:", {v: len(m) for v, m in M.items()})
+    for c in ("03+04+05", "03+05+11", "04+05+11", "05+06+11", "03+05+12"):
+        idx = [NOM.index(k) for k in c.split("+")]
+        print(f"  {c}: " + " · ".join(f"{v} {m[:, idx].min(1).mean():.5f}" for v, m in M.items()))
+
+
 if __name__ == "__main__":
-    main()
+    (tres if sys.argv[1:] == ["tres"] else main)()

@@ -41,3 +41,31 @@ Condiciones para T* = 03 + 05 + 11: n ≥ 100 sí · pérdida bajo 019 en A **0.
 - El cambio de 04 por 11 es un **seguro**. Si octubre se parece a 019, cuesta 0.0002–0.0004. Si se parece a D1, ahorra ~0.0014. Con P(tipo D1) = 0.21, el valor esperado está cerca de 0 en A y es de +0.00016 en B.
 - El peor caso baja: 03 + 04 + 05 da 0.0117–0.0120 si octubre es tipo D1; 03 + 05 + 11 se queda en ≤ 0.0111 en los dos escenarios.
 - **Por la regla fijada, no se cambia.** Falla una de 6 condiciones, por 0.00018. Se reporta al humano como decisión suya, con el control de la 711 (verdad intermedia D1e9).
+
+## Control 711: verdad intermedia D1e9 (investigador, regla `ee6a71b` 13:50; 14:34)
+
+`scripts/correr.sh revisor .venv/bin/python -u modelo/experimentos/revision_terna_d1.py tres`. Sorteos por semilla: 019 35.8 · D1e9 62.7 · D1 55.2. **Factor de Bayes frente a 019: D1e9 1.75 · D1 1.54.**
+
+| Terna | 019 (A / B) | D1e9 (A / B) | D1 (A / B) | Peor caso |
+|---|---|---|---|---|
+| 03 + 04 + 05 (actual) | **0.00987 / 0.01091** | 0.01083 / 0.01053 | 0.01167 / 0.01200 | 0.01200 |
+| **03 + 05 + 11** | 0.01025 / 0.01108 | 0.01049 / 0.01029 | **0.01023 / 0.01058** | **0.01108** |
+| 03 + 05 + 12 | 0.01006 / 0.01102 | 0.01049 / 0.01024 | 0.01089 / 0.01123 | 0.01123 |
+
+E[mejor de 3] según el prior sobre (019, D1e9, D1), combinado con los factores de Bayes:
+
+| Prior | 03 + 04 + 05 | 03 + 05 + 11 | 03 + 05 + 12 |
+|---|---|---|---|
+| Igual (1/3 cada una) | 0.01103 | **0.01046** | 0.01066 |
+| Escéptico (0.7 / 0.2 / 0.1) | 0.01069 | **0.01058** | 0.01059 |
+| Muy escéptico (0.8 / 0.15 / 0.05) | **0.01056** | 0.01058 | — |
+
+## Recomendación del revisor (decide el humano)
+
+**Cambiar 04 por 11: finales 03 + 05 + 11.**
+
+- Es mejor o igual en valor esperado salvo que se crea, con ≥ 80 % de seguridad, que octubre es tipo 019. El público apunta al revés (factores de Bayes 1.5–1.8).
+- Baja el peor caso de 0.0120 a 0.0111. Para clasificar, que se decide por no quedar entre los últimos, el peor caso pesa.
+- Conserva 03 y 05, que cubren el nivel y el contraste de R03.
+- **Transparencia:** la regla de R15 (fijada antes) decía que no, porque falló una de 6 condiciones por 0.00018. El control 711, también con regla previa, añadió el escenario intermedio, que es el más probable según el público. La validación local (710) no respalda el patrón de D1 en otros meses. Es una decisión de cobertura, no una mejora probada.
+- El código del 11 es reproducible desde el tag `envio-11` (`dce04ba`, en GitHub). La regla del equipo pide además tenerlo en `main`: el humano decide si fusiona el PR #43 y hace el release.
