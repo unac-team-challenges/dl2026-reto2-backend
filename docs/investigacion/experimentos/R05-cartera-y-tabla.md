@@ -1,6 +1,6 @@
 # R05 · ¿Un envío nuevo con otra forma mejora la terna? ¿Qué dice la tabla pública?
 
-- **Estado:** decisión (3 dic, 21:30 PET) · la terna 03 + 04 + 05 queda cerrada; no se suben más envíos para el modelo
+- **Estado:** decisión (3 dic, 20:52 PET; hora corregida en R22, decía 21:30) · la terna 03 + 04 + 05 queda cerrada; no se suben más envíos para el modelo
 - **Autor (rol):** revisor · **Fecha:** 2026-12-03
 - **Rama / PR:** `exp/19-revision-r21` · issue #19
 - **Script:** `modelo/experimentos/revision_cartera.py` (segundos; lee las cachés del ABC de R03 y de la ficha 600)

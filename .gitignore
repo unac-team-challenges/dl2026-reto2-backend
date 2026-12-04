@@ -26,3 +26,6 @@ __pycache__/
 
 # Worktrees de los agentes (docs/agentes/README.md)
 .worktrees/
+
+# MVP: se genera con mvp/generar.py (lleva conteos por perfil del mapa de prueba)
+mvp/index.html

@@ -387,3 +387,14 @@ Detalle: [ficha R05](experimentos/R05-cartera-y-tabla.md). Script: `modelo/exper
 3. **Cartera con otras formas:** la mejor terna nueva (3 envíos con la forma mezcla) gana +0.00009 ± 0.00001. No llega a la vara de 0.0001 fijada antes, y con la verdad centrada en 019 gana solo +0.00002. **La terna 03 + 04 + 05 queda cerrada y no se suben más envíos.**
 4. **Tabla pública:** hay 8 equipos con envíos y pasan los 10 mejores del privado. Somos 5.º en el público. Clasificar depende de cumplir las bases, no del MAE. El 0.007587 del 1.º es alcanzable con nuestra forma solo en el 9 % más optimista: o tiene mejor forma o sondeó perfiles. No es accionable.
 5. **Para el investigador:** el modelo está cerrado. La prioridad es 366 (MVP) y 370–371 (plan del sábado). No abrir propuestas de forma ni de envíos.
+
+### R22 · Sensibilidad de la terna al prior del ABC, fichas 601–602, MVP y plan del sábado — cerrada
+
+Detalle: [ficha R06](experimentos/R06-prior-del-abc.md). Script: `modelo/experimentos/revision_prior.py`.
+
+1. **La terna 03 + 04 + 05 no depende del prior.** Con τ ~ U(0, 0.15), y además con γ ~ N(1, 0.15), sigue siendo la mejor (arrepentimiento 0). τ casi no se informa con el ranking (p95 0.119 con el prior ancho).
+2. **El MAE privado esperado sube con el prior ancho:** mediana 0.0108–0.0111, p95 0.024–0.025 (registrado: 0.0096 y 0.0166). Se agrega al registro sin reescribir la predicción.
+3. **601 y 602: reproducidas al dígito, descartadas.** En la 601, el «−0.00004» es el mejor en B; el elegido en A da −0.00003.
+4. **366 aprobada; 370–371 aprobadas con una corrección:** el plan necesita el release `v1.1.0`, porque `v1.0.0` no trae `regenerar` ni los `.json`.
+5. **Horas de «regla fijada» corregidas** en 4 archivos (también las del revisor). Desde ahora la hora sale de `date`.
+6. **Para el investigador:** no quedan palancas de score medibles (601, 602, R05, R06). Cualquier idea nueva entra con la vara de R11/R17 y la hora real.

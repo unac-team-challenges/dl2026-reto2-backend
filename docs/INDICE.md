@@ -9,6 +9,7 @@ Busca tu pregunta y abre solo el archivo indicado.
 | ¿Cómo nos califican? | [`evento/evaluacion.md`](evento/evaluacion.md) | MAE, 6/14 perfiles, top 10, jurados, rúbrica (vie 4 dic), respuesta de la organización, MVP |
 | ¿Qué hay que entregar y en qué formato? | [`evento/entregables.md`](evento/entregables.md) | CSV, ID_PERFIL, TASA_ESTIMADA, 6 decimales, presentación |
 | ¿Cómo armamos el pitch y las diapositivas? | [`evento/storytelling.md`](evento/storytelling.md) | 7 minutos, Problema → Solución → Impacto, audiencia, gráficos, KPIs, color |
+| ¿Qué hacemos el sábado? ¿Y si no hay internet? | [`evento/plan-sabado.md`](evento/plan-sabado.md) | horario, construcción, lista del viernes, sin conexión, MVP, plan B |
 | ¿Qué decimos en los 7 minutos? ¿Qué preguntarán? | [`evento/guion-pitch.md`](evento/guion-pitch.md) | guion, semifinal, final, preguntas, cifras verificadas |
 | ¿De qué trata el reto 2? | [`reto-2/enunciado.md`](reto-2/enunciado.md) | 20 perfiles, matriz, octubre, calibración, estrategia |
 | ¿Qué datos hay y qué significa cada variable? | [`reto-2/datos.md`](reto-2/datos.md) | descarga, columnas, TARGET, _ENT, _RCC, calidad |

@@ -54,3 +54,13 @@ Qué final debería ganar según cómo sea octubre:
 | Contraste alto (γ > 1.03) | `envio-05` (0.52) o `envio-04` (0.46) |
 
 Si el MAE privado de la terna queda fuera de 0.0056–0.0166, el modelo generativo del ABC no describía bien octubre.
+
+**Sensibilidad al prior (R22, ficha [R06](../docs/investigacion/experimentos/R06-prior-del-abc.md), 3 dic 21:07).** La predicción de arriba no se cambia. El prior de τ de ese ABC era U(0, 0.08), y el ranking casi no lo informa. Con un prior más ancho (τ hasta 0.15, γ con desviación 0.15), la terna sigue siendo la mejor, pero el MAE privado esperado sube:
+
+| Prior | p05 | Mediana | p95 |
+|---|---|---|---|
+| τ ~ U(0, 0.08) (registrado) | 0.0056 | 0.0096 | 0.0166 |
+| τ ~ U(0, 0.15) | 0.0058 | 0.0108 | 0.0240 |
+| τ ~ U(0, 0.15), γ ~ N(1, 0.15) | 0.0061 | 0.0111 | 0.0254 |
+
+Un MAE privado entre 0.0166 y 0.025 indicaría una deriva de octubre mayor que la del prior original, no un error de la terna.

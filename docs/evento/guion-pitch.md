@@ -21,7 +21,7 @@ Borrador del investigador, 3 dic. Se ajusta cuando llegue la rúbrica (vie 4 dic
 Mismo hilo, con otro peso:
 
 1. **Problema (1 min):** el gerente de campaña y su lista de llamadas. Cifra: 1 de cada 5.
-2. **Solución (2 min):** la matriz y "a quién llamar primero" (diapositivas 2 y 3, sin la fórmula). El MVP: la matriz con un control de nivel para el mes, si se construye el sábado (fila 366).
+2. **Solución (2 min):** la matriz y "a quién llamar primero" (diapositivas 2 y 3, sin la fórmula). El MVP: la matriz con un control de nivel para el mes y la lista de a quién llamar (`mvp/index.html`, fila 366, ficha [700](../investigacion/experimentos/700-mvp.md)).
 3. **Impacto (2.5 min):** la curva de ganancia y el 1.35×. Cómo se usa en operación: la lista de perfiles se rehace cada mes con un comando, y una alerta avisa si el mes viene raro (fila 367).
 4. **Por qué confiar (1.5 min):** el nivel se cubre, no se adivina; el orden de los perfiles es estable; todo es reproducible.
 
