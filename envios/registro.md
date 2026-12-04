@@ -13,6 +13,7 @@ Una fila por envío. Instrucciones en [`../docs/metodologia/envios.md`](../docs/
 | 07 | 2026-12-03 21:34 (PET) | `envio-07.csv` | `envio-07` / `d0da258` | Apuesta de forma (issue #28, R25): F33_sin_fuente_mas_atipica (residuo sin junio, el mes con γ más lejos de 1), 9 semillas, nivel 0.200, γ 1.00 como 06. **Predicción antes de subir:** público p05 / mediana / p95 = 0.0079 / 0.0088 / 0.0097. md5 `8f5df1ceb02458b7041059e40f1325df` | banco 400 (9 semillas) | **0.008851** (predicho 0.0088; peor que 06) | No (regla en `revision_apuestas.py`) |
 | 08 | 2026-12-03 21:34 (PET) | `envio-08.csv` | `envio-08` / `d0da258` | Apuesta de forma (issue #28, R25): F52_col100_sin_atipica (lo mismo, solo en la columna 100), 9 semillas, nivel 0.200, γ 1.00 como 06. **Predicción antes de subir:** público p05 / mediana / p95 = 0.0082 / 0.0087 / 0.0092. md5 `3ebcef76f5b2aba4c102f6a16f21646b` | banco 400 (9 semillas) | **0.008723** (predicho 0.0087; peor que 06) | No (regla en `revision_apuestas.py`) |
 | 09 | 2026-12-03 21:34 (PET) | `envio-09.csv` | `envio-09` / `d0da258` | Apuesta de forma (issue #28, R25): F03_mediana (mediana del residuo entre meses), 9 semillas, nivel 0.200, γ 1.00 como 06. **Predicción antes de subir:** público p05 / mediana / p95 = 0.0078 / 0.0087 / 0.0096. md5 `98f66cc0c45584e580f60da2d901de9e` | banco 400 (9 semillas) | **0.009056** (predicho 0.0087; peor que 06) | No (regla en `revision_apuestas.py`) |
+| 10 | 2026-12-04 12:48 (PET) | `envio-10.csv` | `envio-10` / `0e910c5` | Mezcla C3 (R10, issue #42): media de las formas 019, F33, F52 y F03_mediana (9 semillas), nivel 0.200, γ 1.00, a pedido del humano («tal vez»). **Predicción antes de subir:** público p05 / mediana / p95 = 0.00857 / 0.00881 / 0.00904; P(< 06) 0.29; E[MAE privado] solo 0.01146 (06: 0.01147). md5 `b4f54720857fde24d2a4c09d3e4bd30d` | Δ medio −0.00018 frente a 019 (9 semillas; inflado por selección, R10) | **0.008768** (dentro de lo predicho; peor que 06 por 0.000094) | No: con C3 la terna empeora en la mitad B (−0.0001 a −0.0004, R10) |
 
 ## Regeneración de 01–05 con su `.json` (filas 341 y 344, 3 dic)
 
@@ -27,6 +28,7 @@ Los envíos 01–05 son anteriores a la fila 341. Su `.json` se creó el 3 dic *
 | 05 | `enviar envios/envio-05.csv 0.205 019 1.00` |
 | 06 | `enviar envios/envio-06.csv 0.200 019 1.00` (con `.json` desde el inicio) |
 | 07–09 | `scripts/correr.sh revisor .venv/bin/python modelo/experimentos/revision_apuestas.py generar` (no usa `pipeline.py`; el md5 se comprueba volviendo a correrlo) |
+| 10 | `scripts/correr.sh revisor .venv/bin/python -u modelo/experimentos/revision_mezcla.py generar` (dos corridas dan el mismo md5 que el CSV del tag) |
 
 Comprobación de un solo comando (sale con código 1 si el CSV no se reproduce):
 
