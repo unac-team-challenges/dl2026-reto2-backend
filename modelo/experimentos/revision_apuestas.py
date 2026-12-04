@@ -21,6 +21,10 @@ REGLA FIJADA ANTES DE SUBIR (3 dic, la hora la pone el commit):
 Uso:
   scripts/correr.sh revisor .venv/bin/python modelo/experimentos/revision_apuestas.py generar    # CSV + control
   scripts/correr.sh revisor .venv/bin/python modelo/experimentos/revision_apuestas.py predecir   # público predicho
+  scripts/correr.sh revisor .venv/bin/python modelo/experimentos/revision_apuestas.py formas      # una vez
+  scripts/correr.sh revisor bash -c 'for v in 019 07 08 09; do for s in 1 2 3 4 5 6; do echo $v $s; done; done |
+      xargs -P 8 -n 2 .venv/bin/python -u modelo/experimentos/revision_apuestas.py guardar'   # regla 2, ~15 min
+  scripts/correr.sh revisor .venv/bin/python modelo/experimentos/revision_apuestas.py juntar
 """
 import sys
 from pathlib import Path
@@ -114,5 +118,62 @@ def predecir():
               f" · terna con ella (mejor reemplazo) {mejor:.5f} vs {base.mean():.5f}")
 
 
+
+
+# ------------------------------------------------------------------ regla 2: ABC con las 9 observaciones
+PUB = {"06": 0.008674, "07": 0.008851, "08": 0.008723, "09": 0.009056}  # MAE público observado (registro)
+CACHE_ABC = Path(R.P.DATOS) / "cache"
+
+
+def _con_9_obs():
+    extra = [T._leer(f"envios/envio-{n}.csv") for n in PUB]
+    T.SUB_OBS = np.vstack([T.SUB_OBS, *extra])  # posterior() lee estos globales del módulo
+    T.OBS = np.r_[T.OBS, list(PUB.values())]
+
+
+def guardar_formas():
+    """Una vez, antes de los procesos en paralelo: cada uno cargaría ~1 GB del caché de la ficha 200."""
+    V = formas(range(9))
+    f019 = R.variantes(dict(np.load(R.CACHE)), "envio", (0, 1, 2))["019"]
+    np.savez(CACHE_ABC / "rev_apuesta_formas.npz", **{"019": f019, **{n: V[v] for n, v in APUESTAS.items()}})
+
+
+def verdad(nombre):
+    return np.load(CACHE_ABC / "rev_apuesta_formas.npz")[nombre]
+
+
+def guardar(nombre, sem):
+    _con_9_obs()
+    post = T.posterior(verdad(nombre), 1000 + sem, lotes=300)
+    np.savez_compressed(CACHE_ABC / f"rev_apuesta_{nombre}_{sem}.npz", **post)  # pyright: ignore[reportArgumentType]
+    print(f"verdad {nombre} semilla {sem}: aceptados {post['T'].size}", flush=True)
+
+
+def juntar():
+    import itertools
+    _con_9_obs()
+    nom = [f"{i:02d}" for i in range(1, 10)]
+    ps = {v: [dict(np.load(CACHE_ABC / f"rev_apuesta_{v}_{s}.npz")) for s in range(1, 7)]
+          for v in ("019", *APUESTAS)}
+    acc = {v: sum(p["T"].size for p in ps[v]) for v in ps}
+    print("aceptados y factor de Bayes frente a 019:", {v: (a, round(a / acc["019"], 2)) for v, a in acc.items()})
+    post = {k: np.concatenate([p[k] for v in ps for p in ps[v]]) for k in ("r", "S")}
+    ms = T.mae_priv(post, T.SUB_OBS)
+    A = np.arange(ms.shape[0]) % 2 == 0
+    B = ~A
+    t = sorted((ms[A][:, list(c)].min(1).mean(), ms[B][:, list(c)].min(1).mean(), c)
+               for c in itertools.combinations(range(9), 3))
+    ref = next(x for x in t if x[2] == (2, 3, 4))
+    for a, b, c in t[:5]:
+        print(f"  {'+'.join(nom[i] for i in c)}: A {a:.5f} · B {b:.5f}")
+    gan = ref[1] - t[0][1]
+    print(f"03+04+05: puesto {t.index(ref) + 1} de {len(t)} · B {ref[1]:.5f} · "
+          f"ganancia de la elegida en A {gan:+.5f} → "
+          f"{'CAMBIA (≥ 0.0001)' if gan >= 0.0001 else 'la terna NO cambia'}")
+
+
 if __name__ == "__main__":
-    {"generar": generar, "predecir": predecir}[sys.argv[1]]()
+    if sys.argv[1] == "guardar":
+        guardar(sys.argv[2], int(sys.argv[3]))
+    else:
+        {"generar": generar, "predecir": predecir, "juntar": juntar, "formas": guardar_formas}[sys.argv[1]]()

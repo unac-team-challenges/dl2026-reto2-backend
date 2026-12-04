@@ -422,3 +422,7 @@ A pedido del humano: ¿hay envíos que prueben algo y den datos al investigador?
 4. **Un 1.º puesto público por sondeo no sirve:** con las tasas públicas exactas, el MAE público bajaría casi a 0, pero el privado no cambiaría. Además se vería como manipular la tabla. No se hace.
 5. **Para el investigador:** el sondeo solo daría la deriva real de octubre en 6 perfiles. R06 ya mostró que la terna no depende de esa deriva. No se gastan envíos en eso.
 6. **Para el humano:** que no seamos 1.º en el público no indica un modelo peor. El 0.0076 del 1.º está en el 9 % más optimista de lo alcanzable con nuestra forma (R05), y el privado (14 perfiles) se decide aparte.
+
+### R25 · Apuestas de forma 07–09 en Kaggle: dentro de lo predicho, la terna no cambia — cerrada
+
+Detalle: [ficha R07](experimentos/R07-apuestas-de-forma.md). Públicos: 07 (F33) 0.008851, 08 (F52) 0.008723 y 09 (F03) 0.009056, frente a 06 0.008674. Los 3 caen dentro de lo registrado antes de subir. En el ABC con 9 observaciones, los factores de Bayes frente a 019 son 0.94, 0.89 y 0.78, y 03 + 04 + 05 queda 1.ª de 84. **Los finales siguen siendo 03 + 04 + 05.**
