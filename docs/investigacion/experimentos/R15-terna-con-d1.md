@@ -69,3 +69,14 @@ E[mejor de 3] según el prior sobre (019, D1e9, D1), combinado con los factores 
 - Conserva 03 y 05, que cubren el nivel y el contraste de R03.
 - **Transparencia:** la regla de R15 (fijada antes) decía que no, porque falló una de 6 condiciones por 0.00018. El control 711, también con regla previa, añadió el escenario intermedio, que es el más probable según el público. La validación local (710) no respalda el patrón de D1 en otros meses. Es una decisión de cobertura, no una mejora probada.
 - El código del 11 es reproducible desde el tag `envio-11` (`dce04ba`, en GitHub). La regla del equipo pide además tenerlo en `main`: el humano decide si fusiona el PR #43 y hace el release.
+
+## Revisión exhaustiva: las 220 ternas posibles con los envíos 01–12 (14:40)
+
+| Criterio | 1.ª | 03 + 05 + 11 | 03 + 04 + 05 |
+|---|---|---|---|
+| E[mejor de 3], prior igual | 03 + 05 + 11 (0.01046) | **1.ª** | 65.ª |
+| E, prior escéptico (0.7 / 0.2 / 0.1) | 03 + 05 + 11 = 03 + 05 + 12 (0.01055) | **1.ª** | 6.ª |
+| E, prior muy escéptico (0.8 / 0.15 / 0.05) | 03 + 05 + 12 (0.01053) | 3.ª (+0.00005) | 2.ª |
+| Peor caso (máximo entre las 3 verdades y las 2 mitades) | 03 + 05 + 11 (0.01108) | **1.ª** | 95.ª |
+
+03 + 05 + 11 es la única terna que queda entre las 3 primeras en todos los criterios. La recomendación se mantiene.
