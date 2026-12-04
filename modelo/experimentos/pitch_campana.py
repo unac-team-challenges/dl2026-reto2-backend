@@ -79,6 +79,33 @@ def ganancia():
     print(f"  correlación de rangos (Spearman) entre forma predicha y tasa real de agosto: {rho:.3f}")
 
 
+def robustez():
+    """Duda del revisor: ¿agosto es representativo? Misma medida en los 4 meses (lomo y julio, 9 semillas), y el top 5
+    también con las formas v1 (envio-01, envio-02)."""
+    D = M.Datos(tuple(range(9)))
+    M.PLIEGUES.setdefault("julio", ("E", [M.MAY, M.JUN, M.AGO], M.JUL))
+    print("\n363b · los 4 meses (forma 019 sin ver el mes):")
+    for nombre in ("lomo_may", "lomo_jun", "lomo_ago", "julio"):
+        mod, _, T = M.PLIEGUES[nombre]
+        fm, a = M.forma_019(D, nombre, D.p[mod])
+        f = 0.5 * fm + 0.5 * fm * a.mean(1)
+        tm = D.mes[T]
+        n = np.bincount(D.k[tm], minlength=20).astype(float)
+        real = D.gm(D.y, tm)
+        cap = {}
+        for k, orden in (("modelo", np.argsort(-f)), ("perfecto", np.argsort(-real))):
+            ac, ad = np.cumsum(n[orden]) / n.sum(), np.cumsum((real * n)[orden]) / (real * n).sum()
+            cap[k] = np.interp(0.25, np.r_[0, ac], np.r_[0, ad])
+        top_m, top_r = set(np.argsort(-f)[:5]), set(np.argsort(-real)[:5])
+        rho = pd.Series(f).rank().corr(pd.Series(real).rank())
+        print(f"  {T[:7]}: 25 % de clientes → modelo {cap['modelo']:.1%} · perfecto {cap['perfecto']:.1%} · "
+              f"Spearman {rho:.3f} · top 5 compartidos {len(top_m & top_r)}/5")
+    for e in ("01", "02"):
+        t = pd.read_csv(f"envios/envio-{e}.csv").set_index("ID_PERFIL").TASA_ESTIMADA
+        print(f"  top 5 de envio-{e} (forma v1): {sorted(t.sort_values(ascending=False).index[:5])}")
+
+
 if __name__ == "__main__":
     campana()
     ganancia()
+    robustez()
