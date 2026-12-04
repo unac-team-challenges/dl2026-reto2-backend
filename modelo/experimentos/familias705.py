@@ -34,10 +34,10 @@ DISTINTOS = ["lomo_may", "lomo_jun", "lomo_ago", "adel_jun", "adel_ago_hueco"]
 
 def modelo(familia, semilla):
     if familia == "cb":
-        from catboost import CatBoostClassifier
+        from catboost import CatBoostClassifier  # pyright: ignore[reportMissingImports]
         return CatBoostClassifier(iterations=600, learning_rate=0.08, depth=6, l2_leaf_reg=3, random_seed=semilla,
                                   thread_count=HILOS, verbose=0, allow_writing_files=False)
-    from xgboost import XGBClassifier
+    from xgboost import XGBClassifier  # pyright: ignore[reportMissingImports]
     return XGBClassifier(n_estimators=400, learning_rate=0.05, max_depth=6, min_child_weight=20, subsample=0.8,
                          colsample_bytree=0.8, tree_method="hist", enable_categorical=True, max_cat_to_onehot=1,
                          random_state=semilla, n_jobs=HILOS)
