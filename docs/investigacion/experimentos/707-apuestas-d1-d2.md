@@ -1,6 +1,6 @@
 # 707 · Apuestas drásticas D1 (panel reciente) y D2 (cambio de población)
 
-- **Estado:** medidas y entregadas al revisor como apuestas para envíos sueltos; ninguna mejora la validación local
+- **Estado:** D1 subida como envío 11 (público 0.008250) y marcada como final (03 + 05 + 11, R15); D2 no se subió. Ninguna mejora la validación local
 - **Autor (rol):** investigador, por encargo del revisor (a pedido del humano) · **Fecha:** 2026-12-04
 - **Rama / PR:** `exp/score-viernes` (local)
 - **Script:** `modelo/experimentos/apuestas_d.py` (regla en `b14b969`, 12:54 PET por `date`, antes de medir)

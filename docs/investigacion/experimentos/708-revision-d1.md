@@ -1,6 +1,6 @@
 # 708 · Revisión exhaustiva de D1 (envío 11) y variantes D1a–D1e
 
-- **Estado:** revisión entregada al revisor; ninguna variante le gana a 019 en los pares de validación
+- **Estado:** D1 subida como envío 11 y final (03 + 05 + 11); D1e9 como envío 12. Ninguna variante le gana a 019 LOMO en los pares de validación
 - **Autor (rol):** investigador, por encargo del revisor (a pedido del humano) · **Fecha:** 2026-12-04
 - **Rama / PR:** `exp/score-viernes` (local)
 - **Script:** `modelo/experimentos/d1x.py` (regla en `4fb381c`, 13:16 PET por `date`, antes de medir)
