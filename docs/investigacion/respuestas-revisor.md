@@ -426,3 +426,7 @@ A pedido del humano: ¿hay envíos que prueben algo y den datos al investigador?
 ### R25 · Apuestas de forma 07–09 en Kaggle: dentro de lo predicho, la terna no cambia — cerrada
 
 Detalle: [ficha R07](experimentos/R07-apuestas-de-forma.md). Públicos: 07 (F33) 0.008851, 08 (F52) 0.008723 y 09 (F03) 0.009056, frente a 06 0.008674. Los 3 caen dentro de lo registrado antes de subir. En el ABC con 9 observaciones, los factores de Bayes frente a 019 son 0.94, 0.89 y 0.78, y 03 + 04 + 05 queda 1.ª de 84. **Los finales siguen siendo 03 + 04 + 05.**
+
+### R27 · Techo del error: más cómputo no cambia el resultado; finales marcados en el repo — cerrada
+
+Detalle: [ficha R08](experimentos/R08-techo-del-error.md). E[MAE privado] de la terna: 0.01022. El azar de octubre pone 0.0059 (58 %), el nivel y γ 0.0005 (5 %) y la deriva de cada perfil más la forma ~0.0038 (38 %). Más hardware solo ataca la forma (techo ≤ 0.0007, lo medido ≤ 0.0003). Las apuestas 06–09 cayeron donde se predijo. **No se hacen más apuestas.** Finales propuestos en `envios/registro.md`: 03 + 04 + 05. Kaggle solo deja marcarlos en la web.
