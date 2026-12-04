@@ -163,5 +163,28 @@ def enviar(salida):
     print(pd.DataFrame(tabla).round(5).to_string(index=False))
 
 
+def enviar9(salida):
+    """D1 con 9 semillas promediadas (D1_9), D1e9 = ½ D1_9 + ½ 019 de 9 semillas (rev019.npz) y la dispersión
+    entre tríos de semillas por perfil frente a envio-11 (que es el trío 0–2)."""
+    h, o = mes(R.AGO), mes(SEP)
+    tabla = []
+    f_sem = np.array([forma_de(p, o) for p in ajustar(h, o, COLS["D1"], range(9))[0]])
+    d1_9 = f_sem.mean(0)
+    guardar(d1_9, salida, "D1_9", tabla)
+    f019_3, f019_9 = (R.variantes(C, "envio", s)["019"] for s in (range(3), range(9)))
+    e06 = pd.read_csv(ENVIOS / "envio-06.csv").set_index("ID_PERFIL").TASA_ESTIMADA.reindex(R.PERF).to_numpy()
+    print(f"control: 019 de la caché (semillas 0–2) frente a envio-06, máx |Δ| {np.abs(f019_3 * NIVEL - e06).max():.6f}")
+    guardar(0.5 * (d1_9 + f019_9), salida, "D1e9", tabla)
+    print(pd.DataFrame(tabla).round(5).to_string(index=False))
+    e11 = pd.read_csv(ENVIOS / "envio-11.csv").set_index("ID_PERFIL").TASA_ESTIMADA.reindex(R.PERF).to_numpy()
+    trios = np.array([f_sem[i:i + 3].mean(0) for i in (0, 3, 6)]) * NIVEL
+    t = pd.DataFrame({"envio-11": e11, "trio_0-2": trios[0], "trio_3-5": trios[1], "trio_6-8": trios[2],
+                      "D1_9": d1_9 * NIVEL, "D1_9-env11": d1_9 * NIVEL - e11,
+                      "desv_trios": trios.std(0, ddof=1), "desv_semilla": f_sem.std(0, ddof=1) * NIVEL}, index=R.PERF)
+    print(t.round(5).to_string())
+    print(f"control: trío 0–2 frente a envio-11, máx |Δ| {np.abs(trios[0] - e11).max():.6f}")
+    print(f"MAE D1_9 frente a envio-11: {np.abs(t['D1_9-env11']).mean():.5f}; máx {np.abs(t['D1_9-env11']).max():.5f}")
+
+
 if __name__ == "__main__":
-    {"validar": validar, "enviar": enviar}[sys.argv[1]](sys.argv[2])
+    {"validar": validar, "enviar": enviar, "enviar9": enviar9}[sys.argv[1]](sys.argv[2])

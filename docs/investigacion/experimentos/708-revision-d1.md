@@ -37,7 +37,7 @@ El envío 11 (D1, ficha 707) sacó 0.008250 en el público: nuestro mejor, 5.º 
 ## Lectura
 
 1. **D1 no le gana a 019 en ningún par.** En el par normal junio→agosto pierde +0.00203, y en agosto→junio empata. Su buen público es compatible con el azar de 6 perfiles más la suerte de semilla.
-2. **`LAG1` sí aporta cuando se entrena con un solo mes:** D1 frente a D1a gana −0.00037 (jun→ago) y −0.00096 (ago→jun). Pero entrenar con un solo mes cuesta más de lo que `LAG1` devuelve. Dentro de 019 con varios meses ya se probó (`tray2`, ficha 604) y no pasa.
+2. **El dato del mes anterior sí aporta** (corrección del revisor): frente a 019 entrenado con el mismo mes, D1 gana −0.00126 (jun→ago) y −0.00069 (ago→jun); frente a D1a, −0.00037 y −0.00096. Lo que cuesta es entrenar con un solo mes, no `LAG1`. Dentro de 019 con varios meses ya se probó (`tray2`, ficha 604) y no pasa.
 3. **D1e es la única que gana en algún par** (−0.00026 en ago→jun) y pierde poco en los otros (+0.0007–0.0008). Queda a 0.0032 de 06 y de 11: es la cobertura intermedia.
 4. **D1c y D1d son casi D1** (a 0.0014 y 0.0007 de 11): como envío no aportan información nueva.
 
@@ -53,3 +53,14 @@ El envío 11 (D1, ficha 707) sacó 0.008250 en el público: nuestro mejor, 5.º 
 | D1e | 0.00322 | 0.00322 |
 
 Los CSV (6 decimales, pasan `validar_envio.py`) están en la carpeta del revisor: `D1a.csv` … `D1e.csv`.
+
+## D1 con 9 semillas y D1e9 (pedido del revisor, 13:30)
+
+`d1x.py enviar9`. Control: el trío 0–2 reproduce `envio-11` (máx |Δ| 0.000001). El 019 de la caché (`rev019.npz`, semillas 0–2) queda a máx 0.00005 de `envio-06`.
+
+| Archivo | Qué es | a `envio-06` | a `envio-11` |
+|---|---|---|---|
+| `D1_9.csv` | D1 con las semillas 0–8 promediadas | 0.00640 | 0.00032 |
+| `D1e9.csv` | ½ D1_9 + ½ 019 de 9 semillas, nivel 0.200 | 0.00321 | 0.00322 |
+
+**Dispersión por perfil (sobre la tasa):** la desviación típica entre semillas sueltas va de 0.00046 a 0.00155. Entre tríos va de 0.00010 a 0.00118; las más altas son P18 (0.00118), P16 (0.00116) y P02 (0.00096). D1_9 se aparta de `envio-11` en 0.00032 de media y como mucho 0.00113 (P18). La suerte de semilla del envío 11 vale como mucho ~0.0003 de MAE: no explica sola el 0.008250 del público.
