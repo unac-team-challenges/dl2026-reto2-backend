@@ -53,3 +53,14 @@ Control: 019 da 0.00455 / 0.00972 / 0.00530 / 0.00984 / 0.00655 / julio 0.01353,
 
 - Regla 1: C3 cumple; puede subirse como envío de prueba, con el OK del humano. No cambia los finales.
 - Regla 2: **no entra a la terna**. Todo reemplazo empeora la mitad B.
+
+## Resultado en Kaggle (4 dic, 12:48 PET, tag `envio-10` / `0e910c5`)
+
+| | Valor |
+|---|---|
+| MAE público | **0.008768** |
+| Predicho | 0.00857 / 0.00881 / 0.00904 (p05 / mediana / p95): dentro, algo mejor que la mediana |
+| Frente a 06 | +0.000094 (peor), en línea con P(C3 < 06) = 0.29 |
+| Envíos del día UTC 4 dic | 5 de 10 usados; quedan 5 |
+
+**Lectura:** el público confirma lo predicho. C3 no se distingue de 06 en los 6 perfiles públicos, y la terna 03 + 04 + 05 no cambia (regla 2).

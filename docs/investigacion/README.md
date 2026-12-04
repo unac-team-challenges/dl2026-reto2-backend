@@ -11,8 +11,8 @@
 | Validación local de la forma (`mae_nivel_real`) | 019: 0.0065 (v1: 0.0072) · piso de ruido 0.0058 |
 | Finales propuestos ([R03](experimentos/R03-finales.md)) | **03 + 04 + 05**, E[MAE privado del mejor] 0.01025. Se regeneran idénticos desde `develop` (R16) |
 | Qué puede cambiar la terna | Nada medible. La única palanca era un nivel más preciso desde las variables ([R04](experimentos/R04-valor-de-la-informacion.md), −0.00037), y la ficha 200 no la alcanza (R18). **La terna 03 + 04 + 05 es la final.** Predicción del privado registrada: mediana 0.0096 |
-| Envíos del día UTC 4 dic (desde el jue 7:00 pm hasta el cierre) | 4 de 10 (06, R23; apuestas 07–09, R25). Los otros 6 no se usan: ninguna cartera nueva cumple la vara (R05) |
-| Tabla pública (3 dic, 21:16) | 4.º de **8 equipos** (envío 06); pasan los 10 mejores del privado. Clasificar depende de cumplir las bases, no del MAE ([R05](experimentos/R05-cartera-y-tabla.md)) |
+| Envíos del día UTC 4 dic (desde el jue 7:00 pm hasta el cierre) | 5 de 10 (06, R23; apuestas 07–09, R25; 10, mezcla C3, R10: público 0.008768). Ningún candidato cambia la terna |
+| Tabla pública (4 dic, 11:45) | 7.º de **11 equipos** (envío 06, 0.008674); pasan los 10 mejores del privado. Los 3 primeros (0.0061–0.0072, 10–14 envíos) están fuera de lo alcanzable con cualquier forma medida (P ≤ 0.03, [R09](experimentos/R09-formas-rival.md)). 4 equipos figuran con 1 integrante; las bases piden 2 a 4 |
 | Cierre de Kaggle | **vie 4 dic, 6:00 pm**; elegir los 3 finales antes de las 5:00 pm |
 
 ## Archivos
@@ -59,3 +59,4 @@
 | 3 dic, 21:56 | Revisor: apuestas de forma 07–09 (F33, F52, F03) a pedido del humano: públicos 0.008851 / 0.008723 / 0.009056, dentro de lo predicho y peores que 06; factores de Bayes ≤ 0.94; la terna no cambia | [R07](experimentos/R07-apuestas-de-forma.md), [R25](respuestas-revisor.md) |
 | 3 dic, 22:00 | Revisor: techo del error (R08): azar 58 %, deriva de octubre + forma 38 %, nivel y γ 5 %; más hardware solo ataca la forma (≤ 0.0007); no más apuestas; 03 + 04 + 05 marcados como finales propuestos en el registro | [R08](experimentos/R08-techo-del-error.md), [R27](respuestas-revisor.md) |
 | 3 dic, 22:11 | Revisor: banco 604 corrido con la regla enmendada; ninguna de las 9 variantes (incluido el entrenamiento por fases) pasa la criba; la cola de modelo queda cerrada; no se sube nada | [604](experimentos/604-banco-variables.md), [R28](respuestas-revisor.md) |
+| 4 dic, 12:48 | Revisor: R09, ninguna forma tipo rival supera a 019 (factor de Bayes 0.75–0.97); 701–706 del investigador descartadas (CatBoost y XGBoost incluidos); R10, mezcla C3 subida como envío 10: público 0.008768, dentro de lo predicho; la terna 03 + 04 + 05 no cambia | [R09](experimentos/R09-formas-rival.md), [R10](experimentos/R10-mezcla-de-ganadoras.md) |
