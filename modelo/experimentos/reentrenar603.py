@@ -104,8 +104,9 @@ def entrenar(brazo, semillas=SEMILLAS):
 
 
 def mae_019(D, pl, p):
-    T = B4.PLIEGUES[pl][2]
-    fm, a = M.forma_019(D, pl, p)
+    _, S, T = B4.PLIEGUES[pl]  # como M.forma_019, pero con el pliegue julio de la ficha 400
+    fm = D.gm(p, D.mes[T]) / p[D.mes[T]].mean()
+    a = np.stack([(D.gm(D.y, D.mes[m]) / D.nivel[m]) / (D.gm(p, D.mes[m]) / p[D.mes[m]].mean()) for m in S], 1)
     return float(np.abs((0.5 * fm + 0.5 * fm * a.mean(1)) * D.nivel[T] - D.gm(D.y, D.mes[T])).mean())
 
 
