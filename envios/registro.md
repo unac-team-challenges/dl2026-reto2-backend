@@ -14,6 +14,7 @@ Una fila por envío. Instrucciones en [`../docs/metodologia/envios.md`](../docs/
 | 08 | 2026-12-03 21:34 (PET) | `envio-08.csv` | `envio-08` / `d0da258` | Apuesta de forma (issue #28, R25): F52_col100_sin_atipica (lo mismo, solo en la columna 100), 9 semillas, nivel 0.200, γ 1.00 como 06. **Predicción antes de subir:** público p05 / mediana / p95 = 0.0082 / 0.0087 / 0.0092. md5 `3ebcef76f5b2aba4c102f6a16f21646b` | banco 400 (9 semillas) | **0.008723** (predicho 0.0087; peor que 06) | No (regla en `revision_apuestas.py`) |
 | 09 | 2026-12-03 21:34 (PET) | `envio-09.csv` | `envio-09` / `d0da258` | Apuesta de forma (issue #28, R25): F03_mediana (mediana del residuo entre meses), 9 semillas, nivel 0.200, γ 1.00 como 06. **Predicción antes de subir:** público p05 / mediana / p95 = 0.0078 / 0.0087 / 0.0096. md5 `98f66cc0c45584e580f60da2d901de9e` | banco 400 (9 semillas) | **0.009056** (predicho 0.0087; peor que 06) | No (regla en `revision_apuestas.py`) |
 | 10 | 2026-12-04 12:48 (PET) | `envio-10.csv` | `envio-10` / `0e910c5` | Mezcla C3 (R10, issue #42): media de las formas 019, F33, F52 y F03_mediana (9 semillas), nivel 0.200, γ 1.00, a pedido del humano («tal vez»). **Predicción antes de subir:** público p05 / mediana / p95 = 0.00857 / 0.00881 / 0.00904; P(< 06) 0.29; E[MAE privado] solo 0.01146 (06: 0.01147). md5 `b4f54720857fde24d2a4c09d3e4bd30d` | Δ medio −0.00018 frente a 019 (9 semillas; inflado por selección, R10) | **0.008768** (dentro de lo predicho; peor que 06 por 0.000094) | No: con C3 la terna empeora en la mitad B (−0.0001 a −0.0004, R10) |
+| 11 | 2026-12-04 13:11 (PET) | `envio-11.csv` | `envio-11` / `dce04ba` | Apuesta drástica D1 (R13, ficha 707): LightGBM solo con el corte de agosto + LAG1 del panel (TARGET de julio enlazado); aplicado a septiembre con LAG1 = TARGET de agosto; nivel 0.200. **Predicción antes de subir:** público 0.00642 / 0.01103 / 0.01528; P(< 06) 0.21; E[MAE privado] solo 0.01320. md5 `8a6443047786ecd72315bb7f7f319f6b` | julio→agosto +0.00420 frente a 019 (707) | **0.008250** (mejor público propio; percentil 16 de lo predicho) | No: privado esperado 0.0134 aun condicionado a su público; la terna no cambia de forma robusta (R13) |
 
 ## Regeneración de 01–05 con su `.json` (filas 341 y 344, 3 dic)
 
@@ -29,6 +30,7 @@ Los envíos 01–05 son anteriores a la fila 341. Su `.json` se creó el 3 dic *
 | 06 | `enviar envios/envio-06.csv 0.200 019 1.00` (con `.json` desde el inicio) |
 | 07–09 | `scripts/correr.sh revisor .venv/bin/python modelo/experimentos/revision_apuestas.py generar` (no usa `pipeline.py`; el md5 se comprueba volviendo a correrlo) |
 | 10 | `scripts/correr.sh revisor .venv/bin/python -u modelo/experimentos/revision_mezcla.py generar` (dos corridas dan el mismo md5 que el CSV del tag) |
+| 11 | `PYTHONPATH=. scripts/correr.sh revisor .venv/bin/python modelo/experimentos/apuestas_d.py d1 <carpeta>` (escribe `<carpeta>/D1.csv`; md5 igual al del tag) |
 
 Comprobación de un solo comando (sale con código 1 si el CSV no se reproduce):
 
