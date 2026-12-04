@@ -10,7 +10,7 @@ Solo aplica si clasificamos (el privado se revela el vie 4 dic, 7:00 pm). Horari
 
 ## Viernes por la noche: comprobar todo sin internet (fila 371)
 
-Después de las 7:00 pm, con el código de `main` (tag `v1.0.0`). Cada paso debe salir con código 0. El 2 y el 3 se probaron el 3 dic sin red (`unshare -rn`): `regenerar` de `envio-05` dio `REPRODUCIDO` en 25 s.
+Después de las 7:00 pm, con el código de `main` **después del release `v1.1.0`**. Ojo: `v1.0.0` no trae `regenerar`, los `.json` de los envíos ni `mvp/` (llegaron con #18, #20 y #22, después de ese release), así que con `v1.0.0` el paso 2 falla (R22). Cada paso debe salir con código 0. El 2 y el 3 se probaron el 3 dic sin red (`unshare -rn`): `regenerar` de `envio-05` dio `REPRODUCIDO` en 25 s.
 
 ```bash
 scripts/salud.sh                                                       # 1. equipo en OK
