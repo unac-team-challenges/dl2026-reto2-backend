@@ -1,6 +1,6 @@
 # R14 · Envío 12: D1e9 (½ D1 + ½ 019, 9 semillas)
 
-- **Estado:** preparada · espera el OK del humano
+- **Estado:** subida (público 0.008264); no entra a la terna
 - **Autor (rol):** revisor · **Fecha:** 2026-12-04
 - **Origen:** ficha 708 del investigador (regla `4fb381c`, 13:16). Código: `modelo/experimentos/d1x.py enviar9`
 
@@ -30,3 +30,9 @@ Público p05 / mediana / p95 = **0.00679 / 0.00795 / 0.00877**; P(< 0.008250) 0.
 
 `envios/envio-12.csv` · md5 `c5d1098ecc2247af15d789ec4a3bfa39`, reproducido al bit por el revisor con
 `PYTHONPATH=. DL_HILOS=3 scripts/correr.sh revisor .venv/bin/python modelo/experimentos/d1x.py enviar9 <carpeta>` (escribe `<carpeta>/D1e9.csv`).
+
+## Resultado en Kaggle (4 dic, 13:26 PET, tag `envio-12` / `abb4fca`)
+
+- MAE público **0.008264**: dentro de lo predicho (0.00679–0.00877), por encima de la mediana (0.00795). Igual al 11 (0.008250; +0.000014).
+- **Lectura:** ir solo la mitad del camino de 06 a D1 da el mismo público que D1 completa. En los 6 perfiles públicos, la ganancia de D1 se logra a medio camino y después se aplana: unos perfiles mejoran y otros empeoran. No hay una dirección que siga bajando el público. Lo esperable en el privado sigue igual: los finales no cambian.
+- Quedan 3 envíos del día UTC.
