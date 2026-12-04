@@ -11,7 +11,7 @@
 | Validación local de la forma (`mae_nivel_real`) | 019: 0.0065 (v1: 0.0072) · piso de ruido 0.0058 |
 | Finales propuestos ([R03](experimentos/R03-finales.md)) | **03 + 04 + 05**, E[MAE privado del mejor] 0.01025. Se regeneran idénticos desde `develop` (R16) |
 | Qué puede cambiar la terna | Nada medible. La única palanca era un nivel más preciso desde las variables ([R04](experimentos/R04-valor-de-la-informacion.md), −0.00037), y la ficha 200 no la alcanza (R18). **La terna 03 + 04 + 05 es la final.** Predicción del privado registrada: mediana 0.0096 |
-| Envíos del día UTC 4 dic (desde el jue 7:00 pm hasta el cierre) | 1 de 10 (envío 06, R23). No se usan: ninguna cartera nueva cumple la vara (R05) |
+| Envíos del día UTC 4 dic (desde el jue 7:00 pm hasta el cierre) | 1 de 10 (envío 06, R23). Los otros 9 no se usan: ninguna cartera nueva cumple la vara (R05) |
 | Tabla pública (3 dic, 21:16) | 4.º de **8 equipos** (envío 06); pasan los 10 mejores del privado. Clasificar depende de cumplir las bases, no del MAE ([R05](experimentos/R05-cartera-y-tabla.md)) |
 | Cierre de Kaggle | **vie 4 dic, 6:00 pm**; elegir los 3 finales antes de las 5:00 pm |
 
