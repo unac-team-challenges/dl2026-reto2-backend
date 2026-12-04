@@ -6,13 +6,13 @@
 
 | Qué | Valor |
 |---|---|
-| Mejor envío público | `envio-02` · **0.008941** (forma v1, nivel 0.200). Con forma 019: `envio-05` 0.009284, `envio-03` 0.009714, `envio-04` 0.010141 |
+| Mejor envío público | `envio-06` · **0.008674** (019, nivel 0.200, γ 1.00; predicho 0.0087, R23). `envio-02` 0.008941 (forma v1). Con forma 019: `envio-05` 0.009284, `envio-03` 0.009714, `envio-04` 0.010141 |
 | Modelo | Forma **019** (LightGBM sin julio + histórica corregida por composición), **congelada** (R15, R16). Nivel de octubre ≈ 0.2008 |
 | Validación local de la forma (`mae_nivel_real`) | 019: 0.0065 (v1: 0.0072) · piso de ruido 0.0058 |
 | Finales propuestos ([R03](experimentos/R03-finales.md)) | **03 + 04 + 05**, E[MAE privado del mejor] 0.01025. Se regeneran idénticos desde `develop` (R16) |
 | Qué puede cambiar la terna | Nada medible. La única palanca era un nivel más preciso desde las variables ([R04](experimentos/R04-valor-de-la-informacion.md), −0.00037), y la ficha 200 no la alcanza (R18). **La terna 03 + 04 + 05 es la final.** Predicción del privado registrada: mediana 0.0096 |
-| Envíos del día UTC 4 dic (desde el jue 7:00 pm hasta el cierre) | 0 de 10. No se usan: ninguna cartera nueva cumple la vara (R05) |
-| Tabla pública (3 dic, 20:50) | 5.º de **8 equipos**; pasan los 10 mejores del privado. Clasificar depende de cumplir las bases, no del MAE ([R05](experimentos/R05-cartera-y-tabla.md)) |
+| Envíos del día UTC 4 dic (desde el jue 7:00 pm hasta el cierre) | 1 de 10 (envío 06, R23). Los otros 9 no se usan: ninguna cartera nueva cumple la vara (R05) |
+| Tabla pública (3 dic, 21:16) | 4.º de **8 equipos** (envío 06); pasan los 10 mejores del privado. Clasificar depende de cumplir las bases, no del MAE ([R05](experimentos/R05-cartera-y-tabla.md)) |
 | Cierre de Kaggle | **vie 4 dic, 6:00 pm**; elegir los 3 finales antes de las 5:00 pm |
 
 ## Archivos
@@ -54,3 +54,4 @@
 | 3 dic, 12:12 | Revisor: código reproducible (`.json` y `regenerar`, validador con reglas de sentido) y pitch aprobados; `.json` de 01–05 generados; fila 187 verificada; siguiente: MVP (366) y plan del sábado | [R20](respuestas-revisor.md) |
 | 3 dic, 20:52 | Revisor: ficha 600 aprobada; una terna con formas nuevas gana solo +0.00009 (vara 0.0001): terna cerrada, sin más envíos; 8 equipos en la tabla pública | [R05](experimentos/R05-cartera-y-tabla.md), [R21](respuestas-revisor.md), [600](experimentos/600-finales-forma-verdad.md) |
 | 3 dic, 21:08 | Revisor: la terna no depende del prior del ABC (τ hasta 0.15); MAE privado esperado más alto con ese prior (mediana 0.011); 601 y 602 reproducidas y descartadas; MVP y plan del sábado aprobados (falta el release `v1.1.0`) | [R06](experimentos/R06-prior-del-abc.md), [R22](respuestas-revisor.md) |
+| 3 dic, 21:16 | Revisor: envío 06 (019, 0.200, γ 1.00) con predicción registrada: público 0.008674, en la mediana predicha; la terna 03 + 04 + 05 no cambia con la 6.ª observación | [R23](respuestas-revisor.md), [registro](../../envios/registro.md) |
