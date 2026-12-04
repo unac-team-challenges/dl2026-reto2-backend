@@ -92,8 +92,8 @@ def entrenar(brazo, semillas=SEMILLAS):
         ps = []
         for s in semillas:
             t0 = time.time()
-            m = lgb.LGBMClassifier(**prm, random_state=s).fit(X[fit], tr.TARGET[fit])
-            ps.append(m.predict_proba(X)[:, 1].astype(np.float32))
+            m = lgb.LGBMClassifier(**prm, random_state=s).fit(cast(pd.DataFrame, X.loc[fit]), tr.TARGET[fit])
+            ps.append(np.asarray(m.predict_proba(X))[:, 1].astype(np.float32))
             print(f"{brazo} modelo {nombre} semilla {s}: {time.time() - t0:.0f} s", flush=True)
         out[nombre] = np.stack(ps)
         if brazo == "control":
@@ -104,7 +104,7 @@ def entrenar(brazo, semillas=SEMILLAS):
 
 
 def mae_019(D, pl, p):
-    mod, _, T = B4.PLIEGUES[pl]
+    T = B4.PLIEGUES[pl][2]
     fm, a = M.forma_019(D, pl, p)
     return float(np.abs((0.5 * fm + 0.5 * fm * a.mean(1)) * D.nivel[T] - D.gm(D.y, D.mes[T])).mean())
 
