@@ -2,13 +2,15 @@
 
 El LLM solo propone una intención y parámetros; todo lo demás se decide aquí (reglas de alcance del
 diseño): intención en lista cerrada, capacidad finita en 0–1, perfil y escenario existentes en `datos.json`.
-Parámetros que faltan salen de `controles` y, si aún faltan, hay una frase de aclaración fija. Toda cifra
+Capacidad o escenario que el mensaje no dice salen de `controles`; si el mensaje los dice y no valen, o
+aún faltan, hay una frase de aclaración fija. Un perfil solo vale si el mensaje lo nombra. Toda cifra
 sale de `dominio/consulta.py` y el texto del LLM pasa por `verificar`; si falla, plantilla. El historial no
 participa: no decide cifras. Ninguna frase fija repite texto de la persona.
 """
 
 import logging
 import math
+import re
 import threading
 from typing import Any
 
@@ -39,6 +41,11 @@ FRASE_ESCENARIO_DESCONOCIDO = (
     "No conozco ese escenario. Pregunta «compara escenarios» para ver los disponibles."
 )
 FRASE_ERROR_DATOS = "No pude consultar los datos con esos parámetros. Prueba con otra pregunta."
+
+
+# «25 %», «250 por ciento»: el mensaje dijo una capacidad, aunque el clasificador no la haya aceptado.
+_DICE_PORCENTAJE = re.compile(r"\d\s*(?:%|por\s*ciento)", re.IGNORECASE)
+_PERFIL_DICHO = re.compile(r"\bp(?:erfil\s*)?0*(\d{1,2})\b", re.IGNORECASE)
 
 
 class PuertaLLM:
@@ -98,22 +105,27 @@ def _clasificar(mensaje: str, cliente: ClienteLLM | None) -> tuple[Intencion, di
 
 
 def _capacidad(parametros: dict[str, Any], peticion: PeticionChat) -> float:
-    """Fracción 0–1 del mensaje; un valor inválido (p. ej. 25) no se acepta ni se «arregla»."""
-    for crudo in (parametros.get("capacidad"), peticion.controles and peticion.controles.capacidad):
-        if isinstance(crudo, bool) or crudo is None:
-            continue
-        try:
-            valor = float(crudo)
-        except (TypeError, ValueError, OverflowError):
-            continue
-        if math.isfinite(valor) and 0 <= valor <= 1:
-            return valor
-    raise _Aclarar(FRASE_ACLARAR_CAPACIDAD)
+    """Fracción 0–1. Los controles solo cuentan si el mensaje no dijo capacidad: si la dijo y no vale
+    (25, «250 %», `True`, texto), se pide aclarar en vez de usar otra en silencio."""
+    crudo = parametros.get("capacidad")
+    if crudo is None and not _DICE_PORCENTAJE.search(peticion.mensaje) and peticion.controles:
+        crudo = peticion.controles.capacidad
+    if crudo is None or isinstance(crudo, bool) or not isinstance(crudo, int | float | str):
+        raise _Aclarar(FRASE_ACLARAR_CAPACIDAD)
+    try:
+        valor = float(crudo)
+    except (ValueError, OverflowError):
+        raise _Aclarar(FRASE_ACLARAR_CAPACIDAD) from None
+    if not (math.isfinite(valor) and 0 <= valor <= 1):
+        raise _Aclarar(FRASE_ACLARAR_CAPACIDAD)
+    return valor + 0.0  # -0.0 -> 0.0
 
 
-def _perfil(parametros: dict[str, Any], datos: Datos) -> str:
+def _perfil(parametros: dict[str, Any], mensaje: str, datos: Datos) -> str:
+    """Perfil existente y dicho en el mensaje («P16», «p16», «p3», «perfil 3»): el LLM a veces inventa uno."""
     perfil = str(parametros.get("perfil") or "").strip().upper()
-    if perfil not in datos.perfiles:
+    dichos = {f"P{int(n):02d}" for n in _PERFIL_DICHO.findall(mensaje)}
+    if perfil not in dichos or perfil not in datos.perfiles:
         raise _Aclarar(FRASE_ACLARAR_PERFIL)
     return perfil
 
@@ -148,10 +160,10 @@ def _consultar(
             capacidad = _capacidad(parametros, peticion)
             return consulta.consultar_plan(datos, capacidad, _escenario(parametros, peticion, datos))
         case Intencion.perfil:
-            perfil = _perfil(parametros, datos)
+            perfil = _perfil(parametros, peticion.mensaje, datos)
             return consulta.consultar_perfil(datos, perfil, _escenario(parametros, peticion, datos))
         case Intencion.historia:
-            return consulta.consultar_historia(datos, _perfil(parametros, datos))
+            return consulta.consultar_historia(datos, _perfil(parametros, peticion.mensaje, datos))
         case Intencion.escenarios:
             return consulta.consultar_escenarios(datos)
         case _:

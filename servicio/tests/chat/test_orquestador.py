@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 import time
 from types import SimpleNamespace
 
@@ -31,7 +32,8 @@ def _pet(mensaje="plan al 25 %", **kw) -> PeticionChat:
 
 
 def _clasif(intencion: str, **parametros) -> ClasificacionIntencion:
-    return ClasificacionIntencion(intencion=Intencion(intencion), parametros=parametros)
+    """Sin validar: el orquestador no se fía de los tipos (pydantic convertiría `True` en 1.0)."""
+    return ClasificacionIntencion.model_construct(intencion=Intencion(intencion), parametros=parametros)
 
 
 def test_llm_clasifica_y_redacta_con_cifras_correctas(d):
@@ -129,22 +131,42 @@ def test_capacidad_25_del_llm_no_se_usa_como_25(d):
     assert r.respuesta == orquestador.FRASE_ACLARAR_CAPACIDAD
 
 
-def test_capacidad_25_del_llm_se_reemplaza_por_los_controles(d):
+def test_capacidad_invalida_del_llm_no_se_reemplaza_por_los_controles(d):
     c = ClienteFalso(_clasif("plan", capacidad=25), texto=TEXTO_BUENO)
     r = responder(_pet(controles=Controles(capacidad=0.5)), d, c)
-    assert r.resultado["capacidad"] == 0.5
+    assert (r.resultado, r.fuente) == (None, "plantilla")
+    assert r.respuesta == orquestador.FRASE_ACLARAR_CAPACIDAD
 
 
-@pytest.mark.parametrize("valor", [float("nan"), float("inf"), -0.1, 1.1, "abc"])
-def test_capacidad_no_valida_no_se_acepta(d, valor):
-    r = responder(_pet(), d, ClienteFalso(_clasif("plan", capacidad=valor)))
+@pytest.mark.parametrize("valor", [float("nan"), float("inf"), -0.1, 1.1, 25, "abc", True, False, [0.5]])
+@pytest.mark.parametrize("controles", [None, Controles(capacidad=0.5)])
+def test_capacidad_no_valida_no_se_acepta(d, valor, controles):
+    r = responder(_pet(controles=controles), d, ClienteFalso(_clasif("plan", capacidad=valor)))
     assert r.resultado is None and r.respuesta == orquestador.FRASE_ACLARAR_CAPACIDAD
+
+
+def test_capacidad_fuera_de_rango_en_el_mensaje_no_usa_los_controles(d):
+    """«250 %» no se lee como capacidad, pero el mensaje sí la dijo: se pide aclarar."""
+    pet = _pet("plan al 250 %", controles=Controles(capacidad=0.5))
+    for c in (ClienteFalso(disponible=False), ClienteFalso(_clasif("plan"))):
+        r = responder(pet, d, c)
+        assert (r.resultado, r.respuesta) == (None, orquestador.FRASE_ACLARAR_CAPACIDAD)
+
+
+def test_capacidad_menos_cero_se_normaliza(d):
+    for c, controles in (
+        (ClienteFalso(_clasif("plan", capacidad=-0.0)), None),
+        (ClienteFalso(_clasif("plan")), Controles(capacidad=-0.0)),
+    ):
+        r = responder(_pet("plan", controles=controles), d, c)
+        assert math.copysign(1, r.resultado["capacidad"]) == 1.0
+        assert "-0" not in r.respuesta
 
 
 def test_capacidad_falta_usa_controles_y_sin_ellos_pide_aclaracion(d):
     c = ClienteFalso(_clasif("plan"))
-    assert responder(_pet(controles=Controles(capacidad=0.4)), d, c).resultado["capacidad"] == 0.4
-    r = responder(_pet(), d, c)
+    assert responder(_pet("plan", controles=Controles(capacidad=0.4)), d, c).resultado["capacidad"] == 0.4
+    r = responder(_pet("plan"), d, c)
     assert (r.resultado, r.respuesta) == (None, orquestador.FRASE_ACLARAR_CAPACIDAD)
 
 
@@ -161,7 +183,23 @@ def test_perfil_inexistente_pide_aclaracion_sin_error(d):
 
 
 def test_perfil_se_normaliza_y_valida(d):
-    r = responder(_pet(), d, ClienteFalso(_clasif("perfil", perfil=" p02 ")))
+    r = responder(_pet("por qué p02"), d, ClienteFalso(_clasif("perfil", perfil=" p02 ")))
+    assert r.resultado["perfil"] == "P02"
+
+
+@pytest.mark.parametrize("intencion", ["historia", "perfil"])
+def test_perfil_inventado_por_el_llm_se_descarta(d, intencion):
+    """qwen3:0.6b devolvió `perfil: P16` para «qué pasó en el escenario envio-06»."""
+    c = ClienteFalso(_clasif(intencion, perfil="P02", escenario="envio-06"), texto=TEXTO_BUENO)
+    r = responder(_pet("qué pasó en el escenario envio-06"), d, c)
+    assert (r.resultado, r.respuesta) == (None, orquestador.FRASE_ACLARAR_PERFIL)
+
+
+@pytest.mark.parametrize(
+    "mensaje", ["historia de P02", "historia de p02", "historia del p2", "perfil 2 por mes"]
+)
+def test_perfil_dicho_en_el_mensaje_se_acepta(d, mensaje):
+    r = responder(_pet(mensaje), d, ClienteFalso(_clasif("historia", perfil="P02")))
     assert r.resultado["perfil"] == "P02"
 
 
@@ -225,7 +263,7 @@ def test_error_de_dominio_se_vuelve_frase_fija(d, monkeypatch):
         raise NoEncontrado("El perfil P01 no existe.")
 
     monkeypatch.setattr(orquestador.consulta, "consultar_perfil", falla)
-    r = responder(_pet(), d, ClienteFalso(_clasif("perfil", perfil="P01")))
+    r = responder(_pet("por qué P01"), d, ClienteFalso(_clasif("perfil", perfil="P01")))
     assert (r.fuente, r.resultado, r.respuesta) == ("plantilla", None, orquestador.FRASE_ERROR_DATOS)
 
 
