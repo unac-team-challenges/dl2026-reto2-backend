@@ -2,6 +2,7 @@ from fastapi import Request
 
 from app.config import Settings
 from app.dominio.datos import Datos, cargar_datos
+from app.llm.cliente import ClienteLLM, ClienteOllama
 
 
 def obtener_settings(request: Request) -> Settings:
@@ -16,3 +17,15 @@ def obtener_datos(request: Request) -> Datos:
     if app.state.datos is None:
         app.state.datos = cargar_datos(app.state.settings.datos_path)
     return app.state.datos
+
+
+def obtener_cliente_llm(request: Request) -> ClienteLLM:
+    """Cliente del LLM local (Ollama según `Settings`), creado una vez y reutilizado.
+
+    Dependencia sobrescribible en pruebas con `app.dependency_overrides[obtener_cliente_llm]`.
+    """
+    app = request.app
+    if getattr(app.state, "cliente_llm", None) is None:
+        s = app.state.settings
+        app.state.cliente_llm = ClienteOllama(s.modelo_ollama, s.ollama_url)
+    return app.state.cliente_llm
