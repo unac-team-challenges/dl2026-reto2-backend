@@ -21,4 +21,5 @@ Busca tu pregunta y abre solo el archivo indicado.
 | ¿Cómo trabajan los agentes (revisor, investigador)? ¿Cuidado del equipo? | [`agentes/README.md`](agentes/README.md) | roles, prompts, worktree, recursos, temperatura, flujo |
 | ¿Cómo trabajo una tarea? Ramas, PRs, versiones | [`metodologia/flujo.md`](metodologia/flujo.md) | develop, main, squash, release, hotfix, hook |
 | ¿Cómo registro un envío a Kaggle? | [`metodologia/envios.md`](metodologia/envios.md) | tag, envio-NN, registro, reproducible |
+| ¿Cómo será el chatbot de IA local, el servicio Python (FastAPI, LangChain, FastMCP) y el paso de Rust a TypeScript? (diseño, borrador) | [`superpowers/specs/2026-12-05-python-llm-local-design.md`](superpowers/specs/2026-12-05-python-llm-local-design.md) | chatbot, orquestador, intenciones, FastAPI, LangChain, Ollama, FastMCP, CLI, Rust, TypeScript, descargable, hoja de ruta |
 | ¿De dónde sale cada dato? ¿Qué no cuadra? | [`fuentes.md`](fuentes.md) | fuentes, discrepancias |
