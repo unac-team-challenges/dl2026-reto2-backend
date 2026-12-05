@@ -41,13 +41,13 @@ docs/              investigación, evento y diseños (docs/INDICE.md)
 ```bash
 cd servicio && uv run pytest -q
 cd servicio && uv run ruff check
-cd servicio && uv run python scripts/exportar_openapi.py   # regenera openapi.json (llega en la parte 6)
+cd servicio && uv run python scripts/exportar_openapi.py   # regenera openapi.json (--comprobar: falla si difiere)
 cd servicio && uv run python -m app.main                   # arranca en 127.0.0.1; nunca `uvicorn --host`
 ```
 
 ### Reglas del servicio
 
-- **Candado de cifras:** toda cifra de `/chat` sale de una función de `dominio/` y el candado la comprueba; si falla, responde la plantilla fija. El LLM nunca aporta cifras. *Llega en las partes 4–6.*
+- **Candado de cifras:** toda cifra de `/chat` sale de una función de `dominio/` y el candado la comprueba; si falla, responde la plantilla fija. El LLM nunca aporta cifras. Si Ollama falla, el chat cae a palabras clave y plantilla.
 - **Logs sin cuerpo ni valores de usuario:** nunca registres el texto de `mensaje`, la query string ni valores de parámetros de ruta; la ruta se registra con `{parametro}`.
 - **Solo `127.0.0.1`**, y CORS solo con orígenes concretos (nunca `*`).
 - **`capacidad` es una fracción de 0 a 1** (25 % es `0.25`), igual que en el frontend.

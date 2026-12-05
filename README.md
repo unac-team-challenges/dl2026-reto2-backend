@@ -65,7 +65,7 @@ Escribe `../frontend/public/datos.json` (o la ruta de `DL_DATOS_JSON`) y comprue
 
 ### Servicio local
 
-FastAPI en `127.0.0.1`, con su propio entorno `uv`: `GET /api/v1/salud` y, más adelante, `POST /api/v1/chat` (chat con candado de cifras; llega en las partes 4–6). Lee el `datos.json` de arriba. Diseño y decisiones: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+FastAPI en `127.0.0.1`, con su propio entorno `uv`: `GET /api/v1/salud` y `POST /api/v1/chat` (chat con candado de cifras; sin Ollama responde por palabras clave y plantilla). Contrato en `servicio/openapi.json`. Lee el `datos.json` de arriba. Diseño y decisiones: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ```bash
 cd servicio
