@@ -17,7 +17,8 @@ import subprocess
 import sys
 
 import numpy as np
-from escenarios import ESCENARIOS, POR_DEFECTO, PRIVADO_DECIMO, PRIVADO_PRIMERO
+from escenarios import (ESCENARIOS, MESES, POR_DEFECTO, PREDICCION, PRIVADO_DECIMO, PRIVADO_PRIMERO,
+                        REGLA)
 from generar import PERF, RAIZ, leer
 
 import pandas as pd
@@ -70,9 +71,10 @@ def datos():
                        for k, (f, nivel, gamma, d, pub, priv, fin) in ESCENARIOS.items()},
         "por_defecto": POR_DEFECTO,
         "kaggle": {"privado_primero": PRIVADO_PRIMERO, "privado_decimo": PRIVADO_DECIMO},
-        # comprobado en agosto con la forma 019 (ficha 500, fila 363; verificado por el revisor en R20)
         "historia": historia(),
-        "evidencia": {"agosto": {"pct_clientes": 25, "pct_demanda": 34.3}},
+        "evidencia": {"capacidad": 0.25, "meses": {m: {"nivel": n, "modelo": a, "perfecto": b, "spearman": r}
+                                                   for m, (n, a, b, r) in MESES.items()},
+                      "prediccion": PREDICCION, "regla": REGLA},
         "procedencia": procedencia,
     }
 

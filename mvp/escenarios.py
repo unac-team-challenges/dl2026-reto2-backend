@@ -20,3 +20,19 @@ ESCENARIOS = {
 
 # Mejor puntaje privado del reto (1.º puesto) y corte de clasificación (10.º), para dar contexto en la app
 PRIVADO_PRIMERO, PRIVADO_DECIMO = 0.004308, 0.005250
+
+# Error privado predicho antes de subir (envios/registro.md, columna de predicción). Solo los que lo registraron solo.
+PREDICCION = {"envio-06": 0.0114, "envio-10": 0.01146, "envio-11": 0.01320}
+
+# Regla del 3 dic, 11:50 (registro.md, «Predicción registrada del ranking privado»): terna 03 + 04 + 05.
+# Si su privado cae fuera de p05–p95, el simulador (ABC) no describía octubre. Cayó en 0.005212: se disparó.
+REGLA = {"p05": 0.0056, "mediana": 0.0096, "p95": 0.0166, "real": 0.005212}
+
+# Nivel oficial de cada mes (docs/investigacion/cierre-kaggle.md) y prueba fuera de muestra al 25 % de clientes:
+# forma 019 entrenada sin ver el mes (ficha 500 §363). mes: (nivel, modelo, orden perfecto, Spearman)
+MESES = {
+    "2025-05": (0.182, 0.341, 0.341, 0.983),
+    "2025-06": (0.182, 0.332, 0.335, 0.899),
+    "2025-07": (0.284, 0.335, 0.339, 0.962),
+    "2025-08": (0.194, 0.343, 0.343, 0.968),
+}
