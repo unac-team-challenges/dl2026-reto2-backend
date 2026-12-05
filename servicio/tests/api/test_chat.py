@@ -234,3 +234,19 @@ def test_plan_al_250_no_devuelve_el_plan_de_los_controles(con_llm):
     assert r.status_code == 200
     assert (r.json()["resultado"], r.json()["fuente"]) == (None, "plantilla")
     assert r.json()["respuesta"] == FRASE_ACLARAR_CAPACIDAD
+
+
+def test_historial_se_describe_como_aceptado_pero_sin_uso():
+    esquema = create_app(Settings()).openapi()
+    historial = esquema["components"]["schemas"]["PeticionChat"]["properties"]["historial"]
+    assert "hoy no se usa" in historial["description"]
+    assert "hoy no se usa" in esquema["paths"][RUTA]["post"]["description"]
+    assert "solo como contexto" not in str(esquema) and "solo es contexto" not in str(esquema)
+
+
+def test_respuesta_se_documenta_como_texto_plano():
+    esquema = create_app(Settings()).openapi()
+    assert (
+        "texto plano"
+        in esquema["components"]["schemas"]["RespuestaChat"]["properties"]["respuesta"]["description"]
+    )

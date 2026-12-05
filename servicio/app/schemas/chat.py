@@ -30,7 +30,7 @@ class PeticionChat(BaseModel):
     historial: list[Turno] = Field(
         default_factory=list,
         max_length=MAX_TURNOS,
-        description="Últimos turnos, solo como contexto: nunca deciden una cifra.",
+        description="Últimos turnos. Se acepta y valida pero hoy no se usa: nunca decide una cifra.",
     )
     controles: Controles | None = None
 
@@ -55,7 +55,10 @@ class PeticionChat(BaseModel):
 
 
 class RespuestaChat(BaseModel):
-    respuesta: str = Field(description="Texto para la persona, en español.")
+    respuesta: str = Field(
+        description="Texto para la persona, en español. El frontend debe mostrarlo como texto plano, nunca "
+        "como HTML ni Markdown."
+    )
     intencion: Intencion
     fuente: Literal["llm", "plantilla"] = Field(
         description="`llm` si el texto lo redactó el modelo y pasó el candado de cifras; si no, `plantilla`."
