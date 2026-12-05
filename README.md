@@ -1,12 +1,12 @@
 # dl2026-reto2-backend
 
-Modelo, envíos a Kaggle, núcleo de cálculo en Rust y exportador de datos del **Reto 2** de [Data League 2026](https://data-league-2026.web.app/) (perfiles con mayor demanda de crédito de consumo).
+Modelo, envíos a Kaggle y exportador de datos del **Reto 2** de [Data League 2026](https://data-league-2026.web.app/) (perfiles con mayor demanda de crédito de consumo).
 
 Es el **backend** de un proyecto en tres repos:
 
 | Repo | Qué contiene |
 |---|---|
-| **dl2026-reto2-backend** (este) | Modelo en Python, envíos, núcleo en Rust (`nucleo`, `nucleo-web`, `campana`), exportador `datos.json`, investigación y reglas del reto |
+| **dl2026-reto2-backend** (este) | Modelo en Python, envíos, exportador `datos.json`, investigación y reglas del reto |
 | [dl2026-reto2-frontend](https://github.com/unac-team-challenges/dl2026-reto2-frontend) | MVP: web React + three.js y app de escritorio Tauri |
 | [dl2026-reto2-infra](https://github.com/unac-team-challenges/dl2026-reto2-infra) | Flujo de trabajo, roles de los agentes, plantillas, scripts y protección de ramas |
 
@@ -23,9 +23,6 @@ Para cada uno de 20 perfiles de clientes, estimar la proporción que recibirá u
 ```text
 modelo/             pipeline.py (validar, enviar, regenerar) y un script por experimento
 envios/             CSV enviados a Kaggle + registro.md
-crates/nucleo       núcleo en Rust: tasas, plan, bandas, no molestados, backtest
-crates/nucleo-web   el mismo núcleo compilado a WASM (lo consume el frontend)
-crates/campana      CLI y servidor MCP sobre el núcleo
 mvp/exportar.py     escribe datos.json, el contrato único que lee el frontend
 mvp/generar.py      plan B: página estática sin internet (mvp/index.html)
 scripts/            validar_envio.py (valida el CSV antes de subirlo)
@@ -36,7 +33,6 @@ datos/              datos locales de la competencia (ignorados por git)
 ## Requisitos
 
 - Python 3.13 y [`uv`](https://docs.astral.sh/uv/)
-- Rust estable (edición 2024) con `cargo`
 - Los datos de la competencia en `datos/` (ver abajo)
 
 ## Empezar
@@ -67,16 +63,9 @@ Cada envío a Kaggle queda atado a un commit: tag `envio-NN` y una fila en `envi
 
 Escribe `../frontend/public/datos.json` (o la ruta de `DL_DATOS_JSON`) y comprueba que reproduce los envíos con error ≤ 1e-6. Lleva agregados de la competencia: **no se versiona**.
 
-### Núcleo en Rust
+### Núcleo, CLI y MCP
 
-```bash
-cargo build --workspace
-cargo test -p nucleo --lib      # unitarias, sin datos
-cargo test --workspace          # además las de integración: necesitan ../frontend/public/datos.json
-cargo run -p campana -- plan --help
-```
-
-`campana` ofrece `plan`, `perfil`, `escenarios`, `exportar` y `mcp` (servidor MCP por stdio). Lee `../frontend/public/datos.json` por defecto (`--datos` para otra ruta).
+El núcleo de cálculo vive ahora en TypeScript, en el repo `frontend` (`src/nucleo.ts`). La CLI y el servidor MCP que eran de Rust (`crates/campana`) se portarán a Python dentro del servicio local; mientras tanto siguen en la etiqueta `rust-final`. Diseño: `docs/superpowers/specs/2026-12-05-python-llm-local-design.md`.
 
 ## CI
 
