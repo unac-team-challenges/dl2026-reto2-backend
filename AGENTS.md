@@ -34,8 +34,7 @@ Punto de entrada para personas y agentes de IA. No leas toda la carpeta `docs/`:
 ├─ modelo/experimentos/       un script por experimento
 ├─ mvp/generar.py             plan B: genera mvp/index.html (sin internet)
 ├─ scripts/validar_envio.py   valida el CSV antes de subirlo
-├─ mvp/exportar.py            escribe datos.json para el repo frontend
-└─ crates/                    núcleo en Rust: nucleo, nucleo-web (WASM) y campana (CLI + MCP)
+└─ mvp/exportar.py            escribe datos.json para el repo frontend
 ```
 
 ## Flujo
@@ -58,7 +57,7 @@ python3 scripts/validar_envio.py envios/*.csv
 
 ## Repos hermanos
 
-Este repo es el **backend**. Se clona junto a `frontend` e `infra` en la misma carpeta (`../infra/setup.sh`). El frontend lee el `datos.json` que escribe `mvp/exportar.py` y compila `crates/nucleo-web` a WASM.
+Este repo es el **backend**. Se clona junto a `frontend` e `infra` en la misma carpeta (`../infra/setup.sh`). El frontend lee el `datos.json` que escribe `mvp/exportar.py` y calcula con su propio núcleo en TypeScript (`src/nucleo.ts`). El núcleo en Rust se retiró; queda en la etiqueta `rust-final`.
 
 ## Estado
 
