@@ -88,6 +88,7 @@ class _ChatFalso:
     """Doble de `ChatOllama`: guarda cómo se construyó y qué esquema pidió."""
 
     ultimo = None
+    instancias: list = []
     salida = None
     respuesta = _Msg("Texto redactado")
 
@@ -98,6 +99,7 @@ class _ChatFalso:
         self.estructurado = _Estructurado(type(self).salida)
         self.entradas = []
         type(self).ultimo = self
+        type(self).instancias.append(self)
 
     def with_structured_output(self, schema, **kwargs):
         self.esquema = schema
@@ -114,6 +116,7 @@ class _ChatFalso:
 @pytest.fixture
 def chat(monkeypatch):
     _ChatFalso.ultimo = None
+    _ChatFalso.instancias = []
     _ChatFalso.salida = None
     _ChatFalso.respuesta = _Msg("Texto redactado")
     monkeypatch.setattr(cliente_mod, "ChatOllama", _ChatFalso)
@@ -126,13 +129,24 @@ def _salida(**campos):
 
 def test_se_construye_segun_la_documentacion(chat):
     chat.salida = _salida(intencion="ayuda")
-    ClienteOllama("qwen3:0.6b", "http://127.0.0.1:11434", timeout=7).clasificar("x")
+    c = ClienteOllama("qwen3:0.6b", "http://127.0.0.1:11434", timeout_clasificar=7, timeout_redactar=9)
+    c.clasificar("x")
     kw = chat.ultimo.kwargs
     assert kw["model"] == "qwen3:0.6b"
     assert kw["base_url"] == "http://127.0.0.1:11434"
     assert kw["temperature"] == 0
     assert kw["reasoning"] is False
     assert kw["client_kwargs"] == {"timeout": 7}
+    assert kw["num_predict"] == cliente_mod.NUM_PREDICT_CLASIFICAR == 150
+    c.redactar("x", "y")
+    kw = chat.ultimo.kwargs
+    assert kw["client_kwargs"] == {"timeout": 9}
+    assert kw["num_predict"] == cliente_mod.NUM_PREDICT_REDACTAR == 200
+
+
+def test_plazos_por_defecto():
+    c = ClienteOllama("m", "u")
+    assert (c._timeout_clasificar, c._timeout_redactar) == (15.0, 30.0)
 
 
 def test_esquema_estructurado_tiene_enum_cerrado_de_intenciones(chat):
@@ -233,14 +247,14 @@ def test_constructor_con_chatollama_roto_no_lanza_y_el_error_sale_al_usarlo(monk
     assert c.disponible() is False
 
 
-def test_el_modelo_se_construye_una_sola_vez(chat):
+def test_cada_modelo_se_construye_una_sola_vez(chat):
     chat.salida = _salida(intencion="ayuda")
     c = ClienteOllama("m", "u")
     c.clasificar("a")
-    primero = chat.ultimo
     c.clasificar("b")
     c.redactar("a", "b")
-    assert chat.ultimo is primero
+    c.redactar("c", "d")
+    assert len(chat.instancias) == 2  # uno para clasificar y otro para redactar
 
 
 def test_clasificar_manda_solo_el_mensaje_acotado(chat):
@@ -309,13 +323,17 @@ def test_implementa_el_protocolo(chat):
 
 
 def test_real_con_puerto_muerto_clasificar_lanza_error_llm():
-    c = ClienteOllama("qwen3:0.6b", f"http://127.0.0.1:{_puerto_muerto()}", timeout=2)
+    c = ClienteOllama(
+        "qwen3:0.6b", f"http://127.0.0.1:{_puerto_muerto()}", timeout_clasificar=2, timeout_redactar=2
+    )
     with pytest.raises(ErrorLLM):
         c.clasificar("plan al 25 %")
 
 
 def test_real_con_puerto_muerto_redactar_lanza_error_llm():
-    c = ClienteOllama("qwen3:0.6b", f"http://127.0.0.1:{_puerto_muerto()}", timeout=2)
+    c = ClienteOllama(
+        "qwen3:0.6b", f"http://127.0.0.1:{_puerto_muerto()}", timeout_clasificar=2, timeout_redactar=2
+    )
     with pytest.raises(ErrorLLM):
         c.redactar("p", "r")
 
@@ -368,6 +386,7 @@ def servidor():
 
 def test_disponible_true_si_ollama_responde(servidor):
     url, estado = servidor
+    estado["cuerpo"] = b'{"models": [{"name": "m:latest", "model": "m:latest"}]}'
     assert ClienteOllama("m", url + "/").disponible() is True
     assert estado["ruta"] == "/api/tags"
 
@@ -401,7 +420,36 @@ def test_disponible_false_si_el_cuerpo_no_parece_api_tags(servidor, cuerpo):
 def test_disponible_con_modelos_reales_en_el_cuerpo(servidor):
     url, estado = servidor
     estado["cuerpo"] = b'{"models": [{"name": "qwen3:0.6b"}]}'
-    assert ClienteOllama("m", url).disponible() is True
+    assert ClienteOllama("qwen3:0.6b", url).disponible() is True
+
+
+@pytest.mark.parametrize(
+    "cuerpo",
+    [
+        b'{"models": []}',
+        b'{"models": [{"name": "qwen3:0.6b", "model": "qwen3:0.6b"}]}',
+        b'{"models": [{"name": "no-existe:1b-otro"}]}',
+        b'{"models": ["no-existe:1b"]}',
+        b'{"models": [{"name": null}]}',
+    ],
+)
+def test_disponible_false_si_el_modelo_configurado_no_esta_descargado(servidor, cuerpo):
+    url, estado = servidor
+    estado["cuerpo"] = cuerpo
+    assert ClienteOllama("no-existe:1b", url).disponible() is False
+
+
+@pytest.mark.parametrize(
+    ("modelo", "cuerpo"),
+    [
+        ("qwen3", b'{"models": [{"name": "qwen3:latest"}]}'),
+        ("qwen3:0.6b", b'{"models": [{"name": "otro", "model": "qwen3:0.6b"}]}'),
+    ],
+)
+def test_disponible_reconoce_el_modelo_por_nombre_o_con_latest(servidor, modelo, cuerpo):
+    url, estado = servidor
+    estado["cuerpo"] = cuerpo
+    assert ClienteOllama(modelo, url).disponible() is True
 
 
 def test_disponible_no_sigue_redirecciones(servidor):

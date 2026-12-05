@@ -159,9 +159,16 @@ def test_contrato_de_la_ruta():
 
 
 def test_cliente_por_defecto_es_ollama_con_la_configuracion(tmp_path):
-    ajustes = Settings(datos_path=tmp_path / "x.json", modelo_ollama="m:1b", ollama_url="http://127.0.0.1:9")
+    ajustes = Settings(
+        datos_path=tmp_path / "x.json",
+        modelo_ollama="m:1b",
+        ollama_url="http://127.0.0.1:9",
+        ollama_timeout_clasificar=3,
+        ollama_timeout_redactar=4,
+    )
     app = create_app(ajustes)
     r = type("R", (), {"app": app})()
     c = obtener_cliente_llm(r)
     assert isinstance(c, ClienteOllama) and obtener_cliente_llm(r) is c  # se reutiliza
+    assert (c._modelo, c._timeout_clasificar, c._timeout_redactar) == ("m:1b", 3, 4)
     assert c.disponible() is False  # nada escucha en ese puerto: no lanza

@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     puerto: int = 8000
     modelo_ollama: str = "qwen3:0.6b"
     ollama_url: str = "http://127.0.0.1:11434"
+    # Plazo de cada lectura de la respuesta de Ollama (segundos) y llamadas simultáneas al modelo: con
+    # más peticiones a la vez el chat responde por palabras clave y plantilla en vez de esperar.
+    ollama_timeout_clasificar: float = Field(default=15.0, gt=0, allow_inf_nan=False)
+    ollama_timeout_redactar: float = Field(default=30.0, gt=0, allow_inf_nan=False)
+    ollama_concurrencia: int = Field(default=2, ge=1)
     origenes_cors: list[str] = Field(
         default_factory=lambda: [
             "http://127.0.0.1:5173",

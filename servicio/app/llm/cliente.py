@@ -5,8 +5,8 @@ clave (clasificar) o a la plantilla (redactar). Solo una salida inválida del mo
 capacidad fuera de 0–1) es `fuera_de_alcance`.
 
 Según la documentación oficial de `langchain-ollama` 1.2.0: `ChatOllama(model, base_url, temperature,
-reasoning, client_kwargs)` y `with_structured_output(schema, method="json_schema")`, que devuelve una
-instancia del esquema pydantic (o lanza si la salida no lo cumple).
+reasoning, num_predict, client_kwargs)` y `with_structured_output(schema, method="json_schema")`, que
+devuelve una instancia del esquema pydantic (o lanza si la salida no lo cumple).
 """
 
 import contextlib
@@ -31,6 +31,9 @@ MAX_MENSAJE = 500
 SONDEO_SEGUNDOS = 1.5  # tope TOTAL de `disponible()`
 MAX_RESULTADO = 4000  # caracteres del resultado formateado que ve el redactor
 MAX_SALIDA = 1500  # caracteres de texto que se aceptan del redactor
+# Tokens que puede generar el modelo: la clasificación es un JSON corto y la redacción, una a tres frases.
+NUM_PREDICT_CLASIFICAR = 150
+NUM_PREDICT_REDACTAR = 200
 _MAX_CUERPO_TAGS = 1_048_576
 
 
@@ -126,8 +129,17 @@ class _Salida(BaseModel):
     escenario: str | None = Field(default=None, description="Identificador del escenario, por ejemplo 06.")
 
 
-def _sondear(url: str, resultado: list[bool]) -> None:
-    """GET `/api/tags` sin seguir redirecciones; `True` si es 200 y el cuerpo es JSON con `models`."""
+def _tiene_modelo(cuerpo: Any, modelo: str) -> bool:
+    """¿Lista `/api/tags` el modelo? Sin etiqueta, Ollama lo guarda como `:latest`."""
+    buscado = modelo if ":" in modelo else f"{modelo}:latest"
+    modelos = cuerpo.get("models") if isinstance(cuerpo, dict) else None
+    return isinstance(modelos, list) and any(
+        isinstance(m, dict) and buscado in (m.get("name"), m.get("model")) for m in modelos
+    )
+
+
+def _sondear(url: str, modelo: str, resultado: list[bool]) -> None:
+    """GET `/api/tags` sin seguir redirecciones; `True` si es 200 y el modelo está descargado."""
     partes = urlsplit(url)
     if partes.scheme not in ("http", "https") or not partes.hostname:
         return
@@ -139,7 +151,7 @@ def _sondear(url: str, resultado: list[bool]) -> None:
         if respuesta.status != 200:
             return
         cuerpo = json.loads(respuesta.read(_MAX_CUERPO_TAGS))
-        resultado.append(isinstance(cuerpo, dict) and isinstance(cuerpo.get("models"), list))
+        resultado.append(_tiene_modelo(cuerpo, modelo))
     finally:
         conexion.close()
 
@@ -147,35 +159,42 @@ def _sondear(url: str, resultado: list[bool]) -> None:
 class ClienteOllama:
     """`ChatOllama` con salida estructurada para clasificar y texto libre para redactar.
 
-    El modelo se construye en el primer uso (el constructor nunca lanza): un fallo de construcción
-    sale como `ErrorLLM` al clasificar o redactar, y `disponible()` no lo toca.
+    Cada modelo se construye en su primer uso (el constructor nunca lanza): un fallo de construcción
+    sale como `ErrorLLM` al clasificar o redactar, y `disponible()` no lo toca. Clasificar y redactar
+    usan modelos distintos para tener plazo (`timeout` de httpx: espera máxima de cada lectura) y tope de
+    tokens (`num_predict`) propios.
     """
 
-    def __init__(self, modelo: str, url: str, *, timeout: float = 60.0) -> None:
+    def __init__(
+        self, modelo: str, url: str, *, timeout_clasificar: float = 15.0, timeout_redactar: float = 30.0
+    ) -> None:
         self._modelo = modelo
         self._url = url
-        self._timeout = timeout
-        self._llm: Any = None
+        self._timeout_clasificar = timeout_clasificar
+        self._timeout_redactar = timeout_redactar
         self._clasificador: Any = None
+        self._redactor: Any = None
 
-    def _preparar(self) -> tuple[Any, Any]:
-        if self._llm is None:
-            # reasoning=False: sin «pensar» (Qwen3), que en 0.6B solo suma segundos.
-            llm = ChatOllama(
-                model=self._modelo,
-                base_url=self._url,
-                temperature=0,
-                reasoning=False,
-                client_kwargs={"timeout": self._timeout},
-            )
-            self._clasificador = llm.with_structured_output(_Salida, method="json_schema")
-            self._llm = llm
-        return self._llm, self._clasificador
+    def _chat(self, timeout: float, num_predict: int) -> Any:
+        # reasoning=False: sin «pensar» (Qwen3), que en 0.6B solo suma segundos.
+        return ChatOllama(
+            model=self._modelo,
+            base_url=self._url,
+            temperature=0,
+            reasoning=False,
+            num_predict=num_predict,
+            client_kwargs={"timeout": timeout},
+        )
 
     def clasificar(self, mensaje: str) -> ClasificacionIntencion:
         try:
-            _, clasificador = self._preparar()
-            crudo = clasificador.invoke([("system", PROMPT_CLASIFICADOR), ("human", mensaje[:MAX_MENSAJE])])
+            if self._clasificador is None:
+                self._clasificador = self._chat(
+                    self._timeout_clasificar, NUM_PREDICT_CLASIFICAR
+                ).with_structured_output(_Salida, method="json_schema")
+            crudo = self._clasificador.invoke(
+                [("system", PROMPT_CLASIFICADOR), ("human", mensaje[:MAX_MENSAJE])]
+            )
             salida = _Salida.model_validate(crudo)  # instancia o dict; valor inválido lanza
         except (OutputParserException, ValidationError) as e:  # el modelo respondió algo inválido
             log.warning("clasificación con salida inválida: %s", type(e).__name__)
@@ -195,8 +214,9 @@ class ClienteOllama:
     def redactar(self, mensaje: str, resultado_formateado: str) -> str:
         """Texto acotado a `MAX_SALIDA`; «» si el modelo devolvió vacío. Cualquier fallo es `ErrorLLM`."""
         try:
-            llm, _ = self._preparar()
-            respuesta = llm.invoke(
+            if self._redactor is None:
+                self._redactor = self._chat(self._timeout_redactar, NUM_PREDICT_REDACTAR)
+            respuesta = self._redactor.invoke(
                 [
                     ("system", PROMPT_REDACTOR),
                     (
@@ -213,12 +233,15 @@ class ClienteOllama:
         return respuesta.content.strip()[:MAX_SALIDA]
 
     def disponible(self) -> bool:
-        """Sondea `GET /api/tags` con tope total de `SONDEO_SEGUNDOS` (hilo con plazo); nunca lanza."""
+        """¿Responde Ollama y tiene el modelo configurado descargado?
+
+        Sondea `GET /api/tags` con tope total de `SONDEO_SEGUNDOS` (hilo con plazo); nunca lanza.
+        """
         resultado: list[bool] = []
 
         def sondear() -> None:
             with contextlib.suppress(Exception):  # cualquier fallo es «no disponible»
-                _sondear(self._url, resultado)
+                _sondear(self._url, self._modelo, resultado)
 
         hilo = threading.Thread(target=sondear, daemon=True)
         hilo.start()

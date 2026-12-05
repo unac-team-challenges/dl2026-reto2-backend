@@ -27,5 +27,10 @@ def obtener_cliente_llm(request: Request) -> ClienteLLM:
     app = request.app
     if getattr(app.state, "cliente_llm", None) is None:
         s = app.state.settings
-        app.state.cliente_llm = ClienteOllama(s.modelo_ollama, s.ollama_url)
+        app.state.cliente_llm = ClienteOllama(
+            s.modelo_ollama,
+            s.ollama_url,
+            timeout_clasificar=s.ollama_timeout_clasificar,
+            timeout_redactar=s.ollama_timeout_redactar,
+        )
     return app.state.cliente_llm
