@@ -199,3 +199,76 @@ def test_con_linea_base_se_lee():
     d = cargar_datos(RUTA_FIXTURE)
     assert d.evidencia.linea_base.modelo == 0.01
     assert d.evidencia.linea_base.historica == 0.02
+
+
+def _quitar(d, ruta):
+    for clave in ruta[:-1]:
+        d = d[clave]
+    del d[ruta[-1]]
+
+
+CAMPOS_REQUERIDOS = [
+    ("version",), ("perfiles",), ("matriz",), ("matriz", "filas"), ("matriz", "columnas"), ("clientes",),
+    ("formas",), ("escenarios",), ("por_defecto",), ("historia",), ("kaggle",), ("evidencia",),
+    ("procedencia",),
+    *[("escenarios", "03", c) for c in
+      ("forma", "nivel", "gamma", "nombre", "mae_publico", "mae_privado", "final")],
+    ("kaggle", "privado_primero"), ("kaggle", "privado_decimo"),
+    ("evidencia", "capacidad"), ("evidencia", "meses"), ("evidencia", "prediccion"), ("evidencia", "regla"),
+    *[("evidencia", "meses", "2025-06", c) for c in ("nivel", "modelo", "perfecto", "spearman")],
+    *[("evidencia", "regla", c) for c in ("p05", "mediana", "p95", "real")],
+    ("evidencia", "linea_base", "modelo"), ("evidencia", "linea_base", "historica"),
+    ("procedencia", "03", "md5"), ("procedencia", "03", "commit"),
+]
+
+
+@pytest.mark.parametrize("ruta", CAMPOS_REQUERIDOS, ids=[".".join(r) for r in CAMPOS_REQUERIDOS])
+def test_campo_requerido_faltante_es_503(tmp_path, ruta):
+    with pytest.raises(DatosNoDisponibles):
+        cargar_datos(_con(tmp_path, lambda d: _quitar(d, ruta)))
+
+
+def test_campos_extra_aditivos_se_aceptan(tmp_path):
+    def editar(d):
+        d["nuevo"] = {"a": 1}
+        d["matriz"]["extra"] = 1
+        d["escenarios"]["03"]["extra"] = "x"
+        d["kaggle"]["extra"] = 1
+        d["evidencia"]["extra"] = 1
+        d["evidencia"]["meses"]["2025-06"]["extra"] = 1
+        d["evidencia"]["regla"]["extra"] = 1
+        d["evidencia"]["linea_base"]["extra"] = 1
+        d["procedencia"]["03"]["extra"] = 1
+
+    d = cargar_datos(_con(tmp_path, editar))
+    assert d.perfiles == ["P01", "P02", "P03", "P04"]
+    assert not hasattr(d, "nuevo")
+
+
+def test_el_fixture_carga_completo():
+    d = cargar_datos(RUTA_FIXTURE)
+    assert d.matriz.filas == ["alta", "baja"]
+    assert d.clientes == [10, 20, 30, 40]
+    assert d.formas["fuerte"] == [2, 1, 0.5, 0.25]
+    assert d.escenarios["03"].final is False
+    assert d.historia["2025-06"] == [0.5, 0.35, 0.2, 0.15]
+    assert d.procedencia["03"].commit == "abc1234"
+    assert d.evidencia.regla.mediana == 0.02
+
+
+@pytest.mark.parametrize(
+    "editar",
+    [
+        lambda d: d["formas"].update(fuerte=[2, 1, 0.5]),
+        lambda d: d["formas"].update(plana=[1, 1, 1, 1, 1]),
+        lambda d: d["historia"].update({"2025-05": [0.4, 0.3, 0.2]}),
+        lambda d: d["historia"].update({"2025-07": [0.4, 0.3, 0.2, 0.1, 0.0]}),
+        lambda d: d.update(clientes=[10, 20, 30, 40, 50]),
+        lambda d: d.update(perfiles=["P01", "P02", "P03"]),
+    ],
+    ids=["forma_corta", "forma_larga", "historia_corta", "historia_larga", "clientes_largo",
+         "perfiles_corto"],
+)
+def test_largos_distintos_a_perfiles_son_503(tmp_path, editar):
+    with pytest.raises(DatosNoDisponibles):
+        cargar_datos(_con(tmp_path, editar))

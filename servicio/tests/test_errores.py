@@ -33,3 +33,14 @@ def test_ruta_inexistente_usa_respuesta_error(cliente):
     r = cliente.get("/no-existe")
     assert r.status_code == 404
     assert set(r.json()) == {"detalle", "codigo"}
+
+
+def test_errores_de_dominio_tienen_status_y_codigo_estables():
+    from app.errores import DatosNoDisponibles, NoEncontrado, ParametroInvalido
+
+    assert (NoEncontrado.status, NoEncontrado.codigo) == (404, "no_encontrado")
+    assert (ParametroInvalido.status, ParametroInvalido.codigo) == (422, "parametro_invalido")
+    assert (DatosNoDisponibles.status, DatosNoDisponibles.codigo) == (503, "datos_no_disponibles")
+    e = NoEncontrado("falta")
+    assert (e.detalle, e.status, e.codigo, str(e)) == ("falta", 404, "no_encontrado", "falta")
+    assert isinstance(e, ErrorDeDominio)
