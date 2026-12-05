@@ -1,7 +1,5 @@
 """Consultas por intención sobre `datos.json`, sin LLM ni E/S: de aquí sale toda cifra mostrada."""
 
-import math
-
 from app.dominio.calculo import plan, tasas
 from app.dominio.datos import Datos
 from app.errores import DatosNoDisponibles, NoEncontrado, ParametroInvalido
@@ -18,10 +16,11 @@ DECIMALES = 4
 
 
 def _escenario(d: Datos, clave: str | None) -> tuple[str, list[float]]:
-    clave = clave or d.por_defecto
+    if clave is None:
+        clave = d.por_defecto
     e = d.escenarios.get(clave)
     if e is None:
-        raise NoEncontrado(f"El escenario {clave} no existe.")
+        raise NoEncontrado("El escenario solicitado no existe.")
     try:
         return clave, tasas(d.formas[e.forma], d.clientes, e.nivel, e.gamma)
     except ValueError:
@@ -32,13 +31,15 @@ def _indice(d: Datos, perfil: str) -> int:
     try:
         return d.perfiles.index(perfil)
     except ValueError:
-        raise NoEncontrado(f"El perfil {perfil} no existe.") from None
+        raise NoEncontrado("El perfil solicitado no existe.") from None
 
 
 def consultar_plan(d: Datos, capacidad: float, escenario: str | None) -> ResultadoPlan:
     """A quién llamar primero con `capacidad` (fracción de clientes, 0–1, como en el frontend)."""
-    if not isinstance(capacidad, int | float) or not math.isfinite(capacidad) or not 0 <= capacidad <= 1:
+    # La comparación de rango también descarta NaN e infinitos, y no desborda con enteros enormes.
+    if isinstance(capacidad, bool) or not isinstance(capacidad, int | float) or not 0 <= capacidad <= 1:
         raise ParametroInvalido("La capacidad debe ser una fracción entre 0 y 1.")
+    capacidad += 0.0  # -0.0 se muestra como 0.0
     clave, t = _escenario(d, escenario)
     p = plan(t, d.clientes, capacidad)
     filas = [

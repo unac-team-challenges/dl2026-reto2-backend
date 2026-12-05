@@ -92,3 +92,39 @@ def test_si_el_calculo_falla_es_datos_no_disponibles(d):
         consultar_plan(roto, 0.5, None)
     with pytest.raises(DatosNoDisponibles):
         consultar_perfil(roto, "P01", None)
+
+
+def test_404_no_repite_el_valor_recibido(d):
+    with pytest.raises(NoEncontrado) as e:
+        consultar_perfil(d, "PSECRETO123", None)
+    assert "PSECRETO123" not in e.value.detalle
+    assert e.value.detalle == "El perfil solicitado no existe."
+    with pytest.raises(NoEncontrado) as e:
+        consultar_historia(d, "PSECRETO123")
+    assert e.value.detalle == "El perfil solicitado no existe."
+    with pytest.raises(NoEncontrado) as e:
+        consultar_plan(d, 0.5, "ESECRETO123")
+    assert "ESECRETO123" not in e.value.detalle
+    assert e.value.detalle == "El escenario solicitado no existe."
+
+
+@pytest.mark.parametrize("escenario", ["", " ", "   "])
+def test_escenario_vacio_no_es_el_por_defecto(d, escenario):
+    with pytest.raises(NoEncontrado):
+        consultar_plan(d, 0.5, escenario)
+    with pytest.raises(NoEncontrado):
+        consultar_perfil(d, "P01", escenario)
+
+
+@pytest.mark.parametrize(
+    "capacidad", [True, False, 10**400, -(10**400)], ids=["True", "False", "enorme", "enorme_negativo"]
+)
+def test_plan_capacidad_bool_o_enorme(d, capacidad):
+    with pytest.raises(ParametroInvalido):
+        consultar_plan(d, capacidad, None)
+
+
+def test_menos_cero_se_normaliza(d):
+    r = consultar_plan(d, -0.0, None)
+    assert math.copysign(1, r.capacidad) == 1.0
+    assert r.capacidad == 0.0
