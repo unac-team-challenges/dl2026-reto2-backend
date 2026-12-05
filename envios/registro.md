@@ -21,6 +21,8 @@ Una fila por envío. Instrucciones en [`../docs/metodologia/envios.md`](../docs/
 
 Los envíos 01–05 son anteriores a la fila 341. Su `.json` se creó el 3 dic **regenerándolos** con el código del commit `a0161d0`, y los 5 CSV salieron con el mismo md5. El campo `commit` del `.json` es el del código que los reproduce; el commit con el que se subió cada uno es el de su tag (tabla de arriba). Comando exacto de cada uno:
 
+> En este repo público no están esos commits ni los tags `envio-NN`: son del repo de trabajo original, privado durante la competencia. La reproducción se comprueba por md5; el 5 dic se volvieron a reproducir aquí 03, 05 y 06; el 11 se reprodujo al bit el 4 dic en el repo original.
+
 | Envío | Comando (`.venv/bin/python modelo/pipeline.py …`) |
 |---|---|
 | 01 | `enviar envios/envio-01.csv` (sin nivel: usa la media sin julio, 0.185771) |
@@ -29,15 +31,15 @@ Los envíos 01–05 son anteriores a la fila 341. Su `.json` se creó el 3 dic *
 | 04 | `enviar envios/envio-04.csv 0.195 019 1.05` |
 | 05 | `enviar envios/envio-05.csv 0.205 019 1.00` |
 | 06 | `enviar envios/envio-06.csv 0.200 019 1.00` (con `.json` desde el inicio) |
-| 07–09 | `scripts/correr.sh revisor .venv/bin/python modelo/experimentos/revision_apuestas.py generar` (no usa `pipeline.py`; el md5 se comprueba volviendo a correrlo) |
-| 10 | `scripts/correr.sh revisor .venv/bin/python -u modelo/experimentos/revision_mezcla.py generar` (dos corridas dan el mismo md5 que el CSV del tag) |
-| 11 | `PYTHONPATH=. scripts/correr.sh revisor .venv/bin/python modelo/experimentos/apuestas_d.py d1 <carpeta>` (escribe `<carpeta>/D1.csv`; md5 igual al del tag) |
-| 12 | `PYTHONPATH=. scripts/correr.sh revisor .venv/bin/python modelo/experimentos/d1x.py enviar9 <carpeta>` (escribe `<carpeta>/D1e9.csv`; md5 igual al del tag) |
+| 07–09 | `.venv/bin/python modelo/experimentos/revision_apuestas.py generar` (no usa `pipeline.py`; el md5 se comprueba volviendo a correrlo) |
+| 10 | `.venv/bin/python -u modelo/experimentos/revision_mezcla.py generar` (dos corridas dan el mismo md5 que el CSV del tag) |
+| 11 | `PYTHONPATH=. .venv/bin/python modelo/experimentos/apuestas_d.py d1 <carpeta>` tras `.venv/bin/python modelo/experimentos/revision_019.py entrenar`, que escribe la caché `datos/cache/rev019.npz` (~10 min) (escribe `<carpeta>/D1.csv`; md5 igual al del tag) |
+| 12 | `PYTHONPATH=. .venv/bin/python modelo/experimentos/d1x.py enviar9 <carpeta>` (escribe `<carpeta>/D1e9.csv`; md5 igual al del tag) |
 
 Comprobación de un solo comando (sale con código 1 si el CSV no se reproduce):
 
 ```bash
-for n in 01 02 03 04 05; do scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py regenerar envios/envio-$n.json; done
+for n in 01 02 03 04 05; do .venv/bin/python modelo/pipeline.py regenerar envios/envio-$n.json; done
 ```
 
 ## Finales definitivos (4 dic, 14:42 PET)
