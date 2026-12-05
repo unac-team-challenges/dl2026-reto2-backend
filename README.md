@@ -75,6 +75,6 @@ El núcleo de cálculo vive ahora en TypeScript, en el repo `frontend` (`src/nuc
 
 - Reglas del proyecto y de los agentes: [`AGENTS.md`](AGENTS.md). Buscador de documentos: [`docs/INDICE.md`](docs/INDICE.md).
 - Flujo de ramas, PR y roles: en el repo **infra** (`docs/metodologia/`, `docs/agentes/`).
-- Todo entra por PR contra `develop`. Ningún agente aprueba ni hace merge.
+- Todo entra por PR contra `develop`. Un agente puede aprobar y hacer merge de un PR solo con autorización humana explícita para ese PR (ver `CLAUDE.md`).
 
 > Los enlaces relativos de `docs/` que apuntaban a `docs/mvp/`, `docs/pitch/`, `docs/agentes/` o `docs/metodologia/` ahora viven en otro repo y pueden estar rotos.
