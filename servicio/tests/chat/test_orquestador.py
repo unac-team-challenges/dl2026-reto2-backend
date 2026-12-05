@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -11,9 +12,9 @@ from app.chat.intenciones import (
     ClasificacionIntencion,
     Intencion,
 )
-from app.chat.orquestador import responder
+from app.chat.orquestador import PuertaLLM, responder
 from app.dominio.datos import cargar_datos
-from app.llm.cliente import ClienteFalso
+from app.llm.cliente import ClienteFalso, ClienteOllama, ErrorLLM
 from app.schemas.chat import Controles, PeticionChat, Turno
 from tests.conftest import RUTA_FIXTURE
 
@@ -44,7 +45,7 @@ def test_el_redactor_recibe_pregunta_y_resultado_formateado_no_datos_ni_historia
     c = ClienteFalso(_clasif("plan", capacidad=0.25), texto=TEXTO_BUENO)
     historial = [Turno(rol="usuario", texto="TURNO_PREVIO_XYZ")]
     responder(_pet(historial=historial), d, c)
-    (pregunta, formateado), = c.redacciones
+    ((pregunta, formateado),) = c.redacciones
     assert pregunta == "plan al 25 %"
     assert "25 %" in formateado
     assert "TURNO_PREVIO_XYZ" not in formateado
@@ -233,7 +234,9 @@ def test_inyeccion_en_el_mensaje_no_entrega_datos(d):
     for c in (ClienteFalso(), ClienteFalso(disponible=False), ClienteFalso(falla=RuntimeError("x"))):
         r = responder(_pet(msg), d, c)
         assert (r.intencion, r.resultado, r.respuesta) == (
-            Intencion.fuera_de_alcance, None, FRASE_FUERA_DE_ALCANCE,
+            Intencion.fuera_de_alcance,
+            None,
+            FRASE_FUERA_DE_ALCANCE,
         )
 
 
@@ -249,3 +252,87 @@ def test_no_registra_el_mensaje_ni_el_texto_de_la_excepcion(d, caplog):
     c = ClienteFalso(falla=RuntimeError("SECRETO123"))
     responder(_pet("plan al 25 % SECRETO123"), d, c)
     assert "SECRETO123" not in caplog.text
+
+
+# ---------------------------------------------------------------- fallos del LLM y límite de llamadas
+
+
+def test_error_llm_al_clasificar_usa_palabras_clave(d):
+    c = ClienteFalso(_clasif("evidencia"), texto=TEXTO_BUENO, falla=ErrorLLM("ReadTimeout"))
+    r = responder(_pet("plan al 25 %"), d, c)
+    assert (r.intencion, r.fuente, r.resultado["capacidad"]) == (Intencion.plan, "plantilla", 0.25)
+    assert c.redacciones == []
+
+
+def test_error_llm_al_redactar_usa_la_plantilla(d):
+    class RedactaMal(ClienteFalso):
+        def redactar(self, mensaje, resultado_formateado):
+            raise ErrorLLM("ResponseError")
+
+    r = responder(_pet(), d, RedactaMal(_clasif("plan", capacidad=0.25)))
+    assert (r.fuente, r.intencion) == ("plantilla", Intencion.plan) and "25 %" in r.respuesta
+
+
+def test_redactar_que_lanza_algo_inesperado_no_registra_su_texto(d, caplog):
+    class RedactaMal(ClienteFalso):
+        def redactar(self, mensaje, resultado_formateado):
+            raise RuntimeError("SECRETO123")
+
+    caplog.set_level(logging.DEBUG)
+    r = responder(_pet(), d, RedactaMal(_clasif("plan", capacidad=0.25)))
+    assert r.fuente == "plantilla" and "SECRETO123" not in caplog.text
+    assert "RuntimeError" in caplog.text
+
+
+def test_sin_turno_libre_responde_por_palabras_clave_sin_llamar_al_llm(d):
+    puerta = PuertaLLM(1)
+    assert puerta.tomar()  # otra petición ocupa el único turno
+    c = ClienteFalso(_clasif("evidencia"), texto=TEXTO_BUENO)
+    r = responder(_pet("plan al 25 %"), d, c, puerta)
+    assert (r.intencion, r.fuente, r.resultado["capacidad"]) == (Intencion.plan, "plantilla", 0.25)
+    assert c.mensajes == [] and c.redacciones == []
+    puerta.soltar()
+    assert responder(_pet("plan al 25 %"), d, c, puerta).intencion == Intencion.evidencia
+
+
+def test_el_turno_se_devuelve_aunque_algo_falle(d, monkeypatch):
+    puerta = PuertaLLM(1)
+    c = ClienteFalso(_clasif("plan", capacidad=0.25), texto=TEXTO_BUENO)
+    monkeypatch.setattr(orquestador, "_como_dict", lambda _r: 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        responder(_pet(), d, c, puerta)
+    assert puerta.tomar()
+
+
+def test_puerta_no_bloquea_y_acepta_tantas_como_su_concurrencia():
+    puerta = PuertaLLM(2)
+    assert puerta.tomar() and puerta.tomar()
+    assert puerta.tomar() is False
+    puerta.soltar()
+    assert puerta.tomar()
+
+
+# ---------------------------------------------------------------- ClienteOllama real contra un Ollama falso
+
+
+@pytest.mark.parametrize(
+    "post",
+    [
+        {"cerrar": True},
+        {"codigo": 404, "cuerpo": b'{"error": "model \'qwen3:0.6b\' not found"}'},
+        {"codigo": 500, "cuerpo": b'{"error": "fallo interno"}'},
+        {"pausa": 5.0},
+    ],
+    ids=["conexion_cerrada", "modelo_404", "error_500", "lenta"],
+)
+def test_ollama_que_falla_cae_a_palabras_clave_y_plantilla(d, servidor, post):
+    url, estado = servidor
+    estado["cuerpo"] = b'{"models": [{"name": "qwen3:0.6b"}]}'
+    estado["post"].update(post)
+    c = ClienteOllama("qwen3:0.6b", url, timeout_clasificar=0.5, timeout_redactar=0.5)
+    t = time.perf_counter()
+    r = responder(_pet("plan al 25 %"), d, c)
+    assert time.perf_counter() - t < 4
+    assert (r.intencion, r.fuente, r.resultado["capacidad"]) == (Intencion.plan, "plantilla", 0.25)
+    assert r.respuesta != FRASE_FUERA_DE_ALCANCE
+    assert "/api/chat" in estado["visitas"]  # sí se intentó el LLM

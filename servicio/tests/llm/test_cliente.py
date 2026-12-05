@@ -1,7 +1,7 @@
 import socket
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 
 import pytest
 from langchain_core.exceptions import OutputParserException
@@ -17,6 +17,7 @@ from app.llm.cliente import (
     ClienteOllama,
     ErrorLLM,
 )
+from tests.conftest import ServidorPrueba as _Servidor
 
 
 def _puerto_muerto() -> int:
@@ -348,40 +349,6 @@ def test_disponible_false_con_puerto_muerto_y_rapido():
 @pytest.mark.parametrize("url", ["", "no es url", "file:///etc/passwd", "ftp://127.0.0.1", "http://"])
 def test_disponible_false_con_urls_raras(url):
     assert ClienteOllama("m", url).disponible() is False
-
-
-class _Servidor(ThreadingHTTPServer):
-    daemon_threads = True
-
-    def handle_error(self, request, client_address):  # el cliente corta a propósito: sin ruido
-        pass
-
-
-@pytest.fixture
-def servidor():
-    estado = {"codigo": 200, "cuerpo": b'{"models": []}', "pausa": 0.0, "cabeceras": {}, "visitas": []}
-    soltar = threading.Event()
-
-    class H(BaseHTTPRequestHandler):
-        def do_GET(self):
-            estado["ruta"] = self.path
-            estado["visitas"].append(self.path)
-            soltar.wait(estado["pausa"])
-            self.send_response(estado["codigo"])
-            for k, v in estado["cabeceras"].items():
-                self.send_header(k, v)
-            self.end_headers()
-            self.wfile.write(estado["cuerpo"])
-
-        def log_message(self, *a):
-            pass
-
-    s = _Servidor(("127.0.0.1", 0), H)
-    threading.Thread(target=s.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{s.server_port}", estado
-    soltar.set()
-    s.shutdown()
-    s.server_close()
 
 
 def test_disponible_true_si_ollama_responde(servidor):

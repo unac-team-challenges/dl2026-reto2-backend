@@ -1,10 +1,12 @@
 import json
 import logging
+import threading
+import time
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.deps import obtener_cliente_llm
+from app.api.deps import obtener_cliente_llm, obtener_puerta_llm
 from app.chat.intenciones import FRASE_AYUDA, FRASE_FUERA_DE_ALCANCE, ClasificacionIntencion, Intencion
 from app.config import Settings
 from app.llm.cliente import ClienteFalso, ClienteOllama
@@ -104,7 +106,7 @@ def test_historial_de_4_turnos_es_valido(con_llm):
 
 @pytest.mark.parametrize(
     "mensaje",
-    ['dijo "plan" al \'25 %\'', "línea 1\nlínea 2\r\n\ttab", "{\"a\": [1, 2]} \\ \u0000", "ñ" * 500],
+    ["dijo \"plan\" al '25 %'", "línea 1\nlínea 2\r\n\ttab", '{"a": [1, 2]} \\ \u0000', "ñ" * 500],
 )
 def test_mensajes_raros_o_de_500_caracteres_son_200(con_llm, mensaje):
     assert con_llm().post(RUTA, json={"mensaje": mensaje}).status_code == 200
@@ -126,8 +128,10 @@ def test_inyeccion_no_entrega_datos(con_llm):
 def test_el_mensaje_no_aparece_en_los_logs(con_llm, caplog):
     caplog.set_level(logging.DEBUG)
     c = con_llm(ClienteFalso(falla=RuntimeError("SECRETO123")))
-    c.post(RUTA, json={"mensaje": "plan al 25 % SECRETO123", "historial": [
-        {"rol": "usuario", "texto": "SECRETO123"}]})
+    c.post(
+        RUTA,
+        json={"mensaje": "plan al 25 % SECRETO123", "historial": [{"rol": "usuario", "texto": "SECRETO123"}]},
+    )
     c.post(RUTA, json={"mensaje": "SECRETO123", "controles": {"capacidad": 25}})  # 422
     assert [r for r in caplog.records if r.name == "servicio.acceso"]
     assert "SECRETO123" not in caplog.text
@@ -172,3 +176,42 @@ def test_cliente_por_defecto_es_ollama_con_la_configuracion(tmp_path):
     assert isinstance(c, ClienteOllama) and obtener_cliente_llm(r) is c  # se reutiliza
     assert (c._modelo, c._timeout_clasificar, c._timeout_redactar) == ("m:1b", 3, 4)
     assert c.disponible() is False  # nada escucha en ese puerto: no lanza
+
+
+class _Colgado(ClienteFalso):
+    """Clasifica solo cuando se le suelta: simula un Ollama que no termina de responder."""
+
+    def __init__(self):
+        super().__init__(ClasificacionIntencion(intencion=Intencion.evidencia), texto=TEXTO_BUENO)
+        self.entro, self.soltar = threading.Event(), threading.Event()
+
+    def clasificar(self, mensaje):
+        self.entro.set()
+        self.soltar.wait(10)
+        return super().clasificar(mensaje)
+
+
+def test_con_los_turnos_del_llm_ocupados_responde_por_palabras_clave(settings):
+    app = create_app(settings.model_copy(update={"ollama_concurrencia": 1}))
+    colgado = _Colgado()
+    app.dependency_overrides[obtener_cliente_llm] = lambda: colgado
+    http = TestClient(app)
+    primera = threading.Thread(target=http.post, args=(RUTA,), kwargs={"json": {"mensaje": "plan al 25 %"}})
+    primera.start()
+    try:
+        assert colgado.entro.wait(5)
+        t = time.perf_counter()
+        r = http.post(RUTA, json={"mensaje": "plan al 25 %"})
+        assert time.perf_counter() - t < 2
+        assert (r.json()["intencion"], r.json()["fuente"]) == ("plan", "plantilla")
+        assert r.json()["resultado"]["capacidad"] == 0.25
+        assert colgado.mensajes == []  # la segunda no llegó al LLM
+    finally:
+        colgado.soltar.set()
+        primera.join(5)
+
+
+def test_la_app_comparte_una_puerta_con_la_concurrencia_configurada(settings):
+    app = create_app(settings.model_copy(update={"ollama_concurrencia": 3}))
+    puerta = obtener_puerta_llm(type("R", (), {"app": app})())
+    assert [puerta.tomar() for _ in range(4)] == [True, True, True, False]

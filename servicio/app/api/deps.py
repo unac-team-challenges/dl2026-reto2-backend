@@ -1,5 +1,6 @@
 from fastapi import Request
 
+from app.chat.orquestador import PuertaLLM
 from app.config import Settings
 from app.dominio.datos import Datos, cargar_datos
 from app.llm.cliente import ClienteLLM, ClienteOllama
@@ -34,3 +35,8 @@ def obtener_cliente_llm(request: Request) -> ClienteLLM:
             timeout_redactar=s.ollama_timeout_redactar,
         )
     return app.state.cliente_llm
+
+
+def obtener_puerta_llm(request: Request) -> PuertaLLM:
+    """Límite de llamadas simultáneas al LLM (`Settings.ollama_concurrencia`), uno para toda la app."""
+    return request.app.state.puerta_llm

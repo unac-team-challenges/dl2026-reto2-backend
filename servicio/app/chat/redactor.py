@@ -10,7 +10,7 @@ import logging
 from pydantic import BaseModel
 
 from app.chat.intenciones import PLANTILLAS, Intencion
-from app.llm.cliente import ClienteLLM
+from app.llm.cliente import ClienteLLM, ErrorLLM
 
 log = logging.getLogger(__name__)
 
@@ -29,8 +29,11 @@ def redactar(
     """Texto del LLM, o `None` si lanzó o devolvió vacío o demasiado largo (usar la plantilla)."""
     try:
         texto = cliente.redactar(mensaje, formatear(intencion, resultado))
-    except Exception as e:
-        log.warning("redacción con LLM fallida: %s", type(e).__name__)  # solo el tipo, nunca el mensaje
+    except ErrorLLM:  # Ollama caído, sin modelo o sin respuesta a tiempo
+        log.warning("el LLM no respondió al redactar: se usa la plantilla")
+        return None
+    except Exception as e:  # último recurso; solo el tipo, nunca el texto de la excepción
+        log.error("error inesperado del LLM al redactar: %s", type(e).__name__)
         return None
     if not isinstance(texto, str):
         return None

@@ -2,8 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from app.api.deps import obtener_cliente_llm, obtener_datos
-from app.chat.orquestador import responder
+from app.api.deps import obtener_cliente_llm, obtener_datos, obtener_puerta_llm
+from app.chat.orquestador import PuertaLLM, responder
 from app.dominio.datos import Datos
 from app.errores import RESPUESTAS_ERROR
 from app.llm.cliente import ClienteLLM
@@ -33,6 +33,7 @@ def enviar_chat(
     peticion: PeticionChat,
     d: Annotated[Datos, Depends(obtener_datos)],
     cliente: Annotated[ClienteLLM, Depends(obtener_cliente_llm)],
+    puerta: Annotated[PuertaLLM, Depends(obtener_puerta_llm)],
 ) -> RespuestaChat:
     """Responde una pregunta sobre el plan de llamadas con cifras que salen solo de `datos.json`.
 
@@ -41,4 +42,4 @@ def enviar_chat(
     cifra, la respuesta es una plantilla fija (`fuente: "plantilla"`). Fuera de alcance o sin parámetros
     suficientes, responde una frase fija con código 200. El historial solo es contexto.
     """
-    return responder(peticion, d, cliente)
+    return responder(peticion, d, cliente, puerta)

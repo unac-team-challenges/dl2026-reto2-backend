@@ -9,6 +9,7 @@ participa: no decide cifras. Ninguna frase fija repite texto de la persona.
 
 import logging
 import math
+import threading
 from typing import Any
 
 from pydantic import BaseModel
@@ -24,7 +25,7 @@ from app.chat.palabras_clave import clasificar_por_palabras
 from app.dominio import consulta
 from app.dominio.datos import Datos
 from app.errores import ErrorDeDominio
-from app.llm.cliente import ClienteLLM
+from app.llm.cliente import ClienteLLM, ErrorLLM
 from app.schemas.chat import PeticionChat, RespuestaChat
 
 log = logging.getLogger(__name__)
@@ -40,6 +41,20 @@ FRASE_ESCENARIO_DESCONOCIDO = (
 FRASE_ERROR_DATOS = "No pude consultar los datos con esos parámetros. Prueba con otra pregunta."
 
 
+class PuertaLLM:
+    """Cuántas peticiones usan el LLM a la vez. No bloquea: sin turno libre, la petición responde por
+    palabras clave y plantilla en vez de esperar (ni ocupar otro hilo) a un modelo lento."""
+
+    def __init__(self, concurrencia: int = 2) -> None:
+        self._turnos = threading.BoundedSemaphore(concurrencia)
+
+    def tomar(self) -> bool:
+        return self._turnos.acquire(blocking=False)
+
+    def soltar(self) -> None:
+        self._turnos.release()
+
+
 class _Aclarar(Exception):
     """Falta o sobra un parámetro: se responde con esta frase fija."""
 
@@ -48,14 +63,32 @@ class _Aclarar(Exception):
         self.frase = frase
 
 
-def _clasificar(mensaje: str, cliente: ClienteLLM) -> tuple[Intencion, dict[str, Any], bool]:
-    """(intención, parámetros, ¿sigue valiendo el LLM?). Si el LLM lanza, palabras clave y sin LLM."""
+def _disponible(cliente: ClienteLLM) -> bool:
     try:
-        clasificacion: Any = cliente.clasificar(mensaje)
-        llm_ok = True
-    except Exception as e:
-        log.warning("clasificación con LLM fallida: %s", type(e).__name__)  # solo el tipo
-        clasificacion, llm_ok = clasificar_por_palabras(mensaje), False
+        return bool(cliente.disponible())
+    except Exception as e:  # el contrato dice que no lanza; si lo hace, sin LLM
+        log.error("disponible() del LLM lanzó: %s", type(e).__name__)
+        return False
+
+
+def _clasificar(mensaje: str, cliente: ClienteLLM | None) -> tuple[Intencion, dict[str, Any], bool]:
+    """(intención, parámetros, ¿sigue valiendo el LLM?). Sin LLM o si falla, palabras clave y sin LLM.
+
+    Solo se registra el tipo de la excepción, nunca su texto (podría repetir el mensaje).
+    """
+    llm_ok = cliente is not None
+    clasificacion: Any = None
+    if cliente is not None:
+        try:
+            clasificacion = cliente.clasificar(mensaje)
+        except ErrorLLM:  # Ollama caído, sin modelo o sin respuesta a tiempo
+            log.warning("el LLM no respondió al clasificar: se usan las palabras clave")
+            llm_ok = False
+        except Exception as e:  # último recurso: un cliente que rompe su contrato
+            log.error("error inesperado del LLM al clasificar: %s", type(e).__name__)
+            llm_ok = False
+    if not llm_ok:
+        clasificacion = clasificar_por_palabras(mensaje)
     try:
         intencion = Intencion(clasificacion.intencion)
     except ValueError:
@@ -135,17 +168,24 @@ def _fija(frase: str, intencion: Intencion) -> RespuestaChat:
     return RespuestaChat(respuesta=frase, intencion=intencion, fuente="plantilla", resultado=None)
 
 
-def responder(peticion: PeticionChat, datos: Datos, cliente: ClienteLLM) -> RespuestaChat:
-    """Respuesta del chat. Nunca lanza por datos o parámetros malos: devuelve una frase fija."""
+def responder(
+    peticion: PeticionChat, datos: Datos, cliente: ClienteLLM, puerta: PuertaLLM | None = None
+) -> RespuestaChat:
+    """Respuesta del chat. Nunca lanza por datos, parámetros malos o un LLM caído: frase fija o plantilla.
+
+    `puerta` acota las llamadas simultáneas al LLM (la app comparte una); sin turno, no se usa el LLM.
+    """
+    puerta = puerta or PuertaLLM()
+    if not puerta.tomar():
+        return _responder(peticion, datos, None)
     try:
-        usar_llm = bool(cliente.disponible())
-    except Exception:
-        usar_llm = False
-    if usar_llm:
-        intencion, parametros, usar_llm = _clasificar(peticion.mensaje, cliente)
-    else:
-        clasificacion = clasificar_por_palabras(peticion.mensaje)
-        intencion, parametros = clasificacion.intencion, dict(clasificacion.parametros)
+        return _responder(peticion, datos, cliente if _disponible(cliente) else None)
+    finally:
+        puerta.soltar()
+
+
+def _responder(peticion: PeticionChat, datos: Datos, cliente: ClienteLLM | None) -> RespuestaChat:
+    intencion, parametros, usar_llm = _clasificar(peticion.mensaje, cliente)
     if intencion is Intencion.ayuda:
         return _fija(FRASE_AYUDA, intencion)
     if intencion is Intencion.fuera_de_alcance:
@@ -156,10 +196,10 @@ def responder(peticion: PeticionChat, datos: Datos, cliente: ClienteLLM) -> Resp
         return _fija(a.frase, intencion)
     except ErrorDeDominio:
         return _fija(FRASE_ERROR_DATOS, intencion)
-    texto = redactor.redactar(cliente, peticion.mensaje, intencion, resultado) if usar_llm else None
+    texto = None
+    if usar_llm and cliente is not None:
+        texto = redactor.redactar(cliente, peticion.mensaje, intencion, resultado)
     fuente = "llm"
     if texto is None or not verificar(texto, resultado):
         texto, fuente = redactor.formatear(intencion, resultado), "plantilla"
-    return RespuestaChat(
-        respuesta=texto, intencion=intencion, fuente=fuente, resultado=_como_dict(resultado)
-    )
+    return RespuestaChat(respuesta=texto, intencion=intencion, fuente=fuente, resultado=_como_dict(resultado))
