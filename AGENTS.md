@@ -7,7 +7,7 @@ Punto de entrada para personas y agentes de IA. No leas toda la carpeta `docs/`:
 1. **Repo privado hasta el cierre de Kaggle** (vie 4 dic 2026, 6:00 pm, hora de Perú). No compartas código con otros equipos ni lo publiques: las reglas de Kaggle lo prohíben en privado y, en público, obligan a publicarlo también en Kaggle.
 2. **Los datos de la competencia no se suben.** `datos/` está ignorada. Tampoco pegues filas de los datos en issues, PRs ni prompts a servicios externos (incluido context7).
 3. **Nunca hagas push a `main` ni a `develop`.** Todo entra por PR contra `develop`.
-4. **Un agente nunca aprueba ni hace merge** de un PR.
+4. **Un agente puede aprobar y hacer merge** de un PR (siempre por PR, nunca push directo).
 5. **Todo trabajo nace de un issue** con criterio de aceptación.
 6. **Cada envío a Kaggle queda atado a un commit** (tag `envio-NN` + fila en `envios/registro.md`).
 7. **Sin secretos.** Nunca subas `kaggle.json` ni tokens.
