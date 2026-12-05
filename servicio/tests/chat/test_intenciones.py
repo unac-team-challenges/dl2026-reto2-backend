@@ -25,7 +25,13 @@ def d():
 
 def test_intenciones_son_las_siete_y_sin_exportar():
     assert {i.value for i in Intencion} == {
-        "plan", "perfil", "escenarios", "historia", "evidencia", "ayuda", "fuera_de_alcance",
+        "plan",
+        "perfil",
+        "escenarios",
+        "historia",
+        "evidencia",
+        "ayuda",
+        "fuera_de_alcance",
     }
     assert "exportar" not in Intencion.__members__
 
@@ -85,3 +91,9 @@ def test_frases_fijas():
     assert "plan" in FRASE_AYUDA and "P16" in FRASE_AYUDA
     assert PLANTILLAS[Intencion.fuera_de_alcance](None) == FRASE_FUERA_DE_ALCANCE
     assert PLANTILLAS[Intencion.ayuda](None) == FRASE_AYUDA
+
+
+def test_plantilla_de_plan_dice_que_el_captado_es_una_proyeccion(d):
+    texto = PLANTILLAS[Intencion.plan](consultar_plan(d, 0.25, None))
+    assert "se espera captar el " in texto
+    assert "captas" not in texto

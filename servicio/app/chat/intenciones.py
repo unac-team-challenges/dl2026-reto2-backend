@@ -65,7 +65,7 @@ def _plan(r: ResultadoPlan) -> str:
     )
     texto = (
         f"Con una capacidad de {_pct(r.capacidad)} (escenario {r.escenario}) llamas al {_pct(r.llamados)} "
-        f"de los clientes y captas el {_pct(r.captado)} de la demanda. "
+        f"de los clientes y se espera captar el {_pct(r.captado)} de la demanda. "
         f"Se evita molestar a {_num(r.no_molestados, 1)} clientes sin interés esperado."
     )
     return f"{texto} Llama primero a: {primeros}." if primeros else texto

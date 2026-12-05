@@ -38,4 +38,6 @@ Reglas estrictas:
 
 
 def mensaje_redactor(mensaje: str, resultado_formateado: str) -> str:
-    return f"Pregunta: {mensaje}\n\nResultado:\n{resultado_formateado}"
+    """El mensaje va en una sola línea: así no puede abrir una sección «Resultado:» falsa."""
+    una_linea = " ".join(mensaje.split())
+    return f"Pregunta: {una_linea}\n\nResultado:\n{resultado_formateado}"
