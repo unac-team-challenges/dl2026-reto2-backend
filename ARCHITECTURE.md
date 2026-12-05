@@ -2,8 +2,6 @@
 
 Cómo está armado el backend y, sobre todo, `servicio/` (FastAPI). Diseños de origen: [arquitectura del servicio](docs/superpowers/specs/2026-12-05-servicio-fastapi-arquitectura-design.md) y [chatbot local](docs/superpowers/specs/2026-12-05-python-llm-local-design.md) (este último manda en el chatbot, las intenciones y el alcance).
 
-> **Estado.** Lo marcado «llega en las partes 4–6» es parte del diseño, pero su código aún no está en `develop`: el chat (partes 4 y 5) y el contrato `openapi.json` (parte 6). Hoy existen el esqueleto, el dominio, `GET /api/v1/salud`, la carga de datos y los logs seguros.
-
 ## 1. De dónde salen los datos
 
 ```text
@@ -19,71 +17,73 @@ modelo/pipeline.py ──► mvp/exportar.py ──► datos.json ──┬─�
 
 Decisión vigente (5 dic): **solo dos rutas.**
 
-| Ruta | Para qué | Estado |
-|---|---|---|
-| `GET /api/v1/salud` | Dice si el servicio, los datos y Ollama están arriba. Siempre responde 200. | existe |
-| `POST /api/v1/chat` | Asistente con candado de cifras. Cuerpo `{mensaje, historial (máx. 4 turnos), controles}`, respuesta `{respuesta, intencion, fuente: "llm" \| "plantilla", resultado}`. Códigos 200, 422 y 503. | llega en las partes 4–6 |
+| Ruta | Para qué |
+|---|---|
+| `GET /api/v1/salud` | `{servicio, datos, ollama}`. Siempre responde 200. `ollama` es `true` solo si Ollama responde y tiene descargado el modelo configurado (sondeo de `GET /api/tags`, tope de 1,5 s). |
+| `POST /api/v1/chat` | Asistente con candado de cifras. Cuerpo `{mensaje (1–500 caracteres), historial (máx. 4 turnos; se valida pero hoy no se usa), controles: {capacidad, escenario}}`, respuesta `{respuesta, intencion, fuente: "llm" \| "plantilla", resultado}`. Códigos 200, 422 (petición inválida) y 503 (sin `datos.json`). Fuera de alcance o sin parámetros suficientes responde 200 con una frase fija. |
 
 Plan, perfiles, escenarios, historia y evidencia **no se piden al servicio**: los calcula `nucleo.ts` en la web a partir de `datos.json`. Si el servicio o Ollama fallan, la web cae a sus respuestas locales (`respuestas.ts`). `capacidad` es una **fracción de 0 a 1** (25 % es `0.25`) en todo el sistema.
 
 ## 3. Mapa de carpetas de `servicio/`
 
-Lo que existe hoy:
-
 ```text
 servicio/
+  openapi.json           contrato versionado
+  scripts/exportar_openapi.py  lo regenera (--comprobar: falla si difiere)
   pyproject.toml         entorno propio con uv (fastapi, uvicorn, pydantic-settings, langchain-ollama; dev: pytest, httpx, ruff)
   uv.lock
   app/
     main.py              create_app(): CORS, middleware de logs, errores y rutas; ejecutar() arranca uvicorn
-    config.py            Settings (variables DL_*): datos_path, host (solo 127.0.0.1), puerto, modelo_ollama, ollama_url, origenes_cors
+    config.py            Settings (variables DL_*): datos_path, host (solo 127.0.0.1), puerto, modelo_ollama, ollama_url, plazos y concurrencia de Ollama, origenes_cors
     logging.py           logs JSON y MiddlewareAcceso: X-Request-ID, método, ruta sin valores, estado, ms
     errores.py           RespuestaError {detalle, codigo} y errores de dominio (404, 422, 503)
     api/
-      deps.py            obtener_settings y obtener_datos (carga perezosa)
+      deps.py            obtener_settings, obtener_datos (carga perezosa), cliente LLM y puerta de concurrencia
       v1/salud.py        GET /salud
+      v1/chat.py         POST /chat
+    chat/
+      intenciones.py     lista cerrada de intenciones, frases fijas y plantillas
+      orquestador.py     clasificar, validar, consultar, redactar, verificar; PuertaLLM acota llamadas simultáneas
+      palabras_clave.py  clasificador sin LLM (respaldo)
+      redactor.py        formatea el resultado y pide el texto al LLM
+      candado.py         verificar(): cada cifra del texto debe estar en el resultado
+    llm/
+      cliente.py         ClienteLLM (Protocol), ClienteOllama (langchain-ollama) y ClienteFalso para pruebas
+      prompts.py         prompts del clasificador y del redactor
     dominio/             lógica pura, sin LLM ni HTTP
       calculo.py         tasas() y plan(): mismas fórmulas que frontend/src/nucleo.ts
       datos.py           cargar_datos(): lee y valida datos.json
       consulta.py        una función por intención (plan, perfil, escenarios, historia, evidencia); no se exponen por HTTP
-    schemas/consultas.py modelos pydantic de los resultados de consulta
+    schemas/           modelos pydantic: consultas.py (resultados) y chat.py (petición y respuesta de /chat)
   tests/                 pytest sin Ollama ni datos de la competencia (fixtures/datos_prueba.json, inventado)
-```
-
-Llega en las partes 4–6:
-
-```text
-servicio/
-  openapi.json                 contrato versionado (parte 6)
-  scripts/exportar_openapi.py  lo regenera (parte 6)
-  app/
-    api/v1/chat.py             POST /chat (parte 5)
-    chat/                      intenciones, orquestador, redactor, candado, palabras clave (partes 4 y 5)
-    llm/cliente.py             ChatOllama detrás de un Protocol, con una versión falsa para pruebas (parte 4)
 ```
 
 ## 4. Flujo del chat y el candado
 
-El límite del chat es código, no una instrucción al modelo (enfoque B del diseño). *Llega en las partes 4–6.*
+El límite del chat es código, no una instrucción al modelo (enfoque B del diseño).
 
 ```text
 mensaje + historial + controles
   1. Clasificar   el LLM (o, sin Ollama, palabras clave) elige una intención de una lista cerrada y extrae parámetros
-  2. Validar      el código comprueba intención, perfil, capacidad 0–1 y escenario contra datos.json; si falla, frase fija
+  2. Validar      el código comprueba intención, perfil, capacidad 0–1 y escenario contra datos.json; si falla, frase de aclaración
+                  (capacidad y escenario salen de `controles` si el mensaje no los dice; un perfil solo vale si el mensaje lo nombra)
   3. Consultar    dominio/consulta.py calcula el resultado (aquí nace toda cifra)
   4. Redactar     el LLM escribe un texto corto a partir del resultado ya formateado, no de datos.json
   5. Candado      cada cifra del texto debe estar en el resultado; se rechazan frases prohibidas («ganamos», «somos 1.º»…)
   6. Plantilla    si el candado falla, o el LLM no está, responde la plantilla fija de la intención (fuente: "plantilla")
 ```
 
-Sin conversaciones guardadas: el historial vive en el navegador y llega acotado a 4 turnos.
+Si Ollama está apagado, no tiene el modelo, no responde a tiempo o ya hay `DL_OLLAMA_CONCURRENCIA` preguntas usando el modelo, el chat responde igual: clasifica por palabras clave y redacta con la plantilla. Nunca devuelve error por culpa del LLM.
+
+Sin conversaciones guardadas: el historial vive en el navegador y llega acotado a 4 turnos; hoy se valida pero no se usa.
 
 ## 5. Contrato OpenAPI
 
-*Llega en la parte 6.* `servicio/openapi.json` es el contrato versionado; el frontend genera sus tipos desde él (`openapi-typescript`, en su repo). Una prueba compara la app con el archivo y falla si difieren. Para regenerarlo:
+`servicio/openapi.json` es el contrato versionado; el frontend genera sus tipos desde él (`openapi-typescript`, en su repo). Una prueba compara la app con el archivo y falla si difieren. Para regenerarlo o comprobarlo:
 
 ```bash
-cd servicio && uv run python scripts/exportar_openapi.py
+cd servicio && uv run python scripts/exportar_openapi.py              # lo regenera
+cd servicio && uv run python scripts/exportar_openapi.py --comprobar  # sale con 1 si está desactualizado
 ```
 
 Cambiar la API implica regenerar `openapi.json` y crear una entrada en [`changelog/`](changelog/README.md).
@@ -109,7 +109,32 @@ uv run python -m app.main     # 127.0.0.1:8000, configurable con DL_PUERTO
 
 **Nunca** `uvicorn app.main:app --host ...`: se salta la validación de `host` de `Settings` y el servicio podría quedar expuesto en la red. `python -m app.main` es la única forma soportada.
 
-Variables `DL_*`: `DL_DATOS_PATH`, `DL_PUERTO`, `DL_MODELO_OLLAMA`, `DL_OLLAMA_URL`, `DL_ORIGENES_CORS`.
+Variables `DL_*` (`app/config.py`):
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `DL_DATOS_PATH` | `../frontend/public/datos.json` | dónde está `datos.json` |
+| `DL_PUERTO` | `8000` | puerto en `127.0.0.1` |
+| `DL_MODELO_OLLAMA` | `qwen3:0.6b` | modelo de Ollama para clasificar y redactar |
+| `DL_OLLAMA_URL` | `http://127.0.0.1:11434` | dirección de Ollama |
+| `DL_OLLAMA_TIMEOUT_CLASIFICAR` | `15` | segundos de espera de cada lectura al clasificar; si se pasa, palabras clave |
+| `DL_OLLAMA_TIMEOUT_REDACTAR` | `30` | segundos de espera de cada lectura al redactar; si se pasa, plantilla |
+| `DL_OLLAMA_CONCURRENCIA` | `2` | preguntas que pueden usar el modelo a la vez; las demás responden sin él |
+| `DL_ORIGENES_CORS` | `127.0.0.1:5173`, `127.0.0.1:4173` y los de Tauri | orígenes permitidos (lista JSON) |
+
+### Con Ollama
+
+Sin Ollama el chat funciona por palabras clave y plantilla. Para probar con el modelo:
+
+```bash
+ollama pull qwen3:0.6b                      # o el que pongas en DL_MODELO_OLLAMA
+cd servicio && uv run python -m app.main
+curl -s http://127.0.0.1:8000/api/v1/salud  # "ollama": true si responde y tiene el modelo
+curl -s http://127.0.0.1:8000/api/v1/chat -H 'Content-Type: application/json' \
+  -d '{"mensaje": "¿A quién llamo primero con el 25 %?"}'
+```
+
+Con otro modelo: `DL_MODELO_OLLAMA=<modelo> uv run python -m app.main` (tiene que estar descargado). Medido con `qwen3:0.6b` en CPU: unos 11 s la primera respuesta (carga del modelo) y unos 4,5 s las siguientes; `fuente: "llm"` si el texto pasó el candado.
 
 ## 8. Cómo probar
 
