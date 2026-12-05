@@ -1,8 +1,9 @@
 """Módulo 1 del MVP (issue #46): escribe mvp/app/public/datos.json, el contrato único que leen la web, el núcleo en
 Rust y Tauri (docs/mvp/06-arquitectura.md).
 
-Solo agregados por perfil: tasas de los envíos (envios/*.csv) y clientes de prueba por perfil (mapa). Ningún dato de
-clientes. Por eso datos.json queda fuera de git mientras D5 no se decida.
+Solo agregados por perfil: tasas de los envíos (envios/*.csv), clientes de prueba por perfil (mapa) y la tasa real por
+perfil y mes de entrenamiento (historia). Ningún dato de un cliente individual, pero sí agregados de la competencia: por
+eso datos.json queda fuera de git y no se publica (Vercel, .deb/AppImage) mientras D5 no se decida.
 
 Escenarios: mvp/escenarios.py (el centro 06 por defecto, los mejores del privado y los 3 finales marcados),
 con tasas(forma, nivel, γ) = nivel · forma^γ normalizada a media 1 ponderada por clientes, recortada a [0, 1]
