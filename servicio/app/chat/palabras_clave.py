@@ -4,6 +4,13 @@ Sin LLM, sin red y con expresiones regulares acotadas (sin cuantificadores anida
 mensaje dice; validar perfil, escenario y rango de capacidad contra `datos.json` es del orquestador.
 Convenciones: la capacidad sale como fracción 0–1 («25 %» -> 0.25); el perfil, normalizado («p3» -> «P03»);
 el escenario, como lo escribe la persona («escenario 06» -> «06») o «envio-NN» si dice «envio 06».
+
+Prioridad: historia, evidencia, escenarios (plural o «compar…»), plan, perfil, escenario suelto y, solo si
+no hay ninguna otra intención, ayuda («no necesito ayuda, quiero el plan» es `plan`). «Por qué P16 está
+primero en el escenario 06» es `perfil` con los dos parámetros. Con dos perfiles distintos no hay consulta
+de comparación: es `escenarios` sin parámetros (nunca se responde por uno solo de los dos).
+Capacidad: solo un número de 0 a 100 aislado y con %; un valor fuera de rango o mal escrito («250 %»,
+«-10 %», «1e2 %») deja la capacidad sin devolver, jamás un valor mal leído.
 """
 
 import re
@@ -24,7 +31,9 @@ _PLAN = re.compile(r"\bplan\b|capacidad|a quien llam\w*|llam\w* primero")
 _ESCENARIO = re.compile(r"\bescenario\b")
 _PERFIL = re.compile(r"\bperfil\b")
 
-_CAPACIDAD = re.compile(r"(\d{1,3}(?:[.,]\d{1,4})?)\s*(?:%|por\s*ciento)")
+# Ancla: sin dígito, signo, punto, coma ni «e» pegados antes (-10, +10, 1e2, 0.5.5) ni dígito después
+# (del número ni del %).
+_CAPACIDAD = re.compile(r"(?<![\d.,\-+eE])(\d{1,3}(?:[.,]\d{1,4})?)(?!\d)\s*(?:%|por\s*ciento)(?!\d)")
 _P = re.compile(r"\bp(\d{1,2})\b|\bperfil\s+(\d{1,2})\b")
 _ENVIO = re.compile(r"\benvio[\s-]*(\d{1,2})\b")
 _ESCENARIO_NUM = re.compile(r"\bescenario\s+(\d{1,2})\b")
@@ -36,13 +45,20 @@ def _normalizar(texto: str) -> str:
 
 
 def _capacidad(t: str) -> float | None:
-    m = _CAPACIDAD.search(t)
-    return float(m.group(1).replace(",", ".")) / 100 if m else None
+    """Fracción 0–1 del primer «N %»; sin él, o con N fuera de 0–100, `None`."""
+    if not (m := _CAPACIDAD.search(t)):
+        return None
+    porcentaje = float(m.group(1).replace(",", "."))
+    return porcentaje / 100 if 0 <= porcentaje <= 100 else None
+
+
+def _perfil_de(m: re.Match[str]) -> str:
+    return f"P{int(m.group(1) or m.group(2)):02d}"
 
 
 def _perfil(t: str) -> str | None:
     m = _P.search(t)
-    return f"P{int(m.group(1) or m.group(2)):02d}" if m else None
+    return _perfil_de(m) if m else None
 
 
 def _escenario(t: str) -> str | None:
@@ -62,8 +78,6 @@ def _con(intencion: Intencion, **parametros: str | float | None) -> Clasificacio
 def clasificar_por_palabras(mensaje: str) -> ClasificacionIntencion:
     """Intención y parámetros del mensaje; sin coincidencia, `fuera_de_alcance`. Nunca lanza."""
     t = _normalizar(mensaje[:MAX_CARACTERES])
-    if _AYUDA.search(t):
-        return _con(Intencion.ayuda)
     if _HISTORIA.search(t):
         return _con(Intencion.historia, perfil=_perfil(t))
     if _EVIDENCIA.search(t):
@@ -72,8 +86,12 @@ def clasificar_por_palabras(mensaje: str) -> ClasificacionIntencion:
         return _con(Intencion.escenarios)
     if _PLAN.search(t):
         return _con(Intencion.plan, capacidad=_capacidad(t), escenario=_escenario(t))
+    if _PERFIL.search(t) or _P.search(t):
+        if len({_perfil_de(m) for m in _P.finditer(t)}) > 1:
+            return _con(Intencion.escenarios)
+        return _con(Intencion.perfil, perfil=_perfil(t), escenario=_escenario(t))
     if _ESCENARIO.search(t):
         return _con(Intencion.escenarios)
-    if _PERFIL.search(t) or _P.search(t):
-        return _con(Intencion.perfil, perfil=_perfil(t), escenario=_escenario(t))
+    if _AYUDA.search(t):
+        return _con(Intencion.ayuda)
     return _con(Intencion.fuera_de_alcance)

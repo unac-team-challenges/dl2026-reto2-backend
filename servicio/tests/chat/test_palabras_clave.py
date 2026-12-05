@@ -57,3 +57,110 @@ def test_mensaje_patologico_sin_retroceso_catastrofico():
 
 def test_perfil_en_minusculas_se_normaliza():
     assert clasificar_por_palabras("historia de p16").parametros == {"perfil": "P16"}
+
+
+# ----------------------------------------------------------------- capacidad anclada
+
+
+@pytest.mark.parametrize(
+    "mensaje",
+    [
+        "plan al 250 %",  # fuera de 0-100: ningún valor antes que uno mal leído
+        "plan al 101 %",
+        "plan al 1000 %",
+        "plan al -10 %",
+        "plan al +10 %",
+        "plan al 1e2 %",
+        "plan al 1e-2 %",
+        "plan al 0.5.5 %",
+        "plan al 12,56789 %",
+        "plan al 10-20 %",
+        "plan 25%5",
+        "plan al 25 %5",
+        "plan al 99999999 por ciento",
+    ],
+)
+def test_capacidad_mal_formada_o_fuera_de_rango_no_se_devuelve(mensaje):
+    c = clasificar_por_palabras(mensaje)
+    assert c.intencion == Intencion.plan
+    assert "capacidad" not in c.parametros
+
+
+@pytest.mark.parametrize(
+    ("mensaje", "capacidad"),
+    [
+        ("plan al 0 %", 0.0),
+        ("plan al 100 %", 1.0),
+        ("plan al 100,0 %", 1.0),
+        ("plan al 99,9 por ciento", 0.999),
+        ("plan al 0,5 %", 0.005),
+        ("plan: 25%.", 0.25),
+        ("¿plan al 25 %?", 0.25),
+        ("plan (25 %)", 0.25),
+        ("PLAN AL 25 POR CIENTO", 0.25),
+        ("plan al 25 % o al 30 %", 0.25),
+    ],
+)
+def test_capacidad_valida_sale_entre_0_y_1(mensaje, capacidad):
+    c = clasificar_por_palabras(mensaje)
+    assert c.parametros["capacidad"] == pytest.approx(capacidad)
+    assert 0 <= c.parametros["capacidad"] <= 1
+
+
+@pytest.mark.parametrize("n", range(0, 101, 7))
+def test_capacidad_siempre_en_0_1(n):
+    assert 0 <= clasificar_por_palabras(f"plan al {n} %").parametros["capacidad"] <= 1
+
+
+# ----------------------------------------------------------------- perfil antes que escenario, ayuda al final
+
+
+def test_perfil_con_escenario_es_perfil_con_los_dos_parametros():
+    c = clasificar_por_palabras("¿por qué P16 está primero en el escenario 06?")
+    assert c.intencion == Intencion.perfil
+    assert c.parametros == {"perfil": "P16", "escenario": "06"}
+
+
+def test_perfil_con_envio():
+    c = clasificar_por_palabras("explica el perfil 4 en envio 06")
+    assert (c.intencion, c.parametros) == (Intencion.perfil, {"perfil": "P04", "escenario": "envio-06"})
+
+
+@pytest.mark.parametrize(
+    "mensaje",
+    [
+        "compara P16 con P03",
+        "P16 y P03, ¿cuál va primero?",
+        "perfil P16 o perfil P03",
+    ],
+)
+def test_dos_perfiles_distintos_es_escenarios_sin_parametros(mensaje):
+    c = clasificar_por_palabras(mensaje)
+    assert (c.intencion, c.parametros) == (Intencion.escenarios, {})
+
+
+def test_mismo_perfil_repetido_sigue_siendo_perfil():
+    c = clasificar_por_palabras("P16 y otra vez p16, ¿por qué primero?")
+    assert (c.intencion, c.parametros) == (Intencion.perfil, {"perfil": "P16"})
+
+
+def test_solo_escenario_sigue_siendo_escenarios():
+    assert clasificar_por_palabras("háblame del escenario 06").intencion == Intencion.escenarios
+
+
+@pytest.mark.parametrize(
+    ("mensaje", "intencion"),
+    [
+        ("no necesito ayuda, quiero el plan", Intencion.plan),
+        ("ayuda con el plan al 25 %", Intencion.plan),
+        ("ayúdame con la historia de P03", Intencion.historia),
+        ("ayuda: ¿qué tan bien lo hace el modelo?", Intencion.evidencia),
+        ("¿qué puedes hacer con el perfil P16?", Intencion.perfil),
+        ("ayuda, compara escenarios", Intencion.escenarios),
+        ("ayuda", Intencion.ayuda),
+        ("necesito ayuda", Intencion.ayuda),
+        ("¿qué puedo preguntar?", Intencion.ayuda),
+    ],
+)
+def test_ayuda_solo_si_no_hay_otra_intencion(mensaje, intencion):
+    assert clasificar_por_palabras(mensaje).intencion == intencion
