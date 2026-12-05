@@ -23,6 +23,8 @@ El 3 dic se registró una predicción del MAE privado y una regla para juzgarla.
 
 Privados publicados el 4 dic, 7:00 pm. Pasaban los 10 primeros: corte (10.º) 0.005250, 1.º 0.004308. Nuestros finales marcados fueron 03 + 05 + 11 y quedaron **12.º con 0.005530** (el de `envio-03`, el mejor de los tres).
 
+Tabla privada completa, leída en Kaggle el 5 dic sin sesión iniciada: **16 equipos**, así que fuimos **12.º de 16**. El 10.º, Los migajeros de tokens, sacó 0.005250 (el corte). El **11.º, Team Markowitz, sacó 0.005263**, a 0.000013 del corte y también fuera de los 10. Detrás de nosotros: 0.005876, 0.008795, 0.010213 y 0.012085. Los envíos propios por envío solo constan en `registro.md`; Kaggle muestra únicamente el mejor de los marcados.
+
 | Envío | Público | Privado | Final | Puesto entre nuestros 12 (privado) |
 |---|---|---|---|---|
 | 06 | 0.008674 | **0.004181** | No | 1.º |
@@ -49,8 +51,8 @@ Contraste con lo predicho:
 Distancias que importan para la clasificación (aritmética sobre la tabla):
 
 - Nuestro puesto: 0.005530 − 0.005250 = **0.000280** sobre el corte del 10.º.
-- Con la terna anterior (03 + 04 + 05) el mejor habría sido el 04, con 0.005212: **0.000038 por debajo del corte** de 0.005250. Es decir, esa terna habría quedado dentro de los 10 primeros (el puesto exacto no se conoce con lo que hay en el repo).
-- El 06, que no marcamos, sacó 0.004181, por debajo del 1.º real (0.004308): **habría sido 1.º** (0.000127 mejor).
+- Con la terna anterior (03 + 04 + 05) el mejor habría sido el 04, con 0.005212: **0.000038 por debajo del corte** de 0.005250. Con la tabla privada de Kaggle, esa terna habría quedado **10.º** (por detrás del 9.º, 0.004885, y por delante de Los migajeros, 0.005250), el último puesto de clasificación.
+- El 06, que no marcamos, sacó 0.004181, por debajo del 1.º real (0.004308): **habría sido 1.º** (0.000127 mejor). También habrían superado al 1.º el 08 (0.004204), el 10 (0.004288) y el 07 (0.004298): cuatro de nuestros envíos no marcados.
 - Costo de desviarse del 06 en privado: 03 (+0.0013), 11 (+0.0028), 05 (+0.0038), restando 0.004181.
 
 ## Qué se aprende
@@ -68,7 +70,8 @@ Distancias que importan para la clasificación (aritmética sobre la tabla):
 - **«Llegamos al piso de azar»**: el 06 sacó 0.004181, por debajo del piso que habíamos estimado (≈ 0.0058, [hallazgo 7](../hallazgos.md)). Ese piso estaba mal estimado; no es un mérito.
 - **«Nuestra predicción del error acertó»**: no cayó en su banda.
 - Que los líderes del público «sondearon» el ranking, o por qué los demás equipos quedaron donde quedaron: no hay datos en el repo.
-- Que habríamos clasificado con otra terna distinta de las dos calculadas arriba, o el puesto exacto: solo se conoce la tabla propia.
+- Que habríamos clasificado con otra terna distinta de las calculadas arriba: la tabla de Kaggle solo muestra el mejor puntaje de cada equipo.
+- Por qué seguimos en la semifinal siendo 12.º de 16, o quién más entró por la ampliación de cupos: no consta en Kaggle.
 
 ## Decisión y por qué
 

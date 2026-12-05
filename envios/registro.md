@@ -87,6 +87,8 @@ Un MAE privado entre 0.0166 y 0.025 indicaría una deriva de octubre mayor que l
 
 Tabla privada publicada tras el cierre. Pasaban los 10 primeros (10.º: 0.005250; 1.º: 0.004308). Los finales marcados fueron 03 + 05 + 11: puesto 12.º con 0.005530.
 
+Tabla privada leída en Kaggle el 5 dic (sin sesión iniciada): **16 equipos**, es decir, 12.º de 16. 1.º Navi 0.004308; 9.º 0.004885; 10.º Los migajeros de tokens 0.005250 (el corte); **11.º Team Markowitz 0.005263**, a 0.000013 del corte; 12.º nosotros (TheTigers) 0.005530; 13.º Los CSV 0.005876; 14.º 0.008795; 15.º 0.010213; 16.º 0.012085.
+
 | Envío | Público | Privado | Final |
 |---|---|---|---|
 | 06 | 0.008674 | **0.004181** | No |
