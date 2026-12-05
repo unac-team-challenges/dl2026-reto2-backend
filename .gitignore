@@ -31,3 +31,5 @@ __pycache__/
 mvp/index.html
 mvp/app/public/datos.json
 target/
+mvp/app/node_modules/
+mvp/app/dist/
