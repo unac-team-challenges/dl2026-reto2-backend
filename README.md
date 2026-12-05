@@ -65,7 +65,7 @@ Escribe `../frontend/public/datos.json` (o la ruta de `DL_DATOS_JSON`) y comprue
 
 ### Núcleo, CLI y MCP
 
-El núcleo de cálculo vive ahora en TypeScript, en el repo `frontend` (`src/nucleo.ts`). La CLI y el servidor MCP que eran de Rust (`crates/campana`) se portarán a Python dentro del servicio local; mientras tanto siguen en la etiqueta `rust-final`. Diseño: `docs/superpowers/specs/2026-12-05-python-llm-local-design.md`.
+El núcleo de cálculo vive ahora en TypeScript, en el repo `frontend` (`src/nucleo.ts`). La CLI y el servidor MCP se harán en Python dentro del servicio local. Diseño: `docs/superpowers/specs/2026-12-05-python-llm-local-design.md`.
 
 ## CI
 
