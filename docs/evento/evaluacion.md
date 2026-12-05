@@ -11,7 +11,7 @@ La evaluación tiene tres filtros. Solo el primero tiene criterio numérico publ
 | Ejemplo oficial | Estimar 0.25 cuando la real es 0.20 da un error de 0.05 (5 puntos porcentuales) en ese perfil. |
 | Ranking público | **6 perfiles** (30 %). Es el que se ve durante la competencia. |
 | Ranking privado (final) | **14 perfiles** reservados (70 %). Se reveló el vie 4 dic, 7:00 pm. **Resultado (4 dic):** nuestros finales 03 + 05 + 11 quedaron **12.º con 0.005530**; el corte del 10.º fue 0.005250 y el 1.º sacó 0.004308. El 06, que no marcamos, sacó 0.004181 y habría sido 1.º (fuente: [`registro.md`](../../envios/registro.md), «Resultado privado»; contraste con lo predicho en [R16](../investigacion/experimentos/R16-privado-vs-prediccion.md)). |
-| Quién pasa | Los **10 mejores del ranking privado** del Reto 2 que cumplan las bases. Con 0.005530 quedamos 12.º, fuera del corte de 0.005250. El repo no registra por qué seguimos en la semifinal con el 12.º puesto (no verificado); esa explicación la debe dar el humano. |
+| Quién pasa | Los **10 mejores del ranking privado** del Reto 2 que cumplan las bases. Con 0.005530 quedamos 12.º, fuera del corte de 0.005250. Seguimos en la semifinal porque, según el equipo (5 dic), se ampliaron los cupos; no hay confirmación escrita de la organización en el repo (no verificado). |
 
 Fórmula:
 

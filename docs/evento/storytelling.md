@@ -139,5 +139,5 @@ Criterio del equipo, no regla oficial. Datos del modelo en [`../investigacion/RE
    de octubre, tasa de los perfiles prioritarios frente al promedio, MAE.
 4. Todo elemento que no apoye la conclusión se elimina.
 
-**Pendiente:** si clasificamos (vie 4 dic, noche), cruzar esta ficha con la rúbrica y armar las diapositivas del modelo (la fase inicial es solo con diapositivas), el guion de 7 minutos y el plan del MVP, como dice
+**Pendiente:** como estamos en la semifinal (vie 4 dic, noche), cruzar esta ficha con la rúbrica, que aún no llega, y armar las diapositivas del modelo (la fase inicial es solo con diapositivas), el guion de 7 minutos y el plan del MVP, como dice
 [`calendario.md`](calendario.md).

@@ -32,11 +32,13 @@ Después de subir, registrarlo en [`../../envios/registro.md`](../../envios/regi
 - Marcar como máximo 3 envíos en la pestaña *Submissions* de Kaggle.
 - Cada uno debe tener su código reproducible: un tag `envio-NN` en `main` (ver [`../metodologia/envios.md`](../metodologia/envios.md)).
 
-## 3. Día presencial (sáb 5 dic, solo si clasificamos)
+## 3. Día presencial (sáb 5 dic; estamos en la semifinal)
+
+Quedamos 12.º en el privado, fuera del corte del 10.º. Estamos en la semifinal porque, según el equipo, se ampliaron los cupos (sin confirmación escrita en el repo).
 
 - Trabajo en la fase de construcción (9:00 am – 3:00 pm).
 - Semifinal técnica ante 3 jurados.
-- Si pasamos: presentación ejecutiva y preguntas en la Gran Final.
+- Si pasamos a la final: presentación ejecutiva y preguntas en la Gran Final.
 
 Lo que ya se sabe de la presentación:
 

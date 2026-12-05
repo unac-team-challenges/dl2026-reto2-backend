@@ -72,4 +72,4 @@ Distancias que importan para la clasificación (aritmética sobre la tabla):
 
 ## Decisión y por qué
 
-Sin cambios en el código ni en los envíos (Kaggle ya cerró). Para el MVP y el pitch: el centro por defecto, cada desvío con su precio (+0.0013 el contraste, +0.0038 el nivel, +0.0028 D1 frente al 06 en privado), cero bandas del ABC, y contar el resultado tal cual: 12.º, 0.005530, con el 06 habiendo sido 1.º. No verificado en este repo: qué se dirá para explicar la semifinal con el 12.º puesto; lo decide el humano.
+Sin cambios en el código ni en los envíos (Kaggle ya cerró). Para el MVP y el pitch: el centro por defecto, cada desvío con su precio (+0.0013 el contraste, +0.0038 el nivel, +0.0028 D1 frente al 06 en privado), cero bandas del ABC, y contar el resultado tal cual: 12.º, 0.005530, con el 06 habiendo sido 1.º. Sobre la semifinal con el 12.º puesto: según el equipo se ampliaron los cupos; no hay confirmación escrita en este repo, y qué se dirá en la sala lo decide el humano.

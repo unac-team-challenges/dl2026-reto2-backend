@@ -36,4 +36,4 @@ La hora exacta de la semifinal y de la final no está publicada.
 | Mié 2 dic | Repo listo, datos descargados, EDA y validación temporal definida. Primer envío base. |
 | Jue 3 dic | Modelo calibrado e iteraciones. Registrar cada envío en [`../../envios/registro.md`](../../envios/registro.md). |
 | Vie 4 dic, antes de las 5:00 pm | Elegir los 3 envíos finales en Kaggle, con su código etiquetado en `main`. Dejar 1 hora de margen. |
-| Vie 4 dic, noche | Si clasificamos: leer la rúbrica, preparar las diapositivas del modelo (fase inicial), el pitch de 7 minutos y el plan del MVP para el sábado. |
+| Vie 4 dic, noche | Estamos en la semifinal (el equipo dice que se ampliaron los cupos; el repo no tiene la confirmación escrita): leer la rúbrica, preparar las diapositivas del modelo (fase inicial), el pitch de 7 minutos y el plan del MVP para el sábado. |

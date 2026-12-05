@@ -1,6 +1,6 @@
 # Plan del sábado 5 dic (filas 370 y 371)
 
-Solo aplica si clasificamos (el privado se revela el vie 4 dic, 7:00 pm). Horario del día: [`calendario.md`](calendario.md). Qué se evalúa: [`evaluacion.md`](evaluacion.md).
+Aplica porque estamos en la semifinal (el privado salió el vie 4 dic, 7:00 pm: 12.º; el equipo dice que se ampliaron los cupos, sin confirmación escrita en el repo). Horario del día: [`calendario.md`](calendario.md). Qué se evalúa: [`evaluacion.md`](evaluacion.md).
 
 ## Meta para las 3:00 pm
 
