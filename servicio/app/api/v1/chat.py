@@ -40,6 +40,7 @@ def enviar_chat(
     Un modelo local clasifica la pregunta y redacta; el código valida los parámetros, hace la consulta y
     verifica que cada cifra del texto esté en el resultado. Si el modelo no está, falla o inventa una
     cifra, la respuesta es una plantilla fija (`fuente: "plantilla"`). Fuera de alcance o sin parámetros
-    suficientes, responde una frase fija con código 200. El historial solo es contexto.
+    suficientes, responde una frase fija con código 200. Si ya hay demasiadas preguntas usando el modelo,
+    responde sin él. `historial` se acepta y valida pero hoy no se usa. `respuesta` es texto plano.
     """
     return responder(peticion, d, cliente, puerta)

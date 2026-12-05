@@ -2,7 +2,7 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, StrictFloat, field_validator
 
 from app.chat.intenciones import Intencion
 
@@ -18,7 +18,8 @@ class Turno(BaseModel):
 class Controles(BaseModel):
     """Valores de los controles de la pantalla; se usan si el mensaje no dice capacidad o escenario."""
 
-    capacidad: float | None = Field(
+    # Estricto: `true` o `"0.5"` son 422 (no 1.0 ni 0.5); los enteros 0 y 1 sí valen.
+    capacidad: StrictFloat | None = Field(
         default=None, ge=0, le=1, description="Fracción de clientes que se puede llamar, de 0 a 1."
     )
     escenario: str | None = Field(default=None, max_length=50, description="Escenario elegido, p. ej. 06.")
@@ -29,7 +30,7 @@ class PeticionChat(BaseModel):
     historial: list[Turno] = Field(
         default_factory=list,
         max_length=MAX_TURNOS,
-        description="Últimos turnos, solo como contexto: nunca deciden una cifra.",
+        description="Últimos turnos. Se acepta y valida pero hoy no se usa: nunca decide una cifra.",
     )
     controles: Controles | None = None
 
@@ -54,7 +55,10 @@ class PeticionChat(BaseModel):
 
 
 class RespuestaChat(BaseModel):
-    respuesta: str = Field(description="Texto para la persona, en español.")
+    respuesta: str = Field(
+        description="Texto para la persona, en español. El frontend debe mostrarlo como texto plano, nunca "
+        "como HTML ni Markdown."
+    )
     intencion: Intencion
     fuente: Literal["llm", "plantilla"] = Field(
         description="`llm` si el texto lo redactó el modelo y pasó el candado de cifras; si no, `plantilla`."

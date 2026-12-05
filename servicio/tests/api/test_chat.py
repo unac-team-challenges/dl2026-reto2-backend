@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.api.deps import obtener_cliente_llm, obtener_puerta_llm
 from app.chat.intenciones import FRASE_AYUDA, FRASE_FUERA_DE_ALCANCE, ClasificacionIntencion, Intencion
+from app.chat.orquestador import FRASE_ACLARAR_CAPACIDAD
 from app.config import Settings
 from app.llm.cliente import ClienteFalso, ClienteOllama
 from app.logging import FormatoJson
@@ -86,6 +87,8 @@ def test_escenario_desconocido_y_controles(con_llm):
         {"mensaje": "hola", "historial": [{"rol": "usuario", "texto": "a" * 501}]},
         {"mensaje": "hola", "controles": {"capacidad": 25}},
         {"mensaje": "hola", "controles": {"capacidad": -0.1}},
+        {"mensaje": "hola", "controles": {"capacidad": True}},
+        {"mensaje": "hola", "controles": {"capacidad": "0.5"}},
     ],
 )
 def test_peticion_invalida_es_422_con_respuesta_error(con_llm, cuerpo):
@@ -215,3 +218,35 @@ def test_la_app_comparte_una_puerta_con_la_concurrencia_configurada(settings):
     app = create_app(settings.model_copy(update={"ollama_concurrencia": 3}))
     puerta = obtener_puerta_llm(type("R", (), {"app": app})())
     assert [puerta.tomar() for _ in range(4)] == [True, True, True, False]
+
+
+@pytest.mark.parametrize("capacidad", [0, 1, 0.5])
+def test_controles_aceptan_capacidad_0_1_y_fracciones(con_llm, capacidad):
+    c = ClienteFalso(ClasificacionIntencion(intencion=Intencion.plan))
+    r = con_llm(c).post(RUTA, json={"mensaje": "plan", "controles": {"capacidad": capacidad}})
+    assert r.status_code == 200 and r.json()["resultado"]["capacidad"] == capacidad
+
+
+def test_plan_al_250_no_devuelve_el_plan_de_los_controles(con_llm):
+    r = con_llm(ClienteFalso(disponible=False)).post(
+        RUTA, json={"mensaje": "plan al 250 %", "controles": {"capacidad": 0.5}}
+    )
+    assert r.status_code == 200
+    assert (r.json()["resultado"], r.json()["fuente"]) == (None, "plantilla")
+    assert r.json()["respuesta"] == FRASE_ACLARAR_CAPACIDAD
+
+
+def test_historial_se_describe_como_aceptado_pero_sin_uso():
+    esquema = create_app(Settings()).openapi()
+    historial = esquema["components"]["schemas"]["PeticionChat"]["properties"]["historial"]
+    assert "hoy no se usa" in historial["description"]
+    assert "hoy no se usa" in esquema["paths"][RUTA]["post"]["description"]
+    assert "solo como contexto" not in str(esquema) and "solo es contexto" not in str(esquema)
+
+
+def test_respuesta_se_documenta_como_texto_plano():
+    esquema = create_app(Settings()).openapi()
+    assert (
+        "texto plano"
+        in esquema["components"]["schemas"]["RespuestaChat"]["properties"]["respuesta"]["description"]
+    )
