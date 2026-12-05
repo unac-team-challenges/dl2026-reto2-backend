@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.api.deps import obtener_datos
 from app.errores import DatosNoDisponibles
@@ -8,9 +8,11 @@ router = APIRouter(tags=["salud"])
 
 
 class RespuestaSalud(BaseModel):
-    servicio: str
-    datos: bool
-    ollama: bool
+    """Estado del servicio; nunca falla aunque falten los datos o el modelo."""
+
+    servicio: str = Field(description="`ok` mientras el servicio responde.")
+    datos: bool = Field(description="`true` si `datos.json` está cargado y es válido.")
+    ollama: bool = Field(description="`true` si el modelo local responde.")
 
     model_config = {"json_schema_extra": {"examples": [{"servicio": "ok", "datos": True, "ollama": False}]}}
 

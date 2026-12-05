@@ -1,0 +1,323 @@
+{
+  "components": {
+    "schemas": {
+      "Controles": {
+        "description": "Valores de los controles de la pantalla; se usan si el mensaje no dice capacidad o escenario.",
+        "properties": {
+          "capacidad": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fracción de clientes que se puede llamar, de 0 a 1.",
+            "title": "Capacidad"
+          },
+          "escenario": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Escenario elegido, p. ej. 06.",
+            "title": "Escenario"
+          }
+        },
+        "title": "Controles",
+        "type": "object"
+      },
+      "Intencion": {
+        "description": "Lista cerrada: cualquier otra cosa es `fuera_de_alcance`. `exportar` queda fuera en P1.",
+        "enum": [
+          "plan",
+          "perfil",
+          "escenarios",
+          "historia",
+          "evidencia",
+          "ayuda",
+          "fuera_de_alcance"
+        ],
+        "title": "Intencion",
+        "type": "string"
+      },
+      "PeticionChat": {
+        "examples": [
+          {
+            "controles": {
+              "capacidad": 0.25,
+              "escenario": "envio-06"
+            },
+            "historial": [
+              {
+                "rol": "usuario",
+                "texto": "hola"
+              }
+            ],
+            "mensaje": "¿A quién llamo primero con el 25 %?"
+          }
+        ],
+        "properties": {
+          "controles": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Controles"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "historial": {
+            "description": "Últimos turnos, solo como contexto: nunca deciden una cifra.",
+            "items": {
+              "$ref": "#/components/schemas/Turno"
+            },
+            "maxItems": 4,
+            "title": "Historial",
+            "type": "array"
+          },
+          "mensaje": {
+            "description": "Pregunta de la persona.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Mensaje",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mensaje"
+        ],
+        "title": "PeticionChat",
+        "type": "object"
+      },
+      "RespuestaChat": {
+        "examples": [
+          {
+            "fuente": "plantilla",
+            "intencion": "plan",
+            "respuesta": "Con una capacidad de 25 % llamas al 25 % de los clientes.",
+            "resultado": {
+              "capacidad": 0.25,
+              "escenario": "envio-06",
+              "llamados": 0.25
+            }
+          }
+        ],
+        "properties": {
+          "fuente": {
+            "description": "`llm` si el texto lo redactó el modelo y pasó el candado de cifras; si no, `plantilla`.",
+            "enum": [
+              "llm",
+              "plantilla"
+            ],
+            "title": "Fuente",
+            "type": "string"
+          },
+          "intencion": {
+            "$ref": "#/components/schemas/Intencion"
+          },
+          "respuesta": {
+            "description": "Texto para la persona, en español.",
+            "title": "Respuesta",
+            "type": "string"
+          },
+          "resultado": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Resultado de la consulta que respalda las cifras; `null` sin consulta.",
+            "title": "Resultado"
+          }
+        },
+        "required": [
+          "respuesta",
+          "intencion",
+          "fuente"
+        ],
+        "title": "RespuestaChat",
+        "type": "object"
+      },
+      "RespuestaError": {
+        "description": "Forma única de todos los errores de la API.",
+        "examples": [
+          {
+            "codigo": "no_encontrado",
+            "detalle": "El perfil P99 no existe."
+          }
+        ],
+        "properties": {
+          "codigo": {
+            "description": "Identificador estable del error, para el frontend.",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "detalle": {
+            "description": "Explicación legible, en español.",
+            "title": "Detalle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detalle",
+          "codigo"
+        ],
+        "title": "RespuestaError",
+        "type": "object"
+      },
+      "RespuestaSalud": {
+        "description": "Estado del servicio; nunca falla aunque falten los datos o el modelo.",
+        "examples": [
+          {
+            "datos": true,
+            "ollama": false,
+            "servicio": "ok"
+          }
+        ],
+        "properties": {
+          "datos": {
+            "description": "`true` si `datos.json` está cargado y es válido.",
+            "title": "Datos",
+            "type": "boolean"
+          },
+          "ollama": {
+            "description": "`true` si el modelo local responde.",
+            "title": "Ollama",
+            "type": "boolean"
+          },
+          "servicio": {
+            "description": "`ok` mientras el servicio responde.",
+            "title": "Servicio",
+            "type": "string"
+          }
+        },
+        "required": [
+          "servicio",
+          "datos",
+          "ollama"
+        ],
+        "title": "RespuestaSalud",
+        "type": "object"
+      },
+      "Turno": {
+        "properties": {
+          "rol": {
+            "enum": [
+              "usuario",
+              "asistente"
+            ],
+            "title": "Rol",
+            "type": "string"
+          },
+          "texto": {
+            "maxLength": 500,
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rol",
+          "texto"
+        ],
+        "title": "Turno",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Estado del servicio y chat con candado de cifras. El plan, los perfiles y los escenarios los calcula la web con su propio núcleo. Solo escucha en 127.0.0.1.",
+    "title": "Data League 2026 · Reto 2 · Servicio local",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/chat": {
+      "post": {
+        "description": "Responde una pregunta sobre el plan de llamadas con cifras que salen solo de `datos.json`.\n\nUn modelo local clasifica la pregunta y redacta; el código valida los parámetros, hace la consulta y\nverifica que cada cifra del texto esté en el resultado. Si el modelo no está, falla o inventa una\ncifra, la respuesta es una plantilla fija (`fuente: \"plantilla\"`). Fuera de alcance o sin parámetros\nsuficientes, responde una frase fija con código 200. El historial solo es contexto.",
+        "operationId": "enviar_chat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeticionChat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaChat"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "Mensaje vacío o de más de 500 caracteres, historial de más de 4 turnos o controles inválidos."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaError"
+                }
+              }
+            },
+            "description": "datos.json no está disponible o no es válido."
+          }
+        },
+        "summary": "Preguntar al asistente",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/v1/salud": {
+      "get": {
+        "description": "Siempre responde: no falla si faltan los datos o Ollama está apagado. `ollama` se conecta después.",
+        "operationId": "obtener_salud",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaSalud"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Estado del servicio",
+        "tags": [
+          "salud"
+        ]
+      }
+    }
+  }
+}
