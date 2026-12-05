@@ -82,3 +82,24 @@ Si el MAE privado de la terna queda fuera de 0.0056–0.0166, el modelo generati
 | τ ~ U(0, 0.15), γ ~ N(1, 0.15) | 0.0061 | 0.0111 | 0.0254 |
 
 Un MAE privado entre 0.0166 y 0.025 indicaría una deriva de octubre mayor que la del prior original, no un error de la terna.
+
+## Resultado privado (Kaggle, vie 4 dic 2026, 19:00 PET)
+
+Tabla privada publicada tras el cierre. Pasaban los 10 primeros (10.º: 0.005250; 1.º: 0.004308). Los finales marcados fueron 03 + 05 + 11: puesto 12.º con 0.005530.
+
+| Envío | Público | Privado | Final |
+|---|---|---|---|
+| 06 | 0.008674 | **0.004181** | No |
+| 08 | 0.008723 | 0.004204 | No |
+| 10 | 0.008768 | 0.004288 | No |
+| 07 | 0.008851 | 0.004298 | No |
+| 12 | 0.008264 | 0.004408 | No |
+| 09 | 0.009056 | 0.004880 | No |
+| 04 | 0.010141 | 0.005212 | No |
+| 02 | 0.008941 | 0.005392 | No |
+| 03 | 0.009714 | 0.005530 | Sí |
+| 11 | 0.008250 | 0.006989 | Sí |
+| 05 | 0.009284 | 0.007942 | Sí |
+| 01 | 0.015700 | 0.012186 | No |
+
+El centro del modelo (06) habría sido 1.º. El MVP lo muestra por defecto y usa estos puntajes (`mvp/escenarios.py`).
