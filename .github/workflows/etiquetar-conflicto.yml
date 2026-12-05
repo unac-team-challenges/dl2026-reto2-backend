@@ -2,12 +2,16 @@ name: etiquetar-conflicto
 
 # GitHub no corre CI sobre un PR con conflicto y no avisa. Este workflow pone la etiqueta `conflicto`
 # al PR que no se puede fusionar con su base y la quita cuando se resuelve.
-# Sin checkout: nunca ejecuta código del PR. Con `pull_request_target` corre la versión de la rama base.
+# Sin checkout: nunca ejecuta código del PR.
+# No usa `pull_request_target`: GitHub lo restringe por defecto en repos públicos (startup_failure).
+# Limitación de `pull_request`: GitHub no lo corre sobre un PR que ya nace con conflicto; en ese caso la etiqueta
+# llega cuando se hace push a develop o main, o al lanzarlo a mano (workflow_dispatch) sobre la rama base.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
   push:
     branches: [develop, main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,6 +20,8 @@ permissions:
 
 jobs:
   etiquetar-conflicto:
+    # Los PR de forks reciben un token de solo lectura: no pueden etiquetar.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v9
@@ -33,8 +39,8 @@ jobs:
               });
             }
 
-            // En un PR, solo ese PR. En un push a develop o main, todos los PR abiertos hacia esa rama.
-            const numeros = context.eventName === 'pull_request_target'
+            // En un PR, solo ese PR. En un push o lanzamiento manual, todos los PR abiertos hacia esa rama.
+            const numeros = context.eventName === 'pull_request'
               ? [context.payload.pull_request.number]
               : (await github.paginate(github.rest.pulls.list, {
                   owner, repo, state: 'open', base: context.ref.replace('refs/heads/', ''),
