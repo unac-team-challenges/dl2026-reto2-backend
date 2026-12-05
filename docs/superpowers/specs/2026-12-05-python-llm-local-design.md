@@ -95,7 +95,7 @@ backend (offline)                    frontend (estático, navegador o Tauri)
                                           ▼  POST /chat {mensaje, historial, controles}
 backend/servicio/ (FastAPI, 127.0.0.1)
   1. ORQUESTADOR  ── LangChain ChatOllama (salida estructurada) ──► {intencion, parametros}
-        │   código valida: intención ∈ lista cerrada, perfil ∈ P01..P20, capacidad 0–100,
+        │   código valida: intención ∈ lista cerrada, perfil ∈ P01..P20, capacidad 0–1 (fracción, igual que el frontend; el chat convierte «25 %» en 0.25),
         │   escenario ∈ datos.json. Si no cumple: frase fija de aclaración o de fuera de alcance
         ▼
   2. EJECUTOR  ── consulta.py (sin LLM) ──► resultado con cifras  (mismas funciones que MCP y CLI)

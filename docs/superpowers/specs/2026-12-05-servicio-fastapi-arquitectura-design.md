@@ -63,7 +63,7 @@ backend/CLAUDE.md        # extendido: mapa, comandos, reglas del servicio
 ## Contrato de la API
 
 - Prefijo `/api/v1`. Cada ruta tiene `operation_id` estable (`obtener_plan`, `obtener_perfil`, …), `summary`, `tags`, modelos de respuesta y de error (`RespuestaError`) y ejemplos.
-- `GET /api/v1/salud` (servicio y Ollama), `GET /api/v1/plan?capacidad=&escenario=`, `GET /api/v1/perfiles/{perfil}`, `GET /api/v1/escenarios`, `GET /api/v1/historia/{perfil}`, `GET /api/v1/evidencia`, `POST /api/v1/chat` con `{mensaje, historial (máx. 4 turnos), controles}` y respuesta `{respuesta, intencion, fuente: "llm"|"plantilla", resultado}`.
+- `GET /api/v1/salud` (servicio y Ollama), `GET /api/v1/plan?capacidad=&escenario=` (`capacidad` es una fracción de 0 a 1, igual que en el frontend), `GET /api/v1/perfiles/{perfil}`, `GET /api/v1/escenarios`, `GET /api/v1/historia/{perfil}`, `GET /api/v1/evidencia`, `POST /api/v1/chat` con `{mensaje, historial (máx. 4 turnos), controles}` y respuesta `{respuesta, intencion, fuente: "llm"|"plantilla", resultado}`.
 - `GET` para consultas sin efectos; `POST` solo para `/chat` (lleva cuerpo). Códigos: 200, 404 (perfil o escenario), 422 (validación de pydantic), 503 (datos no cargados).
 - Esto reemplaza `POST /chat` y `GET /salud` sin prefijo del diseño anterior.
 - El frontend genera sus tipos desde `openapi.json` con `openapi-typescript`; esa parte la hace el equipo del frontend en su repo.
