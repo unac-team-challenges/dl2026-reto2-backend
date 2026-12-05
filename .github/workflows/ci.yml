@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  envios:
+  validar-envios-y-bloquear-datos:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

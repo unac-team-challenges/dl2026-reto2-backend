@@ -7,7 +7,7 @@ on:
 permissions: {}
 
 jobs:
-  titulo-pr:
+  validar-titulo-pr:
     runs-on: ubuntu-latest
     steps:
       - name: Validar título y rama de origen
