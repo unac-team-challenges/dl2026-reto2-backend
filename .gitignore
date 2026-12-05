@@ -29,3 +29,12 @@ __pycache__/
 
 # MVP: se genera con mvp/generar.py (lleva conteos por perfil del mapa de prueba)
 mvp/index.html
+mvp/app/public/datos.json
+target/
+mvp/app/node_modules/
+mvp/app/dist/
+
+# Tauri: esquemas que genera tauri-build
+mvp/app/src-tauri/gen/
+mvp/app/test-results/
+mvp/app/playwright-report/
