@@ -18,6 +18,7 @@ Autoprueba: reproduce los 4 envíos desde el JSON escrito con error ≤ 1e-6 y f
 import hashlib
 import json
 import subprocess
+import sys
 
 import numpy as np
 from generar import PERF, RAIZ, leer
@@ -44,6 +45,16 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=RAIZ, capture_output=True, text=True, check=True).stdout.strip()
 
 
+def historia():
+    """Tasa real por perfil y mes de entrenamiento (agregados, como `clientes`): alimenta el relieve 3D."""
+    sys.path.insert(0, str(RAIZ))
+    from modelo.pipeline import perfil
+    tr = pd.read_csv(RAIZ / "datos/entrenamiento.csv", usecols=["FECHA", "TARGET", "AVANCE_CUO_TOT", "SOW_ENT"])
+    tr["P"] = perfil(tr)
+    m = tr.dropna(subset=["P"]).groupby(["FECHA", "P"]).TARGET.mean().unstack().reindex(columns=PERF)
+    return {f[:7]: fila.round(6).tolist() for f, fila in m.iterrows()}
+
+
 def datos():
     n = pd.read_csv(RAIZ / "datos/mapa_perfiles_reto2.csv").ID_PERFIL.value_counts().reindex(PERF)
     assert n.notna().all(), "faltan perfiles en el mapa"
@@ -67,6 +78,7 @@ def datos():
                        for k, (f, nivel, gamma, d) in ESCENARIOS.items()},
         "por_defecto": "envio-06",
         # comprobado en agosto con la forma 019 (ficha 500, fila 363; verificado por el revisor en R20)
+        "historia": historia(),
         "evidencia": {"agosto": {"pct_clientes": 25, "pct_demanda": 34.3}},
         "procedencia": procedencia,
     }
