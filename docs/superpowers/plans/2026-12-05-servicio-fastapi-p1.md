@@ -27,7 +27,7 @@
 - `/chat` con modelo falso que devuelve una cifra inventada → respuesta es la plantilla (Task 7, 8).
 - `mensaje` con comillas, saltos de línea, 5 000 caracteres o vacío → 422 o respuesta fija, nunca 500 (Task 8).
 - `datos.json` ausente o con `version != 1` → `/salud` sigue vivo y las rutas de datos dan 503 (Task 3, 5).
-- `capacidad` fuera de 0–100, `NaN`, perfil `P99` → 422/404 con `RespuestaError` (Task 5).
+- `capacidad` fuera de 0–1 (p. ej. `25` por confundirla con un porcentaje), `NaN`, perfil `P99` → 422/404 con `RespuestaError` (Task 5).
 - `openapi.json` desactualizado → la prueba falla con instrucción de regenerar (Task 9).
 - Ollama apagado → `/chat` responde por palabras clave y `/salud` informa `ollama: false` (Task 6, 8).
 
@@ -67,7 +67,7 @@
 - Create: `servicio/app/dominio/datos.py`, `servicio/tests/fixtures/datos_prueba.json`, `servicio/tests/dominio/test_datos.py`
 
 **Interfaces:**
-- Produces: modelos pydantic `EscenarioDatos`, `Evidencia`, `Datos` con los campos de `frontend/src/datos.ts` (`version, perfiles, matriz, clientes, formas, escenarios, por_defecto, historia, kaggle, evidencia, procedencia`); `cargar_datos(ruta: Path) -> Datos` (lanza `DatosNoDisponibles(ErrorDeDominio)` con status 503 si falta el archivo o `version != 1` o no valida); en `deps.py`: `obtener_datos(request) -> Datos`.
+- Produces: modelos pydantic `EscenarioDatos`, `Evidencia`, `Datos` con los campos de `frontend/src/datos.ts` (`version, perfiles, matriz, clientes, formas, escenarios, por_defecto, historia, kaggle, evidencia, procedencia`); `cargar_datos(ruta: Path) -> Datos` (lanza `DatosNoDisponibles(ErrorDeDominio)` (definida en `app/errores.py`, no aquí, para evitar imports circulares) con status 503 si falta el archivo o `version != 1` o no valida); en `deps.py`: `obtener_datos(request) -> Datos`.
 
 - [ ] **Step 1: Test:** carga el fixture; archivo inexistente → `DatosNoDisponibles`; `version: 2` → `DatosNoDisponibles` con «versión»; largo de `clientes` ≠ largo de `perfiles` → error; `por_defecto` que no existe en `escenarios` → error. El fixture tiene 4 perfiles `P01..P04`, 2 escenarios y 2 meses de historia, con valores inventados.
 - [ ] **Step 2:** FAIL. **Step 3:** Implementar con validadores pydantic. **Step 4:** PASS. **Step 5:** Commit `feat(servicio): carga y validación de datos.json (#11)`.
@@ -79,9 +79,9 @@
 
 **Interfaces:**
 - Consumes: `Datos`, `tasas`, `plan`.
-- Produces: `consultar_plan(d: Datos, capacidad: float, escenario: str | None) -> ResultadoPlan` (capacidad en porcentaje 0–100); `consultar_perfil(d, perfil: str, escenario: str | None) -> ResultadoPerfil`; `consultar_escenarios(d) -> list[ResultadoEscenario]` ordenados por `mae_privado`; `consultar_historia(d, perfil) -> ResultadoHistoria`; `consultar_evidencia(d) -> ResultadoEvidencia`. Perfil o escenario desconocido → `NoEncontrado(ErrorDeDominio)` status 404; capacidad fuera de 0–100 o no finita → `ParametroInvalido` status 422. Cada `Resultado*` es un `BaseModel` con cifras ya redondeadas para mostrar.
+- Produces: `consultar_plan(d: Datos, capacidad: float, escenario: str | None) -> ResultadoPlan` (capacidad como fracción 0–1, igual que el frontend; se rechaza `25` por parecer un porcentaje); `consultar_perfil(d, perfil: str, escenario: str | None) -> ResultadoPerfil`; `consultar_escenarios(d) -> list[ResultadoEscenario]` ordenados por `mae_privado`; `consultar_historia(d, perfil) -> ResultadoHistoria`; `consultar_evidencia(d) -> ResultadoEvidencia`. Perfil o escenario desconocido → `NoEncontrado(ErrorDeDominio)` status 404 (definida en `app/errores.py`); capacidad fuera de 0–1 o no finita → `ParametroInvalido` status 422 (también en `app/errores.py`). Cada `Resultado*` es un `BaseModel` con cifras ya redondeadas para mostrar.
 
-- [ ] **Step 1: Test** con el fixture: el plan al 50 % tiene `llamados≈0.5`; `P99` → `NoEncontrado`; capacidad `-1`, `101` y `NaN` → `ParametroInvalido`; escenarios ordenados; historia de `P01` devuelve un valor por mes; `consultar_plan` sin escenario usa `por_defecto`.
+- [ ] **Step 1: Test** con el fixture: el plan con capacidad `0.5` tiene `llamados≈0.5`; `P99` → `NoEncontrado`; capacidad `-0.1`, `1.1`, `25` y `NaN` → `ParametroInvalido`; escenarios ordenados; historia de `P01` devuelve un valor por mes; `consultar_plan` sin escenario usa `por_defecto`.
 - [ ] **Step 2:** FAIL. **Step 3:** Implementar sin LLM ni E/S. **Step 4:** PASS. **Step 5:** Commit `feat(servicio): consultas por intención sobre datos.json (#11)`.
 
 ### Task 5: Rutas de datos v1
@@ -104,7 +104,7 @@
 **Interfaces:**
 - Produces: `class Intencion(StrEnum)`: `plan, perfil, escenarios, historia, evidencia, ayuda, fuera_de_alcance`; `PLANTILLAS: dict[Intencion, Callable[[BaseModel], str]]` y `FRASE_FUERA_DE_ALCANCE`; `class ClienteLLM(Protocol)` con `clasificar(mensaje: str) -> ClasificacionIntencion` (`intencion: Intencion`, `parametros: dict[str, str | float]`) y `redactar(mensaje: str, resultado_formateado: str) -> str`, y `disponible() -> bool`; `ClienteFalso(clasificacion=…, texto=…)` configurable; `ClienteOllama(modelo, url)` según la documentación oficial de `langchain-ollama` (`ChatOllama.with_structured_output` con un esquema cuyo campo `intencion` es el enum; cualquier valor inválido → `fuera_de_alcance`); `clasificar_por_palabras(mensaje: str) -> ClasificacionIntencion`. `exportar` queda fuera de la lista en P1.
 
-- [ ] **Step 1: Test:** palabras clave: «plan al 25 %» → `plan` con `capacidad=25`; «por qué P16 está primero» → `perfil` con `perfil="P16"`; «compara escenarios» → `escenarios`; «qué puedo preguntar» → `ayuda`; «receta de lasaña» → `fuera_de_alcance`; `ClienteFalso` implementa el Protocol; `ClienteOllama.disponible()` es `False` si la URL no responde (sin lanzar).
+- [ ] **Step 1: Test:** palabras clave: «plan al 25 %» → `plan` con `capacidad=0.25`; «por qué P16 está primero» → `perfil` con `perfil="P16"`; «compara escenarios» → `escenarios`; «qué puedo preguntar» → `ayuda`; «receta de lasaña» → `fuera_de_alcance`; `ClienteFalso` implementa el Protocol; `ClienteOllama.disponible()` es `False` si la URL no responde (sin lanzar).
 - [ ] **Step 2:** FAIL. **Step 3:** Implementar; plantillas fijas por intención en español. **Step 4:** PASS. **Step 5:** Commit `feat(servicio): intenciones, clientes LLM y clasificador de respaldo (#11)`.
 
 ### Task 7: Candado de cifras

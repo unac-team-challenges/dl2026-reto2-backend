@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "perfiles": ["P01", "P02", "P03", "P04"],
+  "matriz": {"filas": ["alta", "baja"], "columnas": ["a", "b"]},
+  "clientes": [10, 20, 30, 40],
+  "formas": {"fuerte": [2, 1, 0.5, 0.25], "plana": [1, 1, 1, 1]},
+  "escenarios": {
+    "03": {"forma": "fuerte", "nivel": 0.2, "gamma": 1.0, "nombre": "Escenario de prueba 03",
+           "mae_publico": 0.0101, "mae_privado": 0.0202, "final": false},
+    "06": {"forma": "fuerte", "nivel": 0.25, "gamma": 0.9, "nombre": "Escenario de prueba 06",
+           "mae_publico": 0.0111, "mae_privado": 0.0151, "final": true}
+  },
+  "por_defecto": "06",
+  "historia": {
+    "2025-05": [0.4, 0.3, 0.2, 0.1],
+    "2025-06": [0.5, 0.35, 0.2, 0.15]
+  },
+  "kaggle": {"privado_primero": 0.01, "privado_decimo": 0.02},
+  "evidencia": {
+    "capacidad": 0.25,
+    "meses": {
+      "2025-06": {"nivel": 0.2, "modelo": 0.6, "perfecto": 0.7, "spearman": 0.9}
+    },
+    "prediccion": {"03": 0.0202},
+    "regla": {"p05": 0.01, "mediana": 0.02, "p95": 0.03, "real": 0.02},
+    "linea_base": {"modelo": 0.01, "historica": 0.02}
+  },
+  "procedencia": {"03": {"md5": "0000", "commit": "abc1234"}}
+}
