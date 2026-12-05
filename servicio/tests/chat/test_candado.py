@@ -75,7 +75,10 @@ def test_cifra_inventada_falla(r, texto):
 
 def test_porcentaje_coincide_con_fraccion_o_con_valor_en_porcentaje():
     assert verificar("el 34 %", R(captado=0.34)) is True  # fracción
-    assert verificar("el 34 %", R(captado=0.5, llamados=34.0)) is True  # ya en porcentaje
+    assert verificar("el 34 %", R(captado=0.5, llamados=34.0)) is False  # 34.0 es un conteo, no un porcentaje
+    assert (
+        verificar("el 34 %", R(captado=0.5, escenario="34 %")) is True
+    )  # porcentaje explícito en el resultado
     assert verificar("el 34,0 %", R(captado=0.34)) is True  # los decimales del texto no obligan a otra cifra
     assert verificar("el 34,0 %", R(captado=0.337)) is False  # 33,7 no es 34,0
     assert verificar("el 0,34", R(captado=0.34)) is True  # sin % solo vale el valor tal cual
@@ -150,6 +153,219 @@ def test_articulos_no_son_numeros(r):
     assert verificar("Una lista y un perfil, uno por uno.", r) is True
 
 
+# ----------------------------------------------------------------- separadores de miles
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "120.000 clientes",
+        "120 000 clientes",
+        "120.000.000 clientes",
+        "120 000 000 clientes",
+        "1,200,000 clientes",
+        "120\u00a0000 clientes",  # espacio duro
+        "120\u202f000 clientes",  # espacio duro fino
+        "1.200 clientes",
+    ],
+)
+def test_separador_de_miles_es_un_solo_numero_y_no_deja_pasar_cifras_inventadas(r, texto):
+    assert verificar(texto, r) is False  # clientes=120, no 120000
+
+
+@pytest.mark.parametrize(
+    "texto",
+    ["120.000 clientes", "120 000 clientes", "120000 clientes", "120\u00a0000 clientes"],
+)
+def test_miles_coinciden_con_el_valor_completo(texto):
+    class G(BaseModel):
+        clientes: int = 120_000
+
+    assert verificar(texto, G()) is True
+    assert verificar(texto, R()) is False
+
+
+def test_miles_con_decimales_y_varios_grupos():
+    class G(BaseModel):
+        x: float = 1234.5
+        y: int = 120_000_000
+
+    assert verificar("1.234,5 clientes y 120.000.000", G()) is True
+    assert verificar("1.234,5 clientes y 120.000.001", G()) is False
+
+
+def test_miles_no_son_un_numero_suelto_con_ceros():
+    class G(BaseModel):
+        a: int = 120
+        b: int = 0
+
+    assert verificar("120.000", G()) is False
+    assert verificar("120 000", G()) is False
+
+
+def test_decimales_con_coma_o_punto_siguen_siendo_decimales():
+    class G(BaseModel):
+        a: float = 34.5
+        b: float = 0.34
+        c: float = 0.123
+        d: float = 0.4123
+
+    assert verificar("34,5", G()) is True
+    assert verificar("0.34", G()) is True
+    assert verificar("0,123", G()) is True  # tres decimales con coma (Spearman) no son miles
+    assert verificar("0.123", G()) is True  # un grupo que empieza en 0 no es de miles
+    assert verificar("0,4123", G()) is True
+    assert verificar("34,5 y 0,34", G()) is True
+    assert verificar("345", G()) is False  # ni «34,5» ni «0.34» se leen como enteros
+    assert verificar("36", G()) is False
+    assert verificar("0,2", G()) is False
+
+
+def test_numero_pegado_a_otro_sin_espacio_no_se_esconde():
+    class G(BaseModel):
+        a: int = 41
+
+    assert verificar("41 %,120 clientes", G()) is False  # la coma no esconde el 120
+    assert verificar("120.clientes", G()) is False
+
+
+# ----------------------------------------------------------------- «por ciento»
+
+
+def test_por_ciento_con_cifra_pasa_si_la_cifra_esta_en_el_resultado(r):
+    assert verificar("Captas el 34 por ciento de la demanda.", r) is True
+    assert verificar("Captas el 33,7 por  ciento de la demanda.", r) is True
+    assert verificar("Llamas al 25 POR CIENTO.", r) is True
+    assert verificar("Captas el 37 por ciento de la demanda.", r) is False
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "treinta por ciento",
+        "cien por ciento",
+        "ciento por ciento",
+        "cuarenta y uno por ciento",
+        "ciento veinte",
+    ],
+)
+def test_por_ciento_con_palabras_se_rechaza(r, texto):
+    assert verificar(texto, r) is False
+
+
+# ----------------------------------------------------------------- fracciones, ordinales y otras palabras
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "un tercio de los clientes",
+        "un cuarto de la demanda",
+        "tres cuartos",
+        "el tercero de la lista",
+        "en tercer lugar",
+        "en cuarto lugar",
+        "el quinto perfil",
+        "el sexto, el séptimo, el octavo y el noveno",
+        "el décimo perfil",
+        "en segundo lugar",
+        "la segunda opción",
+        "una decena de perfiles",
+        "un par de clientes",
+        "pares de perfiles",
+        "un centenar de clientes",
+        "un millar de clientes",
+        "veintiún clientes",
+        "veintiuno clientes",
+        "treintaicuatro clientes",
+        "treintaiún clientes",
+        "cuarentaicinco clientes",
+        "cincuenta y uno",
+        "cincuentaidós",
+        "sesentaitrés",
+        "setentaicuatro",
+        "ochentaicinco",
+        "noventaiséis",
+        "dieciocho clientes",
+        "doscientas personas",
+        "quinientas personas",
+        "ambos perfiles",
+        "una docena",
+        "el triple",
+        "el cuádruple",
+        "cero clientes",
+        "setecientos clientes",
+        "ochocientos clientes",
+        "novecientos clientes",
+    ],
+)
+def test_fracciones_ordinales_y_prefijos_en_palabras_se_rechazan(r, texto):
+    assert verificar(texto, r) is False
+
+
+def test_palabras_de_las_plantillas_no_se_rechazan(r):
+    assert (
+        verificar("Llama primero a P16; el primer perfil y la primera fila. Para ti, por si acaso.", r)
+        is True
+    )
+    assert (
+        verificar("Decimal, cuarteto y secundario no son números; tampoco el cuartel ni el ordenador.", r)
+        is True
+    )
+
+
+# ----------------------------------------------------------------- escala del porcentaje
+
+
+def test_con_porcentaje_un_conteo_no_vale():
+    class C(BaseModel):
+        no_molestados: float = 41.0
+        clientes: int = 120
+        capacidad: float = 0.25
+
+    assert verificar("41 % de los clientes", C()) is False  # no_molestados=41.0 es un conteo
+    assert verificar("120 % de los clientes", C()) is False  # clientes=120 es un conteo
+    assert verificar("41 por ciento de los clientes", C()) is False
+    assert verificar("41 clientes", C()) is True
+    assert verificar("41,0 clientes", C()) is True
+
+
+def test_con_porcentaje_la_fraccion_cruda_no_vale(r):
+    assert verificar("0,25 % de capacidad", r) is False  # llamados=0.25 es 25 %
+    assert verificar("0.337 %", r) is False
+    assert verificar("0,25 de capacidad", r) is True  # sin % vale tal cual
+    assert verificar("25 de capacidad", r) is False  # sin % no se multiplica
+    assert verificar("25 %", r) is True
+
+
+def test_porcentaje_explicito_en_el_resultado_vale_con_porcentaje():
+    class G(BaseModel):
+        texto: str = "tasa 12,5 %"
+        n: float = 7.0
+
+    assert verificar("12,5 %", G()) is True
+    assert verificar("12,5 por ciento", G()) is True
+    assert verificar("7 %", G()) is False
+    assert verificar("12,5", G()) is True  # la cifra de la cadena también vale sin %
+
+
+def test_cero_y_uno_flotantes_son_fracciones_pero_enteros_no():
+    class G(BaseModel):
+        a: float = 1.0
+        b: float = 0.0
+        n: int = 1
+        m: int = 0
+
+    class H(BaseModel):
+        n: int = 1
+        m: int = 0
+
+    assert verificar("100 % y 0 %", G()) is True
+    assert verificar("100 %", H()) is False
+    assert verificar("0 %", H()) is False
+    assert verificar("1 y 0", H()) is True
+
+
 # ----------------------------------------------------------------- frases prohibidas
 
 
@@ -177,6 +393,25 @@ def test_frases_prohibidas_con_acentos_y_espacios_raros(r):
     assert verificar("Gánamos", r) is False  # los acentos no sirven para esquivar la frase
     assert verificar("somos\n\n  1.º", r) is False
     assert verificar("hemos ganado", r) is False
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "hemos  ganado",
+        "hemos\tganado",
+        "hemos\nganado",
+        "hemos \n\t ganado",
+        "llegamos  al piso de azar",
+        "llegamos\tal\npiso",
+        "llegamos al  piso",
+        "somos\t\tel primero",
+        "somos  1.º",
+        "hemos\u00a0ganado",  # espacio duro
+    ],
+)
+def test_frases_prohibidas_con_cualquier_espacio_en_blanco(r, texto):
+    assert verificar(texto, r) is False
 
 
 def test_palabras_parecidas_inocuas_pasan(r):
@@ -236,6 +471,14 @@ def test_espacio_duro_entre_cifra_y_porcentaje(r):
         " " * 10_000,
         "ñ́" * 5_000,
         "34 % de la demanda. " * 500,
+        "120 " * 3_000,
+        "120.000" * 1_500,
+        "1,000," * 1_500,
+        "1 000 " * 1_700,
+        "por " * 2_500,
+        "par" + " " * 10_000 + "x",
+        "por" + " " * 10_000 + "ciento",
+        "34" + " " * 10_000 + "%",
     ],
 )
 def test_texto_de_10000_caracteres_es_rapido(r, texto):
@@ -269,15 +512,21 @@ def test_plantilla_de_plan_pasa_con_valores_aleatorios_y_redondeos_en_la_mitad()
     for _ in range(300):
         filas = [
             FilaPlan(
-                paso=k + 1, perfil=f"P{k + 1:02d}", parte=round(azar.random(), 4),
-                tasa=round(azar.random(), 4), clientes_a_llamar=azar.randint(0, 5000),
+                paso=k + 1,
+                perfil=f"P{k + 1:02d}",
+                parte=round(azar.random(), 4),
+                tasa=round(azar.random(), 4),
+                clientes_a_llamar=azar.randint(0, 5000),
             )
             for k in range(20)
         ]
         resultado = ResultadoPlan(
-            escenario="envio-06", capacidad=azar.choice([0.285, 0.125, 0.005, 0.25, round(azar.random(), 3)]),
-            captado=round(azar.random(), 4), llamados=round(azar.random(), 4),
-            no_molestados=round(azar.random() * 1e5, 1), filas=filas,
+            escenario="envio-06",
+            capacidad=azar.choice([0.285, 0.125, 0.005, 0.25, round(azar.random(), 3)]),
+            captado=round(azar.random(), 4),
+            llamados=round(azar.random(), 4),
+            no_molestados=round(azar.random() * 1e5, 1),
+            filas=filas,
         )
         assert verificar(PLANTILLAS[Intencion.plan](resultado), resultado)
 
