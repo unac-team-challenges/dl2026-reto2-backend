@@ -169,3 +169,14 @@ def test_plan_con_un_perfil_sin_clientes():
     assert p.llamados == pytest.approx(0.5, abs=1e-12)
     assert p.captado == pytest.approx(0.5, abs=1e-12)  # demanda 3 (solo P2); se capta 0.5 · 10 · 0.3 = 1.5
     assert p.no_molestados == pytest.approx(5 * 0.7, abs=1e-12)
+
+
+def test_plan_rechaza_capacidad_nan_e_inf():
+    for capacidad in (math.nan, math.inf):
+        with pytest.raises(ValueError):
+            plan([0.2, 0.1], [10, 10], capacidad)
+
+
+def test_plan_con_conteos_enormes_es_value_error():
+    with pytest.raises(ValueError):
+        plan([0.2], [10**400], 0.5)

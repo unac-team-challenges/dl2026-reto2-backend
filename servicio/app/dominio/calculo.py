@@ -52,8 +52,15 @@ def tasas(forma: Sequence[float], clientes: Sequence[int], nivel: float, gamma: 
 def plan(tasas: Sequence[float], clientes: Sequence[int], capacidad: float) -> Plan:
     """A quién llamar primero si se puede llamar a la fracción `capacidad` (0–1) de los clientes."""
     _exigir_mismo_largo(tasas, clientes, "tasas y clientes")
-    if not all(math.isfinite(v) for v in tasas):
-        raise ValueError("Las tasas deben ser números finitos.")
+    if not all(math.isfinite(v) for v in tasas) or not math.isfinite(capacidad):
+        raise ValueError("Las tasas y la capacidad deben ser números finitos.")
+    try:
+        return _plan(tasas, clientes, capacidad)
+    except OverflowError:
+        raise ValueError("Los conteos de clientes son demasiado grandes.") from None
+
+
+def _plan(tasas: Sequence[float], clientes: Sequence[int], capacidad: float) -> Plan:
     total = sum(clientes)
     demanda = sum(t * c for t, c in zip(tasas, clientes, strict=True))
     orden = sorted(range(len(clientes)), key=lambda i: (-tasas[i], i))

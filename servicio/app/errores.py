@@ -13,7 +13,7 @@ class RespuestaError(BaseModel):
 
     model_config = {
         "json_schema_extra": {
-            "examples": [{"detalle": "El perfil P99 no existe.", "codigo": "no_encontrado"}],
+            "examples": [{"detalle": "El perfil solicitado no existe.", "codigo": "no_encontrado"}],
         },
     }
 

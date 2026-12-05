@@ -272,3 +272,37 @@ def test_el_fixture_carga_completo():
 def test_largos_distintos_a_perfiles_son_503(tmp_path, editar):
     with pytest.raises(DatosNoDisponibles):
         cargar_datos(_con(tmp_path, editar))
+
+
+@pytest.mark.parametrize(
+    "editar",
+    [
+        lambda d: d["historia"].update({"2025-05": [float("nan"), 0.3, 0.2, 0.1]}),
+        lambda d: d["escenarios"]["03"].update(mae_privado=float("nan")),
+        lambda d: d["evidencia"]["meses"]["2025-06"].update(modelo=float("inf")),
+    ],
+    ids=["historia_nan", "mae_nan", "evidencia_inf"],
+)
+def test_nan_en_campos_que_el_calculo_no_usa_tambien_es_503(tmp_path, editar):
+    with pytest.raises(DatosNoDisponibles):
+        cargar_datos(_con(tmp_path, editar))
+
+
+@pytest.mark.parametrize("contenido", ["[]", "null", '"texto"', "42"])
+def test_json_raiz_que_no_es_objeto_es_503(tmp_path, contenido):
+    ruta = tmp_path / "datos.json"
+    ruta.write_text(contenido, encoding="utf-8")
+    with pytest.raises(DatosNoDisponibles):
+        cargar_datos(ruta)
+
+
+def test_ruta_que_es_un_directorio_es_503(tmp_path):
+    with pytest.raises(DatosNoDisponibles):
+        cargar_datos(tmp_path)
+
+
+def test_se_lee_utf8(tmp_path):
+    def editar(d):
+        d["matriz"]["filas"] = ["≥ 65 %", "25–45 %"]
+
+    assert cargar_datos(_con(tmp_path, editar)).matriz.filas[0] == "≥ 65 %"

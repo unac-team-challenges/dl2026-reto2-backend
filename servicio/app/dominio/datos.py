@@ -112,10 +112,6 @@ class Datos(_Modelo):
         return self
 
 
-def _recortar(texto: str) -> str:
-    return texto[:200]
-
-
 def cargar_datos(ruta: Path) -> Datos:
     """Lee y valida `datos.json`. Cualquier fallo es `DatosNoDisponibles` (503), sin volcar el contenido."""
     try:
@@ -128,12 +124,12 @@ def cargar_datos(ruta: Path) -> Datos:
     if type(version) is not int or version != 1:
         visible = version if type(version) is int and len(str(abs(version))) <= 6 else None
         texto = f"la versión {visible}" if visible is not None else "una versión no reconocida"
-        raise DatosNoDisponibles(_recortar(f"datos.json trae {texto}; se esperaba la versión 1."))
+        raise DatosNoDisponibles(f"datos.json trae {texto}; se esperaba la versión 1.")
     try:
         return Datos.model_validate(crudo)
     except ValidationError as e:
         # Solo el primer segmento del `loc`: más allá hay claves del archivo.
         campos = sorted({str(err["loc"][0]) if err["loc"] else "(contenido)" for err in e.errors()})
         raise DatosNoDisponibles(
-            _recortar(f"datos.json no cumple el contrato (campos: {', '.join(campos)}).")
+            f"datos.json no cumple el contrato (campos: {', '.join(campos)})."
         ) from None

@@ -24,7 +24,7 @@ class ResultadoPlan(BaseModel):
     model_config = {
         "json_schema_extra": {
             "examples": [{
-                "escenario": "06", "capacidad": 0.25, "captado": 0.62, "llamados": 0.25,
+                "escenario": "envio-06", "capacidad": 0.25, "captado": 0.62, "llamados": 0.25,
                 "no_molestados": 41.0,
                 "filas": [{"paso": 1, "perfil": "P16", "parte": 1.0, "tasa": 0.41, "clientes_a_llamar": 120}],
             }],
