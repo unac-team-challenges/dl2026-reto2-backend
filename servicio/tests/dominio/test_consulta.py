@@ -82,3 +82,13 @@ def test_evidencia(d):
     assert r.capacidad == 0.25
     assert r.meses["2025-06"].modelo == 0.6
     assert r.kaggle.privado_decimo == 0.02
+
+
+def test_si_el_calculo_falla_es_datos_no_disponibles(d):
+    from app.errores import DatosNoDisponibles
+
+    roto = d.model_copy(update={"clientes": [0, 0, 0, 0]})  # model_copy no revalida
+    with pytest.raises(DatosNoDisponibles):
+        consultar_plan(roto, 0.5, None)
+    with pytest.raises(DatosNoDisponibles):
+        consultar_perfil(roto, "P01", None)

@@ -1,5 +1,6 @@
 """Cálculo del plan de llamadas: mismas fórmulas que `frontend/src/nucleo.ts`."""
 
+import math
 from collections.abc import Sequence
 
 from pydantic import BaseModel
@@ -30,19 +31,29 @@ def _acotar(x: float, bajo: float = 0.0, alto: float = 1.0) -> float:
 def tasas(forma: Sequence[float], clientes: Sequence[int], nivel: float, gamma: float) -> list[float]:
     """Tasa por perfil: `nivel · forma^γ`, con media 1 ponderada por clientes y recortada a [0, 1]."""
     _exigir_mismo_largo(forma, clientes, "forma y clientes")
-    x = [f**gamma for f in forma]
+    if not all(math.isfinite(v) for v in (nivel, gamma, *forma)):
+        raise ValueError("Nivel, γ y forma deben ser números finitos.")
     total = sum(clientes)
-    if not total > 0:
+    try:
+        x = [f**gamma for f in forma]
+        if not total > 0 or any(isinstance(v, complex) for v in x):
+            raise ValueError
+        media = sum(v * c for v, c in zip(x, clientes, strict=True)) / total
+        if not media > 0:
+            raise ValueError
+        t = [_acotar(nivel * v / media) for v in x]
+    except (ValueError, OverflowError, ZeroDivisionError, TypeError):
+        raise ValueError("No hay clientes con forma positiva: no se puede calcular la tasa.") from None
+    if not all(math.isfinite(v) for v in t):
         raise ValueError("No hay clientes con forma positiva: no se puede calcular la tasa.")
-    media = sum(v * c for v, c in zip(x, clientes, strict=True)) / total
-    if not media > 0:
-        raise ValueError("No hay clientes con forma positiva: no se puede calcular la tasa.")
-    return [_acotar(nivel * v / media) for v in x]
+    return t
 
 
 def plan(tasas: Sequence[float], clientes: Sequence[int], capacidad: float) -> Plan:
     """A quién llamar primero si se puede llamar a la fracción `capacidad` (0–1) de los clientes."""
     _exigir_mismo_largo(tasas, clientes, "tasas y clientes")
+    if not all(math.isfinite(v) for v in tasas):
+        raise ValueError("Las tasas deben ser números finitos.")
     total = sum(clientes)
     demanda = sum(t * c for t, c in zip(tasas, clientes, strict=True))
     orden = sorted(range(len(clientes)), key=lambda i: (-tasas[i], i))

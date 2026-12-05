@@ -70,3 +70,25 @@ def test_nunca_devuelve_nan():
     t = tasas(FORMA, CLIENTES, 0.2, 1.0)
     p = plan(t, CLIENTES, 0.37)
     assert all(math.isfinite(x) for x in [p.captado, p.llamados, p.no_molestados, p.demanda])
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ([1e300, 1], [1, 1], 0.2, 500),  # desbordamiento
+        ([-1, 2], [1, 1], 0.2, 0.5),  # raíz de negativo (complejo)
+        ([0, 1], [1, 1], 0.2, -1),  # 0 elevado a negativo
+        ([1, 2], [1, 1], math.nan, 1),  # nivel NaN
+        ([math.inf, 1], [1, 1], 0.2, 1),  # forma infinita
+        ([1, 2], [1, 1], 0.2, math.nan),  # gamma NaN
+        ([0, 0], [1, 1], 0.2, 1),  # forma toda en cero
+    ],
+)
+def test_tasas_fuera_de_dominio_es_value_error(args):
+    with pytest.raises(ValueError):
+        tasas(*args)
+
+
+def test_plan_rechaza_tasas_no_finitas():
+    with pytest.raises(ValueError):
+        plan([math.nan, 0.1], [1, 1], 0.5)

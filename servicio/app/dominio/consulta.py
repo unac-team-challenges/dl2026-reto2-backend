@@ -4,7 +4,7 @@ import math
 
 from app.dominio.calculo import plan, tasas
 from app.dominio.datos import Datos
-from app.errores import NoEncontrado, ParametroInvalido
+from app.errores import DatosNoDisponibles, NoEncontrado, ParametroInvalido
 from app.schemas.consultas import (
     FilaPlan,
     ResultadoEscenario,
@@ -22,7 +22,10 @@ def _escenario(d: Datos, clave: str | None) -> tuple[str, list[float]]:
     e = d.escenarios.get(clave)
     if e is None:
         raise NoEncontrado(f"El escenario {clave} no existe.")
-    return clave, tasas(d.formas[e.forma], d.clientes, e.nivel, e.gamma)
+    try:
+        return clave, tasas(d.formas[e.forma], d.clientes, e.nivel, e.gamma)
+    except ValueError:
+        raise DatosNoDisponibles("Los datos cargados no permiten calcular el plan.") from None
 
 
 def _indice(d: Datos, perfil: str) -> int:

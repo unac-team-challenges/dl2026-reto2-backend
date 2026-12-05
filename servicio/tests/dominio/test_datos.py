@@ -62,3 +62,34 @@ def test_el_mensaje_no_vuelca_el_contenido(tmp_path):
     with pytest.raises(DatosNoDisponibles) as e:
         cargar_datos(_variante(tmp_path, clientes=["SECRETO123"]))
     assert "SECRETO123" not in e.value.detalle
+
+
+def _con(tmp_path, editar):
+    d = json.loads(RUTA_FIXTURE.read_text(encoding="utf-8"))
+    editar(d)
+    ruta = tmp_path / "datos.json"
+    ruta.write_text(json.dumps(d), encoding="utf-8")  # json.dumps escribe NaN/Infinity tal cual
+    return ruta
+
+
+@pytest.mark.parametrize(
+    "editar",
+    [
+        lambda d: d.update(clientes=[-1, 20, 30, 40]),
+        lambda d: d.update(clientes=[0, 0, 0, 0]),
+        lambda d: d["formas"].update(fuerte=[float("nan"), 1, 1, 1]),
+        lambda d: d["formas"].update(fuerte=[float("inf"), 1, 1, 1]),
+        lambda d: d["formas"].update(fuerte=[-1, 1, 1, 1]),
+        lambda d: d["formas"].update(fuerte=[0, 0, 0, 0]),
+        lambda d: d.update(perfiles=[], clientes=[], formas={"fuerte": [], "plana": []}, historia={}),
+        lambda d: d.update(perfiles=["P01", "P01", "P03", "P04"]),
+        lambda d: d["escenarios"]["03"].update(nivel=float("nan")),
+        lambda d: d["escenarios"]["03"].update(gamma=float("inf")),
+        lambda d: (d["escenarios"]["03"].update(gamma=-1), d["formas"].update(fuerte=[0, 1, 1, 1])),
+    ],
+    ids=["clientes_negativos", "clientes_cero", "forma_nan", "forma_inf", "forma_negativa", "forma_cero",
+         "sin_perfiles", "perfiles_repetidos", "nivel_nan", "gamma_inf", "gamma_negativa_con_forma_cero"],
+)
+def test_datos_semanticamente_invalidos_son_503(tmp_path, editar):
+    with pytest.raises(DatosNoDisponibles):
+        cargar_datos(_con(tmp_path, editar))

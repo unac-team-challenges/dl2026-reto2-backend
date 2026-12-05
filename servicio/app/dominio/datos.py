@@ -2,15 +2,21 @@
 
 import json
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from app.dominio.calculo import tasas as calcular_tasas
 from app.errores import DatosNoDisponibles
 
 
 class _Modelo(BaseModel):
     # Campos nuevos y aditivos del exportador no deben romper el servicio.
-    model_config = ConfigDict(extra="ignore")
+    # NaN e infinitos no son datos válidos: se rechazan al cargar, no al calcular.
+    model_config = ConfigDict(extra="ignore", allow_inf_nan=False)
+
+
+NoNegativo = Annotated[float, Field(ge=0)]
 
 
 class Matriz(_Modelo):
@@ -69,8 +75,8 @@ class Datos(_Modelo):
     version: int
     perfiles: list[str]
     matriz: Matriz
-    clientes: list[int]
-    formas: dict[str, list[float]]
+    clientes: list[Annotated[int, Field(ge=0)]]
+    formas: dict[str, list[NoNegativo]]
     escenarios: dict[str, EscenarioDatos]
     por_defecto: str
     historia: dict[str, list[float]]
@@ -81,6 +87,10 @@ class Datos(_Modelo):
     @model_validator(mode="after")
     def _coherente(self) -> "Datos":
         n = len(self.perfiles)
+        if n == 0 or len(set(self.perfiles)) != n:
+            raise ValueError("perfiles debe tener al menos uno y sin repetidos")
+        if sum(self.clientes) <= 0:
+            raise ValueError("clientes debe sumar más de cero")
         if len(self.clientes) != n:
             raise ValueError("clientes debe tener un valor por perfil")
         for nombre, forma in self.formas.items():
@@ -94,6 +104,10 @@ class Datos(_Modelo):
         for clave, e in self.escenarios.items():
             if e.forma not in self.formas:
                 raise ValueError(f"el escenario {clave} usa una forma que no existe")
+            try:  # que ningún escenario falle al calcular después
+                calcular_tasas(self.formas[e.forma], self.clientes, e.nivel, e.gamma)
+            except ValueError:
+                raise ValueError(f"el escenario {clave} no se puede calcular") from None
         return self
 
 
