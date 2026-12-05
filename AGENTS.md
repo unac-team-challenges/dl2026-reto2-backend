@@ -57,7 +57,7 @@ python3 scripts/validar_envio.py envios/*.csv
 
 ## Repos hermanos
 
-Este repo es el **backend**. Se clona junto a `frontend` e `infra` en la misma carpeta (`../infra/setup.sh`). El frontend lee el `datos.json` que escribe `mvp/exportar.py` y calcula con su propio núcleo en TypeScript (`src/nucleo.ts`). El núcleo en Rust se retiró; queda en la etiqueta `rust-final`.
+Este repo es el **backend**. Se clona junto a `frontend` e `infra` en la misma carpeta (`../infra/setup.sh`). El frontend lee el `datos.json` que escribe `mvp/exportar.py` y calcula con su propio núcleo en TypeScript (`src/nucleo.ts`).
 
 ## Estado
 

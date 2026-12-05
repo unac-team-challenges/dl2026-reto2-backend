@@ -1,5 +1,5 @@
 """Módulo 1 del MVP (issue #46): escribe datos.json en el repo frontend (../frontend/public/datos.json), el contrato único que leen la web, el núcleo en
-Rust y Tauri (docs/mvp/06-arquitectura.md).
+TypeScript y Tauri (docs/mvp/06-arquitectura.md).
 
 Solo agregados por perfil: tasas de los envíos (envios/*.csv), clientes de prueba por perfil (mapa) y la tasa real por
 perfil y mes de entrenamiento (historia). Ningún dato de un cliente individual, pero sí agregados de la competencia: por

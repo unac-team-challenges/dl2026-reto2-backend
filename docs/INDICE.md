@@ -11,7 +11,7 @@ Busca tu pregunta y abre solo el archivo indicado.
 | ¿Cómo armamos el pitch y las diapositivas? | [`evento/storytelling.md`](evento/storytelling.md) | 7 minutos, Problema → Solución → Impacto, audiencia, gráficos, KPIs, color |
 | ¿Qué hacemos el sábado? ¿Y si no hay internet? | [`evento/plan-sabado.md`](evento/plan-sabado.md) | horario, construcción, lista del viernes, sin conexión, MVP, plan B |
 | ¿Qué decimos en los 7 minutos? ¿Qué preguntarán? | [`evento/guion-pitch.md`](evento/guion-pitch.md) | guion, semifinal, final, preguntas, cifras verificadas |
-| ¿Para quién es el MVP? ¿Competencia, diferenciación, stack, arquitectura y despliegue? (propuesta) | [`mvp/README.md`](mvp/README.md) | usuario objetivo, jurado, Pega, SAS, Indecopi, three.js, Rust, Tauri, offline, decisiones |
+| ¿Para quién es el MVP? ¿Competencia, diferenciación, stack, arquitectura y despliegue? (propuesta) | [`mvp/README.md`](mvp/README.md) | usuario objetivo, jurado, Pega, SAS, Indecopi, three.js, Tauri, offline, decisiones |
 | ¿Cómo será el pitch? Apertura con llamada, guion de 7 min, jurado, visual (plan) | [`pitch/README.md`](pitch/README.md) | llamada simulada, scrcpy, guion, jurado, BBVA, animaciones, ensayo |
 | ¿De qué trata el reto 2? | [`reto-2/enunciado.md`](reto-2/enunciado.md) | 20 perfiles, matriz, octubre, calibración, estrategia |
 | ¿Qué datos hay y qué significa cada variable? | [`reto-2/datos.md`](reto-2/datos.md) | descarga, columnas, TARGET, _ENT, _RCC, calidad |
