@@ -69,12 +69,12 @@ El núcleo de cálculo vive ahora en TypeScript, en el repo `frontend` (`src/nuc
 
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml): validador de envíos, comprobación de que no hay datos ni credenciales versionados, compilación del workspace y pruebas unitarias del núcleo. El título de cada PR se valida con `titulo-pr.yml`.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml): `validar-envios-y-bloquear-datos` (validador de envíos y comprobación de que no hay datos ni credenciales versionados). El título de cada PR se valida con `validar-titulo-pr` (`titulo-pr.yml`) y `etiquetar-conflicto` marca los PR que chocan con su base.
 
 ## Reglas y flujo
 
 - Reglas del proyecto y de los agentes: [`AGENTS.md`](AGENTS.md). Buscador de documentos: [`docs/INDICE.md`](docs/INDICE.md).
 - Flujo de ramas, PR y roles: en el repo **infra** (`docs/metodologia/`, `docs/agentes/`).
-- Todo entra por PR contra `develop`. Ningún agente aprueba ni hace merge.
+- Todo entra por PR contra `develop`. Un agente puede aprobar y hacer merge de un PR solo con autorización humana explícita para ese PR (ver `CLAUDE.md`).
 
 > Los enlaces relativos de `docs/` que apuntaban a `docs/mvp/`, `docs/pitch/`, `docs/agentes/` o `docs/metodologia/` ahora viven en otro repo y pueden estar rotos.
