@@ -1,0 +1,72 @@
+import math
+
+import pytest
+
+from app.dominio.calculo import plan, tasas
+
+# Mismos casos que frontend/src/nucleo.test.ts
+FORMA = [2, 1, 0.5, 0.25]
+CLIENTES = [10, 20, 30, 40]
+
+
+def media(t):
+    return sum(v * c for v, c in zip(t, CLIENTES, strict=True)) / 100
+
+
+@pytest.mark.parametrize("gamma", [0.9, 1.0, 1.05])
+def test_la_media_ponderada_es_el_nivel(gamma):
+    assert media(tasas(FORMA, CLIENTES, 0.2, gamma)) == pytest.approx(0.2, abs=1e-12)
+
+
+def test_gamma_menor_acerca_los_perfiles():
+    def rango(t):
+        return t[0] - t[3]
+
+    assert rango(tasas(FORMA, CLIENTES, 0.2, 0.9)) < rango(tasas(FORMA, CLIENTES, 0.2, 1.0))
+
+
+def test_recorta_a_uno():
+    assert tasas(FORMA, CLIENTES, 0.9, 1.0)[0] == 1
+
+
+def test_rechaza_largos_distintos():
+    with pytest.raises(ValueError):
+        tasas([1, 2], [1], 0.2, 1)
+    with pytest.raises(ValueError):
+        plan([0.1], [1, 2], 0.5)
+
+
+def test_clientes_en_cero_da_error_en_espanol():
+    with pytest.raises(ValueError, match="clientes"):
+        tasas(FORMA, [0, 0, 0, 0], 0.2, 1)
+
+
+def test_plan_completo_y_vacio():
+    t = tasas(FORMA, CLIENTES, 0.2, 1.0)
+    todo = plan(t, CLIENTES, 1.0)
+    assert todo.captado == pytest.approx(1, abs=1e-12)
+    assert todo.llamados == pytest.approx(1, abs=1e-12)
+    assert abs(todo.no_molestados) < 1e-9
+    nada = plan(t, CLIENTES, 0.0)
+    assert (nada.captado, nada.llamados) == (0, 0)
+    assert nada.no_molestados == pytest.approx(80, abs=1e-9)  # 100 clientes × (1 − 0.2)
+
+
+def test_llama_de_mayor_a_menor_y_el_ultimo_en_parte():
+    t = tasas(FORMA, CLIENTES, 0.2, 1.0)
+    p = plan(t, CLIENTES, 0.2)  # 20 clientes: los 10 del perfil 0 y la mitad del perfil 1
+    assert p.perfiles == [0, 1, 2, 3]
+    assert p.partes == pytest.approx([1, 0.5, 0, 0], abs=1e-12)
+    assert p.llamados == pytest.approx(0.2, abs=1e-12)
+    assert p.captado == pytest.approx(6 / 13, abs=1e-12)
+
+
+def test_empate_se_resuelve_por_indice():
+    p = plan([0.3, 0.3, 0.1], [10, 10, 10], 0.5)
+    assert p.perfiles[:2] == [0, 1]
+
+
+def test_nunca_devuelve_nan():
+    t = tasas(FORMA, CLIENTES, 0.2, 1.0)
+    p = plan(t, CLIENTES, 0.37)
+    assert all(math.isfinite(x) for x in [p.captado, p.llamados, p.no_molestados, p.demanda])

@@ -54,3 +54,18 @@ def registrar_errores(app: FastAPI) -> None:
     @app.exception_handler(HTTPExceptionStarlette)
     async def _http(_: Request, e: HTTPExceptionStarlette):
         return _respuesta(e.status_code, str(e.detail), f"http_{e.status_code}")
+
+
+class NoEncontrado(ErrorDeDominio):
+    codigo = "no_encontrado"
+    status = 404
+
+
+class ParametroInvalido(ErrorDeDominio):
+    codigo = "parametro_invalido"
+    status = 422
+
+
+class DatosNoDisponibles(ErrorDeDominio):
+    codigo = "datos_no_disponibles"
+    status = 503
