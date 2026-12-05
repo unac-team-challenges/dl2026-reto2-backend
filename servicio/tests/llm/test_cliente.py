@@ -332,6 +332,13 @@ def test_disponible_false_con_urls_raras(url):
     assert ClienteOllama("m", url).disponible() is False
 
 
+class _Servidor(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):  # el cliente corta a propósito: sin ruido
+        pass
+
+
 @pytest.fixture
 def servidor():
     estado = {"codigo": 200, "cuerpo": b'{"models": []}', "pausa": 0.0, "cabeceras": {}, "visitas": []}
@@ -351,8 +358,7 @@ def servidor():
         def log_message(self, *a):
             pass
 
-    s = ThreadingHTTPServer(("127.0.0.1", 0), H)
-    s.daemon_threads = True
+    s = _Servidor(("127.0.0.1", 0), H)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{s.server_port}", estado
     soltar.set()
@@ -400,7 +406,7 @@ def test_disponible_con_modelos_reales_en_el_cuerpo(servidor):
 
 def test_disponible_no_sigue_redirecciones(servidor):
     url, estado = servidor
-    destino = ThreadingHTTPServer(("127.0.0.1", 0), _Ok)
+    destino = _Servidor(("127.0.0.1", 0), _Ok)
     threading.Thread(target=destino.serve_forever, daemon=True).start()
     try:
         estado["codigo"] = 302
