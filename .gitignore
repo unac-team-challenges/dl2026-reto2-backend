@@ -33,3 +33,8 @@ mvp/app/public/datos.json
 target/
 mvp/app/node_modules/
 mvp/app/dist/
+
+# Tauri: esquemas que genera tauri-build
+mvp/app/src-tauri/gen/
+mvp/app/test-results/
+mvp/app/playwright-report/
