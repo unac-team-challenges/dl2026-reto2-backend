@@ -63,17 +63,31 @@ Cada envío a Kaggle queda atado a un commit: tag `envio-NN` y una fila en `envi
 
 Escribe `../frontend/public/datos.json` (o la ruta de `DL_DATOS_JSON`) y comprueba que reproduce los envíos con error ≤ 1e-6. Lleva agregados de la competencia: **no se versiona**.
 
+### Servicio local
+
+FastAPI en `127.0.0.1`, con su propio entorno `uv`: `GET /api/v1/salud` y, más adelante, `POST /api/v1/chat` (chat con candado de cifras; llega en las partes 4–6). Lee el `datos.json` de arriba. Diseño y decisiones: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+```bash
+cd servicio
+uv sync
+uv run python -m app.main     # arranca en 127.0.0.1:8000 (nunca `uvicorn --host`)
+uv run pytest -q              # pruebas sin Ollama ni datos reales
+uv run ruff check
+```
+
+Cada cambio del servicio añade un archivo nuevo en [`changelog/`](changelog/README.md).
+
 ### Núcleo, CLI y MCP
 
 El núcleo de cálculo vive ahora en TypeScript, en el repo `frontend` (`src/nucleo.ts`). La CLI y el servidor MCP que eran de Rust (`crates/campana`) se portarán a Python dentro del servicio local; mientras tanto siguen en la etiqueta `rust-final`. Diseño: `docs/superpowers/specs/2026-12-05-python-llm-local-design.md`.
 
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml): `validar-envios-y-bloquear-datos` (validador de envíos y comprobación de que no hay datos ni credenciales versionados). El título de cada PR se valida con `validar-titulo-pr` (`titulo-pr.yml`) y `etiquetar-conflicto` marca los PR que chocan con su base.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml): `validar-envios-y-bloquear-datos` (validador de envíos y comprobación de que no hay datos ni credenciales versionados). `servicio` (`ruff check` y `pytest` en `servicio/`) y `changelog` (un PR que toca `servicio/` debe añadir un archivo nuevo en `changelog/`). El título de cada PR se valida con `validar-titulo-pr` (`titulo-pr.yml`) y `etiquetar-conflicto` marca los PR que chocan con su base.
 
 ## Reglas y flujo
 
-- Reglas del proyecto y de los agentes: [`AGENTS.md`](AGENTS.md). Buscador de documentos: [`docs/INDICE.md`](docs/INDICE.md).
+- Reglas del proyecto y de los agentes: [`AGENTS.md`](AGENTS.md). Arquitectura del servicio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Buscador de documentos: [`docs/INDICE.md`](docs/INDICE.md).
 - Flujo de ramas, PR y roles: en el repo **infra** (`docs/metodologia/`, `docs/agentes/`).
 - Todo entra por PR contra `develop`. Un agente puede aprobar y hacer merge de un PR solo con autorización humana explícita para ese PR (ver `CLAUDE.md`).
 

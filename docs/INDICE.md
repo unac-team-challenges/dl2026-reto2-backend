@@ -22,4 +22,7 @@ Busca tu pregunta y abre solo el archivo indicado.
 | ¿Cómo trabajo una tarea? Ramas, PRs, versiones | [`metodologia/flujo.md`](metodologia/flujo.md) | develop, main, squash, release, hotfix, hook |
 | ¿Cómo registro un envío a Kaggle? | [`metodologia/envios.md`](metodologia/envios.md) | tag, envio-NN, registro, reproducible |
 | ¿Cómo será el chatbot de IA local, el servicio Python (FastAPI, LangChain, FastMCP) y el paso de Rust a TypeScript? (diseño, borrador) | [`superpowers/specs/2026-12-05-python-llm-local-design.md`](superpowers/specs/2026-12-05-python-llm-local-design.md) | chatbot, orquestador, intenciones, FastAPI, LangChain, Ollama, FastMCP, CLI, Rust, TypeScript, descargable, hoja de ruta |
+| ¿Cómo está armado el servicio local (FastAPI)? ¿De dónde salen los datos, cómo corre y se prueba? | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | servicio, FastAPI, /salud, /chat, candado de cifras, openapi, 127.0.0.1, decisiones |
+| ¿Qué cambió en el servicio y en su contrato? ¿Cómo registro un cambio? | [`../changelog/README.md`](../changelog/README.md) | changelog, plantilla, un archivo por cambio, sin-changelog |
+| ¿Cómo arranco y pruebo el servicio? | [`../README.md`](../README.md#servicio-local) | servicio/, uv, pytest, ruff, python -m app.main |
 | ¿De dónde sale cada dato? ¿Qué no cuadra? | [`fuentes.md`](fuentes.md) | fuentes, discrepancias |
