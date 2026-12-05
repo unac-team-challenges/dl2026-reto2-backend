@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from escenarios import (ESCENARIOS, MESES, POR_DEFECTO, PREDICCION, PRIVADO_DECIMO, PRIVADO_PRIMERO,
+from escenarios import (ESCENARIOS, LINEA_BASE, MESES, POR_DEFECTO, PREDICCION, PRIVADO_DECIMO, PRIVADO_PRIMERO,
                         REGLA)
 from generar import PERF, RAIZ, leer
 
@@ -78,7 +78,7 @@ def datos():
         "historia": historia(),
         "evidencia": {"capacidad": 0.25, "meses": {m: {"nivel": n, "modelo": a, "perfecto": b, "spearman": r}
                                                    for m, (n, a, b, r) in MESES.items()},
-                      "prediccion": PREDICCION, "regla": REGLA},
+                      "prediccion": PREDICCION, "regla": REGLA, "linea_base": LINEA_BASE},
         "procedencia": procedencia,
     }
 

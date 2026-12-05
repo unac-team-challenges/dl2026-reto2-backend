@@ -28,6 +28,10 @@ PREDICCION = {"envio-06": 0.0114, "envio-10": 0.01146, "envio-11": 0.01320}
 # Si su privado cae fuera de p05–p95, el simulador (ABC) no describía octubre. Cayó en 0.005212: se disparó.
 REGLA = {"p05": 0.0056, "mediana": 0.0096, "p95": 0.0166, "real": 0.005212}
 
+# Línea base del reto (tasa histórica de cada perfil) frente al modelo v1, error medio por perfil en mayo, junio y
+# agosto, cada mes predicho sin verlo (docs/investigacion/validacion.md, «Referencias actuales»).
+LINEA_BASE = {"modelo": 0.0112, "historica": 0.0361}
+
 # Nivel oficial de cada mes (docs/investigacion/cierre-kaggle.md) y prueba fuera de muestra al 25 % de clientes:
 # forma 019 entrenada sin ver el mes (ficha 500 §363). mes: (nivel, modelo, orden perfecto, Spearman)
 MESES = {
