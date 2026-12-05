@@ -8,6 +8,7 @@ mod escenarios;
 mod exportar;
 mod mcp;
 mod mcp_args;
+mod salida;
 mod tabla;
 
 use clap::{Parser, Subcommand};

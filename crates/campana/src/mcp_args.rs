@@ -22,6 +22,6 @@ pub struct PerfilArgs {
 pub struct ExportarArgs {
     pub capacidad: Option<f64>,
     pub escenario: Option<String>,
-    /// Ruta del CSV nuevo; si ya existe, falla (no sobrescribe).
-    pub salida: String,
+    /// Nombre del CSV nuevo, sin carpetas (p. ej. `lista-octubre.csv`); si ya existe, falla.
+    pub nombre: String,
 }

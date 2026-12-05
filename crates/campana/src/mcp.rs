@@ -2,7 +2,7 @@
 //! `mvp/exportar.py` nuevo se ve sin reiniciar. Sin red; nada se borra.
 
 use crate::mcp_args::{ExportarArgs, PerfilArgs, PlanArgs};
-use crate::{comandos, datos, escenarios, exportar};
+use crate::{comandos, datos, escenarios, exportar, salida};
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::{ServerHandler, ServiceExt, tool, tool_handler, tool_router};
 use std::path::PathBuf;
@@ -44,8 +44,8 @@ impl Campana {
     }
 
     #[tool(
-        description = "Escribe la lista de llamada en un CSV nuevo. Devuelve solo la ruta y \
-        el SHA-256, nunca la lista."
+        description = "Escribe la lista de llamada en un CSV nuevo dentro de la carpeta de \
+        exportaciones (solo se elige el nombre). Devuelve solo la ruta y el SHA-256, nunca la lista."
     )]
     async fn exportar_lista(
         &self,
@@ -53,7 +53,9 @@ impl Campana {
     ) -> Result<String, String> {
         let d = datos::cargar(&self.datos)?;
         let cap = a.capacidad.unwrap_or(25.0);
-        exportar::exportar(&d, a.escenario.as_deref(), cap, a.salida.as_ref())
+        let nombre = salida::nombre_seguro(&a.nombre)?;
+        let ruta = salida::carpeta()?.join(nombre);
+        exportar::exportar(&d, a.escenario.as_deref(), cap, &ruta)
     }
 }
 
