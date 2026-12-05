@@ -77,7 +77,7 @@
             ]
           },
           "historial": {
-            "description": "Últimos turnos, solo como contexto: nunca deciden una cifra.",
+            "description": "Últimos turnos. Se acepta y valida pero hoy no se usa: nunca decide una cifra.",
             "items": {
               "$ref": "#/components/schemas/Turno"
             },
@@ -126,7 +126,7 @@
             "$ref": "#/components/schemas/Intencion"
           },
           "respuesta": {
-            "description": "Texto para la persona, en español.",
+            "description": "Texto para la persona, en español. El frontend debe mostrarlo como texto plano, nunca como HTML ni Markdown.",
             "title": "Respuesta",
             "type": "string"
           },
@@ -195,7 +195,7 @@
             "type": "boolean"
           },
           "ollama": {
-            "description": "`true` si el modelo local responde.",
+            "description": "`true` si Ollama responde y tiene descargado el modelo configurado.",
             "title": "Ollama",
             "type": "boolean"
           },
@@ -247,7 +247,7 @@
   "paths": {
     "/api/v1/chat": {
       "post": {
-        "description": "Responde una pregunta sobre el plan de llamadas con cifras que salen solo de `datos.json`.\n\nUn modelo local clasifica la pregunta y redacta; el código valida los parámetros, hace la consulta y\nverifica que cada cifra del texto esté en el resultado. Si el modelo no está, falla o inventa una\ncifra, la respuesta es una plantilla fija (`fuente: \"plantilla\"`). Fuera de alcance o sin parámetros\nsuficientes, responde una frase fija con código 200. El historial solo es contexto.",
+        "description": "Responde una pregunta sobre el plan de llamadas con cifras que salen solo de `datos.json`.\n\nUn modelo local clasifica la pregunta y redacta; el código valida los parámetros, hace la consulta y\nverifica que cada cifra del texto esté en el resultado. Si el modelo no está, falla o inventa una\ncifra, la respuesta es una plantilla fija (`fuente: \"plantilla\"`). Fuera de alcance o sin parámetros\nsuficientes, responde una frase fija con código 200. Si ya hay demasiadas preguntas usando el modelo,\nresponde sin él. `historial` se acepta y valida pero hoy no se usa. `respuesta` es texto plano.",
         "operationId": "enviar_chat",
         "requestBody": {
           "content": {
@@ -299,7 +299,7 @@
     },
     "/api/v1/salud": {
       "get": {
-        "description": "Siempre responde: no falla si faltan los datos o Ollama está apagado. `ollama` se conecta después.",
+        "description": "Siempre responde, aunque falten los datos u Ollama esté apagado.\n\n`datos`: `datos.json` está cargado y es válido. `ollama`: Ollama responde y tiene descargado el modelo\nconfigurado (se sondea con un tope de 1,5 s); si es `false`, el chat responde igual, por palabras clave\ny plantilla.",
         "operationId": "obtener_salud",
         "responses": {
           "200": {
