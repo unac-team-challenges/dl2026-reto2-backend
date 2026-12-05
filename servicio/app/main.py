@@ -3,7 +3,8 @@ import contextlib
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import salud
+from app.api.v1 import chat, salud
+from app.chat.orquestador import PuertaLLM
 from app.config import Settings
 from app.dominio.datos import cargar_datos
 from app.errores import DatosNoDisponibles, registrar_errores
@@ -24,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ),
     )
     app.state.settings = settings
+    app.state.puerta_llm = PuertaLLM(settings.ollama_concurrencia)
     # Si los datos faltan o no son válidos el servicio arranca igual; `obtener_datos` reintenta por petición.
     app.state.datos = None
     with contextlib.suppress(DatosNoDisponibles):
@@ -37,7 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type"],
         expose_headers=["X-Request-ID"],
     )
-    for modulo in (salud,):
+    for modulo in (salud, chat):
         app.include_router(modulo.router, prefix=PREFIJO)
     return app
 

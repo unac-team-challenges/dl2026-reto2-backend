@@ -41,3 +41,21 @@ def test_origenes_cors_por_defecto_son_validos(monkeypatch):
     assert Settings().origenes_cors == ORIGENES_POR_DEFECTO
     monkeypatch.setenv("DL_ORIGENES_CORS", '["https://ok.example", "tauri://localhost"]')
     assert Settings().origenes_cors == ["https://ok.example", "tauri://localhost"]
+
+
+def test_plazos_y_concurrencia_del_llm_por_defecto():
+    s = Settings()
+    assert (s.ollama_timeout_clasificar, s.ollama_timeout_redactar, s.ollama_concurrencia) == (15.0, 30.0, 2)
+
+
+@pytest.mark.parametrize("campo", ["ollama_timeout_clasificar", "ollama_timeout_redactar"])
+@pytest.mark.parametrize("valor", [0, -1, float("nan"), float("inf")])
+def test_plazos_del_llm_deben_ser_positivos_y_finitos(campo, valor):
+    with pytest.raises(ValidationError):
+        Settings(**{campo: valor})
+
+
+@pytest.mark.parametrize("valor", [0, -1])
+def test_concurrencia_del_llm_al_menos_uno(valor):
+    with pytest.raises(ValidationError):
+        Settings(ollama_concurrencia=valor)
