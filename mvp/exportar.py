@@ -4,16 +4,12 @@ Rust y Tauri (docs/mvp/06-arquitectura.md).
 Solo agregados por perfil: tasas de los envíos (envios/*.csv) y clientes de prueba por perfil (mapa). Ningún dato de
 clientes. Por eso datos.json queda fuera de git mientras D5 no se decida.
 
-Escenarios:
-  envio-06  centro del modelo (forma 019, nivel 0.200, γ 1.00). Por defecto
-  envio-03  forma 019, nivel 0.200, γ 0.90 (perfiles más parecidos entre sí)
-  envio-05  forma 019, nivel 0.205, γ 1.00 (más demanda)
-  envio-11  forma D1 (LightGBM con agosto + panel), nivel 0.200, γ 1.00
+Escenarios: mvp/escenarios.py (el centro 06 por defecto, los mejores del privado y los 3 finales marcados),
 con tasas(forma, nivel, γ) = nivel · forma^γ normalizada a media 1 ponderada por clientes, recortada a [0, 1]
 (igual que pipeline.py enviar y mvp/generar.py).
 
 Uso: .venv/bin/python mvp/exportar.py
-Autoprueba: reproduce los 4 envíos desde el JSON escrito con error ≤ 1e-6 y falla si no.
+Autoprueba: reproduce cada envío desde el JSON escrito con error ≤ 1e-6 y falla si no.
 """
 import hashlib
 import json
@@ -21,6 +17,7 @@ import subprocess
 import sys
 
 import numpy as np
+from escenarios import ESCENARIOS, POR_DEFECTO, PRIVADO_DECIMO, PRIVADO_PRIMERO
 from generar import PERF, RAIZ, leer
 
 import pandas as pd
@@ -28,12 +25,6 @@ import pandas as pd
 SALIDA = RAIZ / "mvp/app/public/datos.json"
 FILAS = ["< 25 %", "25–45 %", "45–65 %", "≥ 65 %"]  # perfil i está en la fila i // 5 y la columna i % 5
 COLUMNAS = ["0–25 %", "25–50 %", "50–75 %", "75–<100 %", "100 %"]
-ESCENARIOS = {  # nombre: (forma, nivel, γ, descripción)
-    "envio-06": ("019", 0.200, 1.00, "Centro del modelo"),
-    "envio-03": ("019", 0.200, 0.90, "Perfiles más parecidos entre sí"),
-    "envio-05": ("019", 0.205, 1.00, "Octubre con más demanda"),
-    "envio-11": ("d1", 0.200, 1.00, "Sigue al mes más reciente (panel de clientes)"),
-}
 
 
 def tasas(forma, clientes, nivel, gamma):
@@ -60,7 +51,7 @@ def datos():
     assert n.notna().all(), "faltan perfiles en el mapa"
     clientes = n.astype(int).tolist()
     formas = {}
-    for k, (f, _, gamma, _) in ESCENARIOS.items():
+    for k, (f, _, gamma, *_) in ESCENARIOS.items():
         if f not in formas and gamma == 1.00:
             t = leer(k).to_numpy()
             formas[f] = (t / np.average(t, weights=clientes)).round(8).tolist()
@@ -74,9 +65,11 @@ def datos():
         "matriz": {"filas": FILAS, "columnas": COLUMNAS},
         "clientes": clientes,
         "formas": formas,
-        "escenarios": {k: {"forma": f, "nivel": nivel, "gamma": gamma, "nombre": d}
-                       for k, (f, nivel, gamma, d) in ESCENARIOS.items()},
-        "por_defecto": "envio-06",
+        "escenarios": {k: {"forma": f, "nivel": nivel, "gamma": gamma, "nombre": d,
+                           "mae_publico": pub, "mae_privado": priv, "final": fin}
+                       for k, (f, nivel, gamma, d, pub, priv, fin) in ESCENARIOS.items()},
+        "por_defecto": POR_DEFECTO,
+        "kaggle": {"privado_primero": PRIVADO_PRIMERO, "privado_decimo": PRIVADO_DECIMO},
         # comprobado en agosto con la forma 019 (ficha 500, fila 363; verificado por el revisor en R20)
         "historia": historia(),
         "evidencia": {"agosto": {"pct_clientes": 25, "pct_demanda": 34.3}},

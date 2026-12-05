@@ -1,4 +1,4 @@
-//! Reproduce los envíos de Kaggle desde `datos.json` (lo escribe `mvp/exportar.py`; no está en git).
+//! Reproduce cada envío de Kaggle desde `datos.json` (lo escribe `mvp/exportar.py`; no está en git).
 
 use std::{fs, path::Path};
 
@@ -50,7 +50,7 @@ fn tasas_de(d: &serde_json::Value, escenario: &str) -> Vec<f64> {
 fn reproduce_los_envios() {
     let d = datos();
     let escenarios = d["escenarios"].as_object().unwrap();
-    assert_eq!(escenarios.len(), 4);
+    assert!(escenarios.len() >= 4, "faltan escenarios en datos.json");
     for nombre in escenarios.keys() {
         let csv = fs::read_to_string(raiz().join(format!("envios/{nombre}.csv"))).unwrap();
         let esperado: Vec<f64> = csv
