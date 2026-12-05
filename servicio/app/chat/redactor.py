@@ -2,7 +2,7 @@
 
 El LLM solo ve la pregunta (≤ 500 caracteres) y el resultado ya formateado por la plantilla de la
 intención («25 %», «tasa 41,2 %»): ni `datos.json`, ni el historial. Su texto se descarta si falla, viene
-vacío o es desmesurado; el orquestador además lo pasa por el candado de cifras.
+vacío, es desmesurado o trae marcado o enlaces; el orquestador además lo pasa por el candado de cifras.
 """
 
 import logging
@@ -15,7 +15,9 @@ from app.llm.cliente import ClienteLLM, ErrorLLM
 log = logging.getLogger(__name__)
 
 # Una a tres frases cortas: más que esto no es una respuesta del modelo sino un desvío.
-MAX_RESPUESTA = 1000
+MAX_RESPUESTA = 600
+# El frontend muestra texto plano: nada que parezca HTML, Markdown o un enlace.
+_PROHIBIDO = ("<", "http", "[", "]", "`")
 
 
 def formatear(intencion: Intencion, resultado: BaseModel | list[BaseModel]) -> str:
@@ -26,7 +28,7 @@ def formatear(intencion: Intencion, resultado: BaseModel | list[BaseModel]) -> s
 def redactar(
     cliente: ClienteLLM, mensaje: str, intencion: Intencion, resultado: BaseModel | list[BaseModel]
 ) -> str | None:
-    """Texto del LLM, o `None` si lanzó o devolvió vacío o demasiado largo (usar la plantilla)."""
+    """Texto del LLM, o `None` (usar la plantilla) si lanzó, vino vacío, demasiado largo o con marcado."""
     try:
         texto = cliente.redactar(mensaje, formatear(intencion, resultado))
     except ErrorLLM:  # Ollama caído, sin modelo o sin respuesta a tiempo
@@ -38,4 +40,6 @@ def redactar(
     if not isinstance(texto, str):
         return None
     texto = texto.strip()
-    return texto if 0 < len(texto) <= MAX_RESPUESTA else None
+    if not 0 < len(texto) <= MAX_RESPUESTA or any(p in texto.casefold() for p in _PROHIBIDO):
+        return None
+    return texto

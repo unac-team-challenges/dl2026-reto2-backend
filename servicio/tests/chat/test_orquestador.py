@@ -374,3 +374,71 @@ def test_ollama_que_falla_cae_a_palabras_clave_y_plantilla(d, servidor, post):
     assert (r.intencion, r.fuente, r.resultado["capacidad"]) == (Intencion.plan, "plantilla", 0.25)
     assert r.respuesta != FRASE_FUERA_DE_ALCANCE
     assert "/api/chat" in estado["visitas"]  # sí se intentó el LLM
+
+
+# ---------------------------------------------------------------- salida del LLM: forma y fallos (#37)
+
+
+@pytest.mark.parametrize("extra", ["<b>", "http://x.y", "HTTPS", "[", "]", "`"])
+def test_redaccion_con_marcado_o_enlaces_cae_a_plantilla(d, extra):
+    c = ClienteFalso(_clasif("plan", capacidad=0.25), texto=f"{TEXTO_BUENO} {extra}")
+    r = responder(_pet(), d, c)
+    assert r.fuente == "plantilla" and extra not in r.respuesta
+
+
+@pytest.mark.parametrize(("largo", "fuente"), [(600, "llm"), (601, "plantilla")])
+def test_redaccion_de_mas_de_600_caracteres_cae_a_plantilla(d, largo, fuente):
+    texto = TEXTO_BUENO[:-1] + " " * (largo - len(TEXTO_BUENO)) + "."
+    assert len(texto) == largo
+    r = responder(_pet(), d, ClienteFalso(_clasif("plan", capacidad=0.25), texto=texto))
+    assert r.fuente == fuente
+
+
+@pytest.mark.parametrize("texto", [None, 123, b"Llamas al 25 %.", ["25 %"]])
+def test_redaccion_que_no_es_texto_cae_a_plantilla(d, texto):
+    class RedactaRaro(ClienteFalso):
+        def redactar(self, mensaje, resultado_formateado):
+            return texto
+
+    r = responder(_pet(), d, RedactaRaro(_clasif("plan", capacidad=0.25)))
+    assert r.fuente == "plantilla" and "25 %" in r.respuesta
+
+
+@pytest.mark.parametrize("error", [ErrorLLM("SECRETO123"), RuntimeError("SECRETO123")])
+def test_redactar_que_lanza_no_registra_el_texto_de_la_excepcion(d, caplog, error):
+    class RedactaMal(ClienteFalso):
+        def redactar(self, mensaje, resultado_formateado):
+            raise error
+
+    caplog.set_level(logging.DEBUG)
+    r = responder(_pet(), d, RedactaMal(_clasif("plan", capacidad=0.25)))
+    assert r.fuente == "plantilla" and caplog.records
+    assert "SECRETO123" not in caplog.text
+
+
+def test_disponible_que_lanza_responde_sin_llm(d):
+    class DisponibleRoto(ClienteFalso):
+        def disponible(self):
+            raise RuntimeError("boom")
+
+    c = DisponibleRoto(_clasif("evidencia"), texto=TEXTO_BUENO)
+    r = responder(_pet("plan al 25 %"), d, c)
+    assert (r.intencion, r.fuente, r.resultado["capacidad"]) == (Intencion.plan, "plantilla", 0.25)
+    assert c.mensajes == [] and c.redacciones == []
+
+
+@pytest.fixture
+def d_lote(tmp_path):
+    """Ids que no son `NN` ni `envio-NN`: «06» solo se encuentra por el sufijo `-06`."""
+    crudo = json.loads(RUTA_FIXTURE.read_text())
+    crudo["escenarios"] = {f"lote-{k}": v for k, v in crudo["escenarios"].items()}
+    crudo["por_defecto"] = "lote-03"
+    ruta = tmp_path / "datos.json"
+    ruta.write_text(json.dumps(crudo))
+    return cargar_datos(ruta)
+
+
+@pytest.mark.parametrize("dicho", ["06", "6"])
+def test_escenario_por_sufijo(d_lote, dicho):
+    c = ClienteFalso(_clasif("plan", capacidad=0.25, escenario=dicho))
+    assert responder(_pet(), d_lote, c).resultado["escenario"] == "lote-06"
