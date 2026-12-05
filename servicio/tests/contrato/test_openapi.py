@@ -116,3 +116,21 @@ def test_formato_del_archivo():
     texto = RUTA_OPENAPI.read_text(encoding="utf-8")
     assert texto.endswith("}\n") and not texto.endswith("\n\n")
     assert texto == json.dumps(json.loads(texto), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def test_ejemplo_de_respuesta_chat_es_un_plan_real(spec):
+    from app.chat.intenciones import Intencion
+    from app.chat.redactor import formatear
+    from app.schemas.consultas import ResultadoPlan
+
+    (ejemplo,) = spec["components"]["schemas"]["RespuestaChat"]["examples"]
+    assert ejemplo["intencion"] == "plan"
+    plan = ResultadoPlan.model_validate(ejemplo["resultado"])
+    assert set(ejemplo["resultado"]) == set(ResultadoPlan.model_fields)
+    assert len(plan.filas) > 1
+    assert ejemplo["respuesta"] == formatear(Intencion.plan, plan)
+
+
+def test_escenario_de_controles_documenta_06_y_envio_06(spec):
+    descripcion = spec["components"]["schemas"]["Controles"]["properties"]["escenario"]["description"]
+    assert "«06»" in descripcion and "«envio-06»" in descripcion
