@@ -3,7 +3,7 @@ import time
 import pytest
 
 from app.chat.intenciones import Intencion
-from app.chat.palabras_clave import clasificar_por_palabras
+from app.chat.palabras_clave import MAX_CARACTERES, clasificar_por_palabras
 
 
 @pytest.mark.parametrize(
@@ -164,3 +164,24 @@ def test_solo_escenario_sigue_siendo_escenarios():
 )
 def test_ayuda_solo_si_no_hay_otra_intencion(mensaje, intencion):
     assert clasificar_por_palabras(mensaje).intencion == intencion
+
+
+# ----------------------------------------------------------------- tope de 2000 caracteres
+
+
+def test_solo_se_lee_el_mensaje_hasta_el_tope():
+    relleno = "a" * (MAX_CARACTERES - 5)
+    dentro = f"{relleno} plan"  # termina justo en el tope
+    fuera = f"{relleno} plan" + " al 25 %"
+    assert len(dentro) == MAX_CARACTERES
+    assert clasificar_por_palabras(dentro).intencion == Intencion.plan
+    c = clasificar_por_palabras(fuera)  # el «al 25 %» queda después del tope
+    assert c.intencion == Intencion.plan
+    assert c.parametros == {}
+
+
+def test_una_palabra_que_cruza_el_tope_no_cuenta():
+    relleno = "a" * (MAX_CARACTERES - 3)
+    assert clasificar_por_palabras(f"{relleno} plan").intencion == Intencion.fuera_de_alcance
+    assert clasificar_por_palabras("plan " + "a" * (MAX_CARACTERES * 2)).intencion == Intencion.plan
+    assert clasificar_por_palabras("a" * MAX_CARACTERES + " plan").intencion == Intencion.fuera_de_alcance

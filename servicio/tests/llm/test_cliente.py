@@ -131,6 +131,7 @@ def test_se_construye_segun_la_documentacion(chat):
     assert kw["model"] == "qwen3:0.6b"
     assert kw["base_url"] == "http://127.0.0.1:11434"
     assert kw["temperature"] == 0
+    assert kw["reasoning"] is False
     assert kw["client_kwargs"] == {"timeout": 7}
 
 
@@ -278,6 +279,12 @@ def test_redactar_acota_el_resultado_y_la_salida(chat):
     humano = chat.ultimo.entradas[0][1][1]
     assert humano.count("r") <= MAX_RESULTADO + 10  # + las «r» de «Pregunta»/«Resultado»
     assert "r" * MAX_RESULTADO in humano and "r" * (MAX_RESULTADO + 1) not in humano
+
+
+def test_redactar_acota_el_mensaje_del_usuario(chat):
+    ClienteOllama("m", "u").redactar("m" * 50_000, "r")
+    humano = chat.ultimo.entradas[0][1][1]
+    assert humano.count("m") == MAX_MENSAJE
 
 
 def test_redactar_devuelve_vacio_solo_si_el_modelo_devolvio_vacio(chat):

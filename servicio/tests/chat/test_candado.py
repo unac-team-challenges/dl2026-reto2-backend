@@ -535,3 +535,152 @@ def test_cifra_inventada_sobre_plantilla_real_falla(d):
     resultado = consultar_plan(d, 0.25, None)
     texto = PLANTILLAS[Intencion.plan](resultado).replace("25 %", "26 %", 1)
     assert verificar(texto, resultado) is False
+
+
+# ----------------------------------------------------------------- bordes (pruebas de mutación)
+
+
+def test_tolerancia_es_media_unidad_del_ultimo_decimal_escrito():
+    class G(BaseModel):
+        x: float = 0.34
+        y: float = 34.5
+
+    assert verificar("34,0 %", G()) is True
+    assert verificar("34,6 %", G()) is False  # 34,6 está a 0,6 de 34
+    assert verificar("33,9 %", G()) is False
+    assert verificar("34,05 %", G()) is False  # con dos decimales el margen es 0,005
+    assert verificar("34,5 %", G()) is False
+    # y = 34.5: «34» y «35» están a media unidad, «33» y «36» no
+    assert verificar("34 clientes", G()) is True
+    assert verificar("35 clientes", G()) is True
+    assert verificar("33 clientes", G()) is False
+    assert verificar("36 clientes", G()) is False
+    assert verificar("34,5 clientes", G()) is True
+    assert verificar("34,4 clientes", G()) is False
+    assert verificar("34,6 clientes", G()) is False
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("3\u200b7 clientes", False),  # espacio de ancho cero: se lee 37
+        ("3\u200b4 %", True),  # y 34 sí está
+        ("\u202e34 %", True),  # marca bidi
+        ("ga\u00adnamos", False),  # guion blando
+        ("hemos\u200b ganado", False),
+        ("llegamos al\u2060 piso", False),
+        ("ve\u200binte", False),
+        ("\ufeff34 %", True),
+    ],
+)
+def test_caracteres_invisibles_cf_no_esconden_cifras_ni_frases(r, texto, esperado):
+    assert verificar(texto, r) is esperado
+
+
+@pytest.mark.parametrize(
+    "texto", ["el triple", "triple de clientes", "setecientos", "SETECIENTAS", "novecientos"]
+)
+def test_mas_palabras_numero(r, texto):
+    assert verificar(texto, r) is False
+
+
+def test_bool_no_cuenta_como_entero():
+    class B(BaseModel):
+        si: bool = True
+        no: bool = False
+
+    assert verificar("Hay 1 caso.", B()) is False
+    assert verificar("Hay 0 casos.", B()) is False
+    assert verificar("Sí.", B()) is True
+
+
+def test_claves_de_dict_cuentan():
+    assert verificar("el 42", R(tasas={})) is False
+    assert verificar("el 42", R(tasas={}, filas=[{42: "x"}])) is True  # clave entera
+    assert verificar("el 6", R(tasas={}, filas=[{"envio-06": 1}])) is True  # clave con cifras
+    assert verificar("el 9", R(tasas={"mes 9": 1.0})) is True
+
+
+@pytest.mark.parametrize("contenedor", [tuple, set, frozenset, list])
+def test_tuplas_conjuntos_y_listas_se_recorren(contenedor):
+    class G(BaseModel):
+        x: object = None
+
+    g = G(x=contenedor([8, 23]))
+    assert verificar("8 y 23", g) is True
+    assert verificar("24", g) is False
+
+
+def test_contenedores_anidados_mezclados():
+    class G(BaseModel):
+        x: object = None
+
+    g = G(x=({"a": frozenset({(77,)})}, [{5}]))
+    assert verificar("77 y 5", g) is True
+    assert verificar("78", g) is False
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("1234.º lugar", False),  # cuatro dígitos no son ordinal: es la cifra 1234
+        ("1000º", False),
+        ("12345.o", False),
+        ("123.º", True),  # hasta tres dígitos sí es ordinal
+        ("12.ª", True),
+        ("3.er", True),
+        ("2ra", True),
+    ],
+)
+def test_ordinales_con_digitos_largos_son_cifras(texto, esperado):
+    class V(BaseModel):
+        x: int = 0
+
+    assert verificar(texto, V()) is esperado
+
+
+def test_signo_negativo_en_fracciones_con_porcentaje():
+    class N(BaseModel):
+        x: float = -0.34
+        y: int = -7
+
+    assert verificar("34 %", N()) is True
+    assert verificar("7 clientes", N()) is True
+    assert verificar("7 %", N()) is False
+
+
+def test_decimales_de_texto_y_valores_sin_decimales_en_fracciones():
+    class G(BaseModel):
+        x: float = 0.5
+
+    assert verificar("50 %", G()) is True
+    assert verificar("50,0 %", G()) is True
+    assert verificar("50,5 %", G()) is False
+    assert verificar("0,5", G()) is True
+    assert verificar("0,6", G()) is False
+
+
+def test_resultado_no_modelo_ni_lista_de_modelos_tambien_se_recorre():
+    assert verificar("3", [R(clientes=3, tasas={}, filas=[])]) is True
+    assert verificar("4", [R(clientes=3, tasas={}, filas=[])]) is False
+
+
+def test_ordinal_largo_no_se_parte_para_esconder_su_primer_digito():
+    class U(BaseModel):
+        x: int = 1
+
+    assert verificar("1234.º lugar", U()) is False  # no es «234.º» más un «1» que sí existe
+
+
+def test_decimales_largos_no_se_leen_como_miles():
+    class G(BaseModel):
+        a: float = 1.2345
+        b: float = 1.234
+        c: float = 120.0
+
+    assert verificar("1.2345", G()) is True
+    assert verificar("1,2345", G()) is True
+    assert verificar("1,234", G()) is True  # una sola coma con tres dígitos es decimal
+    assert verificar("120.0000", G()) is True
+    assert verificar("120.0000 y 1,234", G()) is True
+    assert verificar("1,234,000", G()) is False  # varios grupos con coma sí son miles

@@ -1,6 +1,8 @@
 import pytest
 
 from app.chat.intenciones import (
+    FILAS_ESCENARIOS,
+    FILAS_PLAN,
     FRASE_AYUDA,
     FRASE_FUERA_DE_ALCANCE,
     PLANTILLAS,
@@ -15,6 +17,7 @@ from app.dominio.consulta import (
     consultar_plan,
 )
 from app.dominio.datos import cargar_datos
+from app.schemas.consultas import FilaPlan, ResultadoEscenario, ResultadoPlan
 from tests.conftest import RUTA_FIXTURE
 
 
@@ -97,3 +100,46 @@ def test_plantilla_de_plan_dice_que_el_captado_es_una_proyeccion(d):
     texto = PLANTILLAS[Intencion.plan](consultar_plan(d, 0.25, None))
     assert "se espera captar el " in texto
     assert "captas" not in texto
+
+
+def _plan(llamar: list[int]) -> ResultadoPlan:
+    filas = [
+        FilaPlan(paso=k + 1, perfil=f"P{k + 1:02d}", parte=1.0, tasa=0.5, clientes_a_llamar=n)
+        for k, n in enumerate(llamar)
+    ]
+    return ResultadoPlan(
+        escenario="envio-06", capacidad=0.25, captado=0.5, llamados=0.25, no_molestados=1.0, filas=filas
+    )
+
+
+def test_plantilla_de_plan_nombra_solo_las_primeras_filas_con_clientes():
+    assert FILAS_PLAN == 3
+    texto = PLANTILLAS[Intencion.plan](_plan([0, 10, 20, 30, 40, 50]))
+    assert "P02" in texto and "P03" in texto and "P04" in texto
+    assert "P01" not in texto  # sin clientes a llamar
+    assert "P05" not in texto and "P06" not in texto  # pasa del tope
+
+
+def test_plantilla_de_plan_sin_filas_no_llama_primero():
+    assert "Llama primero" not in PLANTILLAS[Intencion.plan](_plan([0, 0]))
+    assert "Llama primero" not in PLANTILLAS[Intencion.plan](_plan([]))
+
+
+def test_plantilla_de_escenarios_nombra_solo_los_primeros():
+    assert FILAS_ESCENARIOS == 5
+    rs = [
+        ResultadoEscenario(
+            id=f"{k:02d}",
+            nombre=f"nombre{k}",
+            forma="f",
+            nivel=1.0,
+            gamma=1.0,
+            mae_publico=0.1,
+            mae_privado=0.1,
+            final=False,
+        )
+        for k in range(1, 9)
+    ]
+    texto = PLANTILLAS[Intencion.escenarios](rs)
+    assert "nombre5" in texto
+    assert "nombre6" not in texto
