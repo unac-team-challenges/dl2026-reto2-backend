@@ -36,6 +36,16 @@ def configurar_logging() -> None:
     raiz.setLevel(logging.INFO)
 
 
+def _ruta_sin_valores(request: Request) -> str:
+    """La ruta con `{parametro}` en lugar de su valor; `(sin ruta)` si no coincidió con ninguna."""
+    if request.scope.get("route") is None:
+        return "(sin ruta)"
+    ruta = request.url.path
+    for nombre, valor in request.scope.get("path_params", {}).items():
+        ruta = ruta.replace(str(valor), "{" + nombre + "}")
+    return ruta
+
+
 class MiddlewareAcceso(BaseHTTPMiddleware):
     """Asigna `X-Request-ID` y registra método, ruta, estado y milisegundos. Nunca el cuerpo ni la query."""
 
@@ -58,7 +68,7 @@ class MiddlewareAcceso(BaseHTTPMiddleware):
             extra={
                 "id_peticion": id_peticion,
                 "metodo": request.method,
-                "ruta": request.url.path,
+                "ruta": _ruta_sin_valores(request),
                 "estado": respuesta.status_code,
                 "ms": round((time.perf_counter() - inicio) * 1000, 2),
                 **extra,

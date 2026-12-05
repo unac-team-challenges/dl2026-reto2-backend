@@ -29,8 +29,10 @@ class ErrorDeDominio(Exception):
         self.detalle = detalle
 
 
-def _respuesta(status: int, detalle: str, codigo: str) -> JSONResponse:
-    return JSONResponse(RespuestaError(detalle=detalle, codigo=codigo).model_dump(), status_code=status)
+def _respuesta(status: int, detalle: str, codigo: str, headers: dict[str, str] | None = None) -> JSONResponse:
+    return JSONResponse(
+        RespuestaError(detalle=detalle, codigo=codigo).model_dump(), status_code=status, headers=headers
+    )
 
 
 def _detalle_validacion(error: RequestValidationError) -> str:
@@ -53,7 +55,7 @@ def registrar_errores(app: FastAPI) -> None:
 
     @app.exception_handler(HTTPExceptionStarlette)
     async def _http(_: Request, e: HTTPExceptionStarlette):
-        return _respuesta(e.status_code, str(e.detail), f"http_{e.status_code}")
+        return _respuesta(e.status_code, str(e.detail), f"http_{e.status_code}", dict(e.headers or {}))
 
 
 class NoEncontrado(ErrorDeDominio):

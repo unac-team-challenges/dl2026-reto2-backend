@@ -27,7 +27,7 @@
 - `/chat` con modelo falso que devuelve una cifra inventada → respuesta es la plantilla (Task 7, 8).
 - `mensaje` con comillas, saltos de línea, 5 000 caracteres o vacío → 422 o respuesta fija, nunca 500 (Task 8).
 - `datos.json` ausente o con `version != 1` → `/salud` sigue vivo y las rutas de datos dan 503 (Task 3, 5).
-- `capacidad` fuera de 0–1 (p. ej. `25` por confundirla con un porcentaje), `NaN`, perfil `P99` → 422/404 con `RespuestaError` (Task 5).
+- `capacidad` fuera de 0–1 (p. ej. `25` por confundirla con un porcentaje) y `NaN` en `controles` de `/chat` → 422 o aclaración con `RespuestaError` (Task 8).
 - `openapi.json` desactualizado → la prueba falla con instrucción de regenerar (Task 9).
 - Ollama apagado → `/chat` responde por palabras clave y `/salud` informa `ollama: false` (Task 6, 8).
 
@@ -84,17 +84,13 @@
 - [ ] **Step 1: Test** con el fixture: el plan con capacidad `0.5` tiene `llamados≈0.5`; `P99` → `NoEncontrado`; capacidad `-0.1`, `1.1`, `25` y `NaN` → `ParametroInvalido`; escenarios ordenados; historia de `P01` devuelve un valor por mes; `consultar_plan` sin escenario usa `por_defecto`.
 - [ ] **Step 2:** FAIL. **Step 3:** Implementar sin LLM ni E/S. **Step 4:** PASS. **Step 5:** Commit `feat(servicio): consultas por intención sobre datos.json (#11)`.
 
-### Task 5: Rutas de datos v1
+### Task 5: Superficie de la API reducida a `/salud` y `/chat`
 
-**Files:**
-- Create: `servicio/app/api/v1/{plan,perfiles,escenarios,historia,evidencia}.py`, `servicio/tests/api/test_rutas_datos.py`
-- Modify: `servicio/app/main.py` (montar routers, cargar `Datos` al arrancar sin romper si falla), `servicio/app/schemas/consultas.py` (ejemplos)
+**Cambio del 5 dic:** el servicio no expone `plan`, `perfiles`, `escenarios`, `historia` ni `evidencia` (los calcula `nucleo.ts` en la web). Esta tarea quedó en: carga perezosa de `datos.json`, `/salud` con el estado real de los datos, errores con `RespuestaError` (`RESPUESTAS_ERROR`), cabecera `Allow` en el 405 y logs con la plantilla de la ruta (`/x/{parametro}`) en lugar del valor del usuario.
 
-**Interfaces:**
-- Produces: `GET /api/v1/plan?capacidad=&escenario=` (`operation_id="obtener_plan"`), `GET /api/v1/perfiles/{perfil}?escenario=` (`obtener_perfil`), `GET /api/v1/escenarios` (`listar_escenarios`), `GET /api/v1/historia/{perfil}` (`obtener_historia`), `GET /api/v1/evidencia` (`obtener_evidencia`). Todas con `response_model`, `responses={404,422,503: RespuestaError}`, `tags`, `summary`.
+**Files:** `servicio/app/api/deps.py` (`obtener_datos`), `servicio/app/api/v1/salud.py`, `servicio/app/logging.py`, `servicio/app/errores.py`, `servicio/tests/test_superficie_api.py`.
 
-- [ ] **Step 1: Test:** cada ruta 200 con el fixture; `capacidad=abc` → 422 con `RespuestaError`; `capacidad=150` → 422; `/perfiles/P99` → 404 con `codigo`; con `datos_path` inexistente cada ruta → 503 y `/salud` 200; `POST /api/v1/plan` → 405.
-- [ ] **Step 2:** FAIL. **Step 3:** Implementar rutas delgadas que solo llaman a `consulta.py`. **Step 4:** PASS. **Step 5:** Commit `feat(servicio): rutas v1 de consulta (#11)`.
+- [x] Pruebas: las rutas de consulta dan 404; el 405 trae `Allow`; el log no contiene el valor de un parámetro de ruta; los datos se cargan una vez y no se releen; datos que aparecen después se cargan sin reiniciar; datos inválidos dejan `/salud` viva.
 
 ### Task 6: Capa LLM e intenciones
 
@@ -140,7 +136,7 @@
 **Interfaces:**
 - Produces: `exportar_openapi.py` escribe `servicio/openapi.json` ordenado y con sangría desde `create_app().openapi()` (comando `uv run python scripts/exportar_openapi.py`); `--comprobar` sale con código 1 si difiere.
 
-- [ ] **Step 1: Test:** `test_openapi_json_esta_al_dia` (compara `create_app().openapi()` con el archivo y, si difiere, el mensaje dice «regenera con: uv run python scripts/exportar_openapi.py»); `test_operation_id_unicos_y_estables` (conjunto exacto: `obtener_plan, obtener_perfil, listar_escenarios, obtener_historia, obtener_evidencia, obtener_salud, enviar_chat`); `test_todas_las_rutas_bajo_api_v1`; `test_solo_chat_es_post`; `test_toda_ruta_declara_error_422_o_404`.
+- [ ] **Step 1: Test:** `test_openapi_json_esta_al_dia` (compara `create_app().openapi()` con el archivo y, si difiere, el mensaje dice «regenera con: uv run python scripts/exportar_openapi.py»); `test_operation_id_unicos_y_estables` (conjunto exacto: `obtener_salud, enviar_chat`); `test_todas_las_rutas_bajo_api_v1`; `test_solo_chat_es_post`; `test_chat_declara_422_y_503_con_RespuestaError`.
 - [ ] **Step 2:** FAIL (sin archivo). **Step 3:** Escribir el script y generar el archivo. **Step 4:** PASS. **Step 5:** Commit `feat(servicio): contrato openapi.json versionado (#11)`.
 
 ### Task 10: Documentación, changelog y CI

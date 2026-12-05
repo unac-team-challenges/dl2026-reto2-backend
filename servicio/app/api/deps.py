@@ -1,11 +1,7 @@
-from typing import Annotated
-
-from fastapi import Query, Request
+from fastapi import Request
 
 from app.config import Settings
 from app.dominio.datos import Datos, cargar_datos
-
-Escenario = Annotated[str | None, Query(description="Escenario; si falta, el escenario por defecto.")]
 
 
 def obtener_settings(request: Request) -> Settings:
