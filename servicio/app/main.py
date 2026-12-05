@@ -3,7 +3,7 @@ import contextlib
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import escenarios, evidencia, historia, perfiles, plan, salud
+from app.api.v1 import chat, escenarios, evidencia, historia, perfiles, plan, salud
 from app.config import Settings
 from app.dominio.datos import cargar_datos
 from app.errores import DatosNoDisponibles, registrar_errores
@@ -37,7 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type"],
         expose_headers=["X-Request-ID"],
     )
-    for modulo in (salud, plan, perfiles, escenarios, historia, evidencia):
+    for modulo in (salud, plan, perfiles, escenarios, historia, evidencia, chat):
         app.include_router(modulo.router, prefix=PREFIJO)
     return app
 
