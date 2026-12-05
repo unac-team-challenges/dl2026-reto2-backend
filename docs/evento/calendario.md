@@ -16,6 +16,7 @@ Todas las horas son **hora de Perú (UTC−5)**. Fuentes en [`../fuentes.md`](..
 | Vie 4 dic (hora sin precisar) | La organización comparte la **rúbrica** junto con las bases | Administrador, canal interno (jue 3 dic) |
 | **Vie 4 dic, 6:00 pm** | **Cierre de envíos en Kaggle.** Antes de esa hora hay que elegir hasta 3 envíos finales | Bases, Kaggle |
 | Vie 4 dic, 7:00 pm | Se evalúan los envíos contra el 70 % privado y se anuncian hasta 30 semifinalistas (10 por reto) | Bases |
+| Vie 4 dic, 7:00 pm (ya ocurrió) | Privado publicado: nuestros finales 03 + 05 + 11 quedaron **12.º con 0.005530** (corte del 10.º: 0.005250; 1.º: 0.004308). El 06, no marcado, habría sido 1.º con 0.004181 | [`registro.md`](../../envios/registro.md) |
 | **Sáb 5 dic** | Construcción, semifinal técnica y Gran Final presenciales en FIEECS – UNI (Pabellón Central, Av. Túpac Amaru 210, Rímac) | Bases, Luma |
 
 ## Sábado 5 de diciembre (día presencial)

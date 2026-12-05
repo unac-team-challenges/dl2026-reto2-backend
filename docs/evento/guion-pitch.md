@@ -2,7 +2,7 @@
 
 Borrador del investigador, 3 dic. Se ajusta cuando llegue la rúbrica (vie 4 dic). Hilo: **Problema → Solución → Impacto** ([`storytelling.md`](storytelling.md)). Todas las cifras salen de fichas verificadas; la fuente va entre corchetes y no se dice en voz alta.
 
-**Regla de honestidad:** no decir "1.º del ranking". El 0.008941 es de `envio-02` (forma v1), que no está entre los finales (03 + 04 + 05). Después del vie 7:00 pm se pone el MAE privado real de la terna. Antes de eso: "predicción registrada antes de ver el resultado: 0.0096 (entre 0.0056 y 0.0166)" [`envios/registro.md`].
+**Regla de honestidad:** no decir "1.º del ranking". El 0.008941 es de `envio-02` (forma v1), que no está entre los finales. **Actualización (5 dic):** el privado ya se conoce. Los finales marcados fueron 03 + 05 + 11 (a 3 dic se proponía 03 + 04 + 05; el 4 dic, 14:42, 04 salió y entró 11) y quedaron **12.º con 0.005530**; el corte del 10.º fue 0.005250. La predicción registrada el 3 dic (0.0096, entre 0.0056 y 0.0166) **no cayó en su banda**: el real quedó por debajo del p05. Se dice tal cual, sin llamarlo acierto ni «1.º». Detalle en [`R16`](../investigacion/experimentos/R16-privado-vs-prediccion.md) y [`envios/registro.md`](../../envios/registro.md).
 
 ## Versión semifinal (jurados de riesgo y auditoría · enfoque CFO · solo diapositivas)
 
@@ -44,5 +44,5 @@ Si preguntan por el método: resumir la historia de los meses con la mediana, en
 ## Pendiente
 
 - Cruzar con la rúbrica del vie 4 dic.
-- Poner el MAE privado real (vie 7:00 pm) en la diapositiva 7.
+- Poner el MAE privado real en la diapositiva 7: ya se conoce (03 + 05 + 11 → 0.005530, 12.º; ver `envios/registro.md` y R16). Falta decidir cómo se cuenta.
 - Gráficos: matriz 4 × 5, curva de ganancia e intervalos. Datos en `datos/cache/pitch_campana_36{2,3}.csv` y `pitch_explicar_36{0,1}.csv`. Son agregados por perfil, sin filas de clientes.
