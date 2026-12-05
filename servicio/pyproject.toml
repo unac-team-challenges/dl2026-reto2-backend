@@ -1,0 +1,32 @@
+[project]
+name = "servicio"
+version = "0.1.0"
+description = "Servicio FastAPI local de Data League 2026 · Reto 2"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi==0.165.2",
+    "langchain-ollama==1.2.0",
+    "pydantic-settings==2.16.4",
+    "uvicorn==0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.uv]
+package = false
