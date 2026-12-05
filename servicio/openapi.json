@@ -157,7 +157,7 @@
         "examples": [
           {
             "codigo": "no_encontrado",
-            "detalle": "El perfil P99 no existe."
+            "detalle": "El perfil solicitado no existe."
           }
         ],
         "properties": {
