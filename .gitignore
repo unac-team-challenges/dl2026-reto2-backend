@@ -30,3 +30,4 @@ __pycache__/
 # MVP: se genera con mvp/generar.py (lleva conteos por perfil del mapa de prueba)
 mvp/index.html
 mvp/app/public/datos.json
+target/
