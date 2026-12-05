@@ -26,3 +26,41 @@ jobs:
           if git ls-files | grep -Eiq '(^|/)(entrenamiento|prueba|mapa_perfiles_reto2)\.csv$|kaggle\.json$'; then
             echo "::error::Hay datos de la competencia o credenciales versionados."; exit 1
           fi
+
+  servicio:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: servicio
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Instalar dependencias
+        run: uv sync
+      - name: Lint
+        run: uv run ruff check
+      - name: Pruebas
+        run: uv run pytest -q
+
+  changelog:
+    # Un PR que toca servicio/ debe añadir un archivo nuevo en changelog/. Se salta con la etiqueta `sin-changelog`
+    # (si se pone después de abrir el PR, vuelve a correr este job).
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'sin-changelog')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Comprobar entrada nueva en changelog/
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          cambios=$(git diff --name-status "origin/$BASE...HEAD")
+          if ! echo "$cambios" | grep -Eq '^[A-Z]+[[:space:]]+servicio/'; then
+            echo "El PR no toca servicio/: no hace falta changelog."; exit 0
+          fi
+          if echo "$cambios" | grep -Eq '^A[[:space:]]+changelog/[0-9]{4}-[0-9]{2}-[0-9]{2}-[^/]+\.md$'; then
+            echo "Hay una entrada nueva en changelog/."; exit 0
+          fi
+          echo "::error::El PR toca servicio/ sin añadir un archivo nuevo en changelog/ (AAAA-MM-DD-<issue>-<slug>.md). Si no corresponde, un humano pone la etiqueta sin-changelog."
+          exit 1
