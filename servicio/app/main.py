@@ -39,7 +39,8 @@ def ejecutar() -> None:
     import uvicorn
 
     settings = Settings()
-    uvicorn.run(create_app(settings), host=settings.host, port=settings.puerto)
+    # access_log=False: uvicorn registraría la query string; el middleware propio no.
+    uvicorn.run(create_app(settings), host=settings.host, port=settings.puerto, access_log=False)
 
 
 if __name__ == "__main__":

@@ -6,9 +6,11 @@ from datetime import UTC, datetime
 
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 
-_CAMPOS = ("id_peticion", "metodo", "ruta", "estado", "ms")
+from app.errores import RespuestaError
+
+_CAMPOS = ("id_peticion", "metodo", "ruta", "estado", "ms", "tipo_error")
 acceso = logging.getLogger("servicio.acceso")
 
 
@@ -40,7 +42,16 @@ class MiddlewareAcceso(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         id_peticion = uuid.uuid4().hex  # siempre generado aquí: no se confía en el cliente
         inicio = time.perf_counter()
-        respuesta = await call_next(request)
+        extra = {}
+        try:
+            respuesta = await call_next(request)
+        except Exception as e:
+            # Solo el tipo: ni `str(e)` ni la petición, que pueden contener datos del usuario.
+            extra["tipo_error"] = type(e).__name__
+            respuesta = JSONResponse(
+                RespuestaError(detalle="Error interno.", codigo="error_interno").model_dump(),
+                status_code=500,
+            )
         respuesta.headers["X-Request-ID"] = id_peticion
         acceso.info(
             "peticion",
@@ -50,6 +61,7 @@ class MiddlewareAcceso(BaseHTTPMiddleware):
                 "ruta": request.url.path,
                 "estado": respuesta.status_code,
                 "ms": round((time.perf_counter() - inicio) * 1000, 2),
+                **extra,
             },
         )
         return respuesta

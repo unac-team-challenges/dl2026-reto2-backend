@@ -5,13 +5,11 @@ from app.config import Settings
 from app.main import create_app
 
 
-def test_salud_responde_ok(cliente):
-    r = cliente.get("/api/v1/salud")
+def test_salud_sin_datos_ni_ollama_reporta_false(tmp_path):
+    app = create_app(Settings(datos_path=tmp_path / "no_existe.json", ollama_url="http://127.0.0.1:1"))
+    r = TestClient(app).get("/api/v1/salud")
     assert r.status_code == 200
-    cuerpo = r.json()
-    assert cuerpo["servicio"] == "ok"
-    assert isinstance(cuerpo["datos"], bool)
-    assert isinstance(cuerpo["ollama"], bool)
+    assert r.json() == {"servicio": "ok", "datos": False, "ollama": False}
 
 
 def test_cors_solo_origenes_permitidos(cliente):
