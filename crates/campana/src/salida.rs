@@ -1,14 +1,34 @@
 //! Dónde puede escribir el servidor MCP. Un agente solo elige el nombre del archivo, nunca la carpeta:
 //! así una instrucción inyectada no puede dejar archivos fuera de la carpeta de exportaciones.
 
+// La carpeta es del usuario: no hace falta fijar permisos 0600 a mano; heredan los del perfil.
+
 use std::path::PathBuf;
 
-/// Carpeta de exportaciones del MCP: `CAMPANA_EXPORTAR` o `<temporal>/campana`. Se crea si falta.
+/// Carpeta de exportaciones del MCP, propia del usuario (nunca el /tmp compartido):
+/// `CAMPANA_EXPORTAR`, o `$XDG_DATA_HOME`, `~/.local/share` o `%LOCALAPPDATA%` + `campana/exportaciones`.
 pub fn carpeta() -> Result<PathBuf, String> {
-    let dir = std::env::var_os("CAMPANA_EXPORTAR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("campana"));
+    let var = |k: &str| {
+        std::env::var_os(k)
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+    };
+    let dir = match var("CAMPANA_EXPORTAR") {
+        Some(d) => d,
+        None => var("XDG_DATA_HOME")
+            .or_else(|| var("HOME").map(|h| h.join(".local/share")))
+            .or_else(|| var("LOCALAPPDATA"))
+            .ok_or("no encuentro una carpeta del usuario: define CAMPANA_EXPORTAR")?
+            .join("campana/exportaciones"),
+    };
     std::fs::create_dir_all(&dir).map_err(|e| format!("no puedo crear {}: {e}", dir.display()))?;
+    let meta = std::fs::symlink_metadata(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    if meta.file_type().is_symlink() {
+        return Err(format!(
+            "{} es un enlace simbólico: no exporto ahí",
+            dir.display()
+        ));
+    }
     Ok(dir)
 }
 
