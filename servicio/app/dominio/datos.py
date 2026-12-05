@@ -13,7 +13,8 @@ from app.errores import DatosNoDisponibles
 class _Modelo(BaseModel):
     # Campos nuevos y aditivos del exportador no deben romper el servicio.
     # NaN e infinitos no son datos válidos: se rechazan al cargar, no al calcular.
-    model_config = ConfigDict(extra="ignore", allow_inf_nan=False)
+    # Modo estricto: "10" no es un entero ni "no" un booleano (un entero JSON sí vale como float).
+    model_config = ConfigDict(extra="ignore", allow_inf_nan=False, strict=True)
 
 
 NoNegativo = Annotated[float, Field(ge=0)]
@@ -63,7 +64,7 @@ class Evidencia(_Modelo):
     meses: dict[str, MesEvidencia]
     prediccion: dict[str, float]
     regla: ReglaDatos
-    linea_base: LineaBase
+    linea_base: LineaBase | None = None  # el exportador aún no la escribe
 
 
 class Procedencia(_Modelo):
@@ -111,19 +112,28 @@ class Datos(_Modelo):
         return self
 
 
+def _recortar(texto: str) -> str:
+    return texto[:200]
+
+
 def cargar_datos(ruta: Path) -> Datos:
     """Lee y valida `datos.json`. Cualquier fallo es `DatosNoDisponibles` (503), sin volcar el contenido."""
     try:
         crudo = json.loads(Path(ruta).read_text(encoding="utf-8"))
     except FileNotFoundError:
         raise DatosNoDisponibles("No se encontró datos.json: genéralo con mvp/exportar.py.") from None
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         raise DatosNoDisponibles("datos.json no se puede leer como JSON.") from None
     version = crudo.get("version") if isinstance(crudo, dict) else None
-    if version != 1:
-        raise DatosNoDisponibles(f"datos.json trae la versión {version!r}; se esperaba la versión 1.")
+    if type(version) is not int or version != 1:
+        visible = version if type(version) is int and len(str(abs(version))) <= 6 else None
+        texto = f"la versión {visible}" if visible is not None else "una versión no reconocida"
+        raise DatosNoDisponibles(_recortar(f"datos.json trae {texto}; se esperaba la versión 1."))
     try:
         return Datos.model_validate(crudo)
     except ValidationError as e:
-        campos = sorted({".".join(str(p) for p in err["loc"]) or "datos" for err in e.errors()})
-        raise DatosNoDisponibles(f"datos.json no cumple el contrato (campos: {', '.join(campos)}).") from None
+        # Solo el primer segmento del `loc`: más allá hay claves del archivo.
+        campos = sorted({str(err["loc"][0]) if err["loc"] else "(contenido)" for err in e.errors()})
+        raise DatosNoDisponibles(
+            _recortar(f"datos.json no cumple el contrato (campos: {', '.join(campos)}).")
+        ) from None

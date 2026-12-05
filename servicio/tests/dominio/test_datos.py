@@ -93,3 +93,109 @@ def _con(tmp_path, editar):
 def test_datos_semanticamente_invalidos_son_503(tmp_path, editar):
     with pytest.raises(DatosNoDisponibles):
         cargar_datos(_con(tmp_path, editar))
+
+
+def test_version_enorme_no_se_vuelca(tmp_path):
+    with pytest.raises(DatosNoDisponibles) as e:
+        cargar_datos(_variante(tmp_path, version="V" * 100_000))
+    assert "VVVV" not in e.value.detalle
+    assert e.value.detalle == "datos.json trae una versión no reconocida; se esperaba la versión 1."
+
+
+def test_version_entera_enorme_no_se_vuelca(tmp_path):
+    ruta = tmp_path / "datos.json"
+    ruta.write_text('{"version": ' + "9" * 100_000 + "}", encoding="utf-8")
+    with pytest.raises(DatosNoDisponibles) as e:
+        cargar_datos(ruta)
+    assert "9999" not in e.value.detalle
+    assert len(e.value.detalle) <= 200
+
+
+@pytest.mark.parametrize(
+    ("version", "texto"),
+    [(2, "versión 2;"), (123456, "versión 123456;"), (1234567, "una versión no reconocida"),
+     (-5, "versión -5;"), (True, "una versión no reconocida"), (1.0, "una versión no reconocida"),
+     ("1", "una versión no reconocida"), (None, "una versión no reconocida")],
+)
+def test_version_solo_se_muestra_si_es_un_entero_corto(tmp_path, version, texto):
+    with pytest.raises(DatosNoDisponibles) as e:
+        cargar_datos(_variante(tmp_path, version=version))
+    assert texto in e.value.detalle
+
+
+def test_campos_sin_claves_dinamicas(tmp_path):
+    def editar(d):
+        d["escenarios"]["SECRETO_CLAVE"] = {"forma": 5}
+        d["formas"]["SECRETO_CLAVE"] = ["SECRETO_VALOR"]
+        d["historia"]["SECRETO_CLAVE"] = ["SECRETO_VALOR"]
+        d["evidencia"]["meses"]["SECRETO_CLAVE"] = {}
+        d["procedencia"]["SECRETO_CLAVE"] = {}
+
+    with pytest.raises(DatosNoDisponibles) as e:
+        cargar_datos(_con(tmp_path, editar))
+    assert "SECRETO" not in e.value.detalle
+    for campo in ("escenarios", "formas", "historia", "evidencia", "procedencia"):
+        assert campo in e.value.detalle
+
+
+def test_campos_de_validacion_cruzada_dicen_contenido(tmp_path):
+    with pytest.raises(DatosNoDisponibles) as e:
+        cargar_datos(_variante(tmp_path, clientes=[1, 2, 3]))
+    assert e.value.detalle == "datos.json no cumple el contrato (campos: (contenido))."
+
+
+def test_el_mensaje_se_trunca_a_200(tmp_path):
+    ruta = tmp_path / "datos.json"
+    ruta.write_text('{"version": 1}', encoding="utf-8")
+    with pytest.raises(DatosNoDisponibles) as e:
+        cargar_datos(ruta)
+    assert 100 < len(e.value.detalle) <= 200
+
+
+def test_anidamiento_extremo_es_503(tmp_path):
+    ruta = tmp_path / "datos.json"
+    ruta.write_text("[" * 200_000, encoding="utf-8")
+    with pytest.raises(DatosNoDisponibles):
+        cargar_datos(ruta)
+
+
+@pytest.mark.parametrize(
+    "editar",
+    [
+        lambda d: d.update(clientes=["10", 20, 30, 40]),
+        lambda d: d.update(clientes=[10.0, 20, 30, 40]),
+        lambda d: d.update(clientes=[True, 20, 30, 40]),
+        lambda d: d["escenarios"]["03"].update(final="no"),
+        lambda d: d["escenarios"]["03"].update(final=0),
+        lambda d: d["escenarios"]["03"].update(nivel="0.2"),
+        lambda d: d["escenarios"]["03"].update(nivel=True),
+        lambda d: d["formas"].update(fuerte=["2", 1, 0.5, 0.25]),
+        lambda d: d["kaggle"].update(privado_primero="0.01"),
+        lambda d: d.update(perfiles=[1, 2, 3, 4]),
+    ],
+    ids=["clientes_texto", "clientes_float", "clientes_bool", "final_texto", "final_int", "nivel_texto",
+         "nivel_bool", "forma_texto", "kaggle_texto", "perfiles_int"],
+)
+def test_modo_estricto_no_convierte_tipos(tmp_path, editar):
+    with pytest.raises(DatosNoDisponibles):
+        cargar_datos(_con(tmp_path, editar))
+
+
+def test_los_enteros_json_valen_como_float(tmp_path):
+    def editar(d):
+        d["escenarios"]["03"].update(nivel=1, gamma=1)
+        d["kaggle"].update(privado_primero=1)
+
+    d = cargar_datos(_con(tmp_path, editar))
+    assert d.escenarios["03"].nivel == 1.0
+
+
+def test_linea_base_es_opcional(tmp_path):
+    d = cargar_datos(_con(tmp_path, lambda d: d["evidencia"].pop("linea_base")))
+    assert d.evidencia.linea_base is None
+
+
+def test_con_linea_base_se_lee():
+    d = cargar_datos(RUTA_FIXTURE)
+    assert d.evidencia.linea_base.modelo == 0.01
+    assert d.evidencia.linea_base.historica == 0.02

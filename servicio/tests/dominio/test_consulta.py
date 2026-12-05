@@ -128,3 +128,8 @@ def test_menos_cero_se_normaliza(d):
     r = consultar_plan(d, -0.0, None)
     assert math.copysign(1, r.capacidad) == 1.0
     assert r.capacidad == 0.0
+
+
+def test_evidencia_sin_linea_base(d):
+    sin = d.model_copy(update={"evidencia": d.evidencia.model_copy(update={"linea_base": None})})
+    assert consultar_evidencia(sin).linea_base is None

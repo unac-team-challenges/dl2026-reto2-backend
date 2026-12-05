@@ -64,5 +64,5 @@ class ResultadoEvidencia(BaseModel):
     meses: dict[str, MesEvidencia]
     prediccion: dict[str, float]
     regla: ReglaDatos
-    linea_base: LineaBase
+    linea_base: LineaBase | None = None
     kaggle: KaggleDatos
