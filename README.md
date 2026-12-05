@@ -69,7 +69,7 @@ El núcleo de cálculo vive ahora en TypeScript, en el repo `frontend` (`src/nuc
 
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml): validador de envíos, comprobación de que no hay datos ni credenciales versionados, compilación del workspace y pruebas unitarias del núcleo. El título de cada PR se valida con `titulo-pr.yml`.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml): `validar-envios-y-bloquear-datos` (validador de envíos y comprobación de que no hay datos ni credenciales versionados). El título de cada PR se valida con `validar-titulo-pr` (`titulo-pr.yml`) y `etiquetar-conflicto` marca los PR que chocan con su base.
 
 ## Reglas y flujo
 

@@ -26,3 +26,5 @@ Closes #
 ## Agente de IA
 
 <!-- Si un agente escribió parte del PR: qué hizo y qué revisó una persona. Si no, borra esta sección. -->
+
+Autorizado por: <!-- si un agente aprueba o fusiona este PR: quién lo autorizó y dónde lo dijo -->
