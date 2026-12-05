@@ -15,7 +15,7 @@ class FilaPlan(BaseModel):
 
 class ResultadoPlan(BaseModel):
     escenario: str
-    capacidad: float = Field(description="Porcentaje de clientes que se puede llamar (0–100).")
+    capacidad: float = Field(description="Fracción de clientes que se puede llamar (0–1).")
     captado: float = Field(description="Fracción de la demanda captada (0–1).")
     llamados: float = Field(description="Fracción de clientes llamados (0–1).")
     no_molestados: float = Field(description="Clientes sin interés esperado a los que no se llama.")
@@ -24,7 +24,7 @@ class ResultadoPlan(BaseModel):
     model_config = {
         "json_schema_extra": {
             "examples": [{
-                "escenario": "06", "capacidad": 25, "captado": 0.62, "llamados": 0.25, "no_molestados": 41.0,
+                "escenario": "06", "capacidad": 0.25, "captado": 0.62, "llamados": 0.25, "no_molestados": 41.0,
                 "filas": [{"paso": 1, "perfil": "P16", "parte": 1.0, "tasa": 0.41, "clientes_a_llamar": 120}],
             }],
         },

@@ -33,11 +33,11 @@ def _indice(d: Datos, perfil: str) -> int:
 
 
 def consultar_plan(d: Datos, capacidad: float, escenario: str | None) -> ResultadoPlan:
-    """A quién llamar primero con `capacidad` (porcentaje de clientes, 0–100)."""
-    if not isinstance(capacidad, int | float) or not math.isfinite(capacidad) or not 0 <= capacidad <= 100:
-        raise ParametroInvalido("La capacidad debe ser un número entre 0 y 100.")
+    """A quién llamar primero con `capacidad` (fracción de clientes, 0–1, como en el frontend)."""
+    if not isinstance(capacidad, int | float) or not math.isfinite(capacidad) or not 0 <= capacidad <= 1:
+        raise ParametroInvalido("La capacidad debe ser una fracción entre 0 y 1.")
     clave, t = _escenario(d, escenario)
-    p = plan(t, d.clientes, capacidad / 100)
+    p = plan(t, d.clientes, capacidad)
     filas = [
         FilaPlan(
             paso=k + 1,

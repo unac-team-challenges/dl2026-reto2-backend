@@ -19,33 +19,33 @@ def d():
     return cargar_datos(RUTA_FIXTURE)
 
 
-def test_plan_al_50_por_ciento(d):
-    r = consultar_plan(d, 50, None)
+def test_plan_a_la_mitad(d):
+    r = consultar_plan(d, 0.5, None)
     assert r.llamados == pytest.approx(0.5, abs=1e-3)
-    assert r.capacidad == 50
+    assert r.capacidad == 0.5
     assert [f.perfil for f in r.filas][0] == "P01"
     assert sum(f.clientes_a_llamar for f in r.filas) == 50
 
 
 def test_plan_sin_escenario_usa_el_por_defecto(d):
-    assert consultar_plan(d, 25, None).escenario == "06"
-    assert consultar_plan(d, 25, "03").escenario == "03"
+    assert consultar_plan(d, 0.25, None).escenario == "06"
+    assert consultar_plan(d, 0.25, "03").escenario == "03"
 
 
 def test_plan_escenario_desconocido(d):
     with pytest.raises(NoEncontrado):
-        consultar_plan(d, 25, "99")
+        consultar_plan(d, 0.25, "99")
 
 
-@pytest.mark.parametrize("capacidad", [-1, 101, math.nan, math.inf])
+@pytest.mark.parametrize("capacidad", [-0.1, 1.1, 25, 101, math.nan, math.inf])
 def test_plan_capacidad_invalida(d, capacidad):
     with pytest.raises(ParametroInvalido):
         consultar_plan(d, capacidad, None)
 
 
 def test_plan_extremos_validos(d):
-    assert consultar_plan(d, 0, None).llamados == 0
-    assert consultar_plan(d, 100, None).llamados == pytest.approx(1, abs=1e-3)
+    assert consultar_plan(d, 0.0, None).llamados == 0
+    assert consultar_plan(d, 1.0, None).llamados == pytest.approx(1, abs=1e-3)
 
 
 def test_perfil(d):
