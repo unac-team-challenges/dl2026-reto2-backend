@@ -22,6 +22,8 @@ Closes #
 - [ ] Sin datos de la competencia ni secretos (`kaggle.json`, tokens)
 - [ ] Si hubo envío a Kaggle: tag `envio-NN` y fila en `envios/registro.md`
 - [ ] Docs actualizados si aplica
+- [ ] Entrada nueva en `changelog/` (obligatoria si el PR toca `servicio/`)
+- [ ] `openapi.json` regenerado si cambió la API
 
 ## Agente de IA
 
