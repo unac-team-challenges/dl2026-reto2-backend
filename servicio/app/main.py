@@ -1,9 +1,12 @@
+import contextlib
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import salud
+from app.api.v1 import escenarios, evidencia, historia, perfiles, plan, salud
 from app.config import Settings
-from app.errores import registrar_errores
+from app.dominio.datos import cargar_datos
+from app.errores import DatosNoDisponibles, registrar_errores
 from app.logging import MiddlewareAcceso, configurar_logging
 
 PREFIJO = "/api/v1"
@@ -21,6 +24,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ),
     )
     app.state.settings = settings
+    # Si los datos faltan o no son válidos el servicio arranca igual; `obtener_datos` reintenta por petición.
+    app.state.datos = None
+    with contextlib.suppress(DatosNoDisponibles):
+        app.state.datos = cargar_datos(settings.datos_path)
     registrar_errores(app)
     app.add_middleware(MiddlewareAcceso)
     app.add_middleware(
@@ -30,7 +37,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type"],
         expose_headers=["X-Request-ID"],
     )
-    app.include_router(salud.router, prefix=PREFIJO)
+    for modulo in (salud, plan, perfiles, escenarios, historia, evidencia):
+        app.include_router(modulo.router, prefix=PREFIJO)
     return app
 
 
