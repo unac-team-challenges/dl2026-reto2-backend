@@ -79,6 +79,17 @@ pub fn leer(texto: &str) -> Result<Datos, String> {
     let incompleto = |(k, e): &(&String, &Escenario)| {
         !d.formas.contains_key(&e.forma) || !d.procedencia.contains_key(*k)
     };
+    // Sin esto el núcleo divide entre una demanda 0 y la CLI imprime «NaN %»
+    let malo =
+        |(_, e): (&String, &Escenario)| !(e.nivel > 0.0 && e.nivel <= 1.0 && e.gamma.is_finite());
+    let forma_mala = d
+        .formas
+        .values()
+        .flatten()
+        .any(|f| !f.is_finite() || *f < 0.0);
+    if forma_mala || d.escenarios.iter().any(malo) || d.clientes.iter().all(|&c| c == 0) {
+        return Err("nivel, γ, forma o clientes fuera de rango".into());
+    }
     if let Some((k, _)) = d.escenarios.iter().find(incompleto) {
         return Err(format!(
             "al escenario {k} le falta su forma o su procedencia"

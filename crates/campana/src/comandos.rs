@@ -47,7 +47,7 @@ pub fn plan(d: &Datos, esc: Option<&str>, capacidad: f64) -> Result<String, Stri
     Ok(format!(
         "Plan {nombre} con {capacidad} % de capacidad ({} de {} perfiles)\n\n{}\n\
          - Captado: {} de la demanda esperada\n- Veces sobre el azar: {:.2}\n\
-         - Clientes no molestados: {:.0}\n- Créditos esperados: {:.0}\n",
+         - Clientes no molestados: {:.0}\n- Créditos captados por el plan: {:.0}\n",
         filas.len(),
         p.pasos.len(),
         markdown(&cab, &filas),
