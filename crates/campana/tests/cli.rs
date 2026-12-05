@@ -3,7 +3,7 @@
 use std::{path::PathBuf, process::Command};
 
 fn datos() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../mvp/app/public/datos.json")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../frontend/public/datos.json")
 }
 
 fn campana(args: &[&str]) -> (bool, String, String) {

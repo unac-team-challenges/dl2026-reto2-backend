@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 #[test]
 fn initialize_list_y_call_plan_campana() {
     let datos = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../mvp/app/public/datos.json");
+        .join("../../../frontend/public/datos.json");
     let mut hijo = Command::new(env!("CARGO_BIN_EXE_campana"))
         .arg("--datos")
         .arg(datos)

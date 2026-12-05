@@ -1,4 +1,4 @@
-"""Módulo 1 del MVP (issue #46): escribe mvp/app/public/datos.json, el contrato único que leen la web, el núcleo en
+"""Módulo 1 del MVP (issue #46): escribe datos.json en el repo frontend (../frontend/public/datos.json), el contrato único que leen la web, el núcleo en
 Rust y Tauri (docs/mvp/06-arquitectura.md).
 
 Solo agregados por perfil: tasas de los envíos (envios/*.csv), clientes de prueba por perfil (mapa) y la tasa real por
@@ -9,13 +9,16 @@ Escenarios: mvp/escenarios.py (el centro 06 por defecto, los mejores del privado
 con tasas(forma, nivel, γ) = nivel · forma^γ normalizada a media 1 ponderada por clientes, recortada a [0, 1]
 (igual que pipeline.py enviar y mvp/generar.py).
 
-Uso: .venv/bin/python mvp/exportar.py
+Uso: .venv/bin/python mvp/exportar.py   (otra ruta de salida: DL_DATOS_JSON=/ruta/datos.json)
 Autoprueba: reproduce cada envío desde el JSON escrito con error ≤ 1e-6 y falla si no.
 """
 import hashlib
 import json
+import os
 import subprocess
 import sys
+
+from pathlib import Path
 
 import numpy as np
 from escenarios import (ESCENARIOS, MESES, POR_DEFECTO, PREDICCION, PRIVADO_DECIMO, PRIVADO_PRIMERO,
@@ -24,7 +27,7 @@ from generar import PERF, RAIZ, leer
 
 import pandas as pd
 
-SALIDA = RAIZ / "mvp/app/public/datos.json"
+SALIDA = Path(os.environ.get("DL_DATOS_JSON") or RAIZ.parent / "frontend/public/datos.json")
 FILAS = ["< 25 %", "25–45 %", "45–65 %", "≥ 65 %"]  # perfil i está en la fila i // 5 y la columna i % 5
 COLUMNAS = ["0–25 %", "25–50 %", "50–75 %", "75–<100 %", "100 %"]
 

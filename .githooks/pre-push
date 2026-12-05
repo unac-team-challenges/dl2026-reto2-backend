@@ -1,0 +1,11 @@
+#!/bin/sh
+# Bloquea push directo a main y develop: todo entra por PR.
+# Se activa una vez por clon con: git config core.hooksPath .githooks
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/develop)
+      echo "push directo a ${remote_ref#refs/heads/} bloqueado: abre un PR (docs/metodologia/flujo.md)." >&2
+      exit 1 ;;
+  esac
+done
+exit 0

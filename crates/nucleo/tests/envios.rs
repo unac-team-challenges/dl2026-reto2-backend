@@ -18,7 +18,7 @@ fn numeros(v: &serde_json::Value) -> Vec<f64> {
 }
 
 fn datos() -> serde_json::Value {
-    let ruta = raiz().join("mvp/app/public/datos.json");
+    let ruta = raiz().join("../frontend/public/datos.json");
     let texto = fs::read_to_string(&ruta).unwrap_or_else(|_| {
         panic!(
             "falta {}: corre .venv/bin/python mvp/exportar.py",

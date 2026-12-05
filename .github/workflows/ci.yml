@@ -26,3 +26,12 @@ jobs:
           if git ls-files | grep -Eiq '(^|/)(entrenamiento|prueba|mapa_perfiles_reto2)\.csv$|kaggle\.json$'; then
             echo "::error::Hay datos de la competencia o credenciales versionados."; exit 1
           fi
+  nucleo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar el workspace y probar el núcleo
+        # Los tests de integración leen ../frontend/public/datos.json (local, fuera de git): en CI solo las unitarias.
+        run: |
+          cargo build --workspace --locked
+          cargo test -p nucleo --lib --locked

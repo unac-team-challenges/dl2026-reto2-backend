@@ -21,7 +21,7 @@ use std::{path::PathBuf, process::ExitCode};
 )]
 struct Cli {
     /// Contrato que escribe mvp/exportar.py.
-    #[arg(long, global = true, default_value = "mvp/app/public/datos.json")]
+    #[arg(long, global = true, default_value = "../frontend/public/datos.json")]
     datos: PathBuf,
     #[command(subcommand)]
     comando: Comando,

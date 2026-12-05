@@ -13,9 +13,9 @@ Punto de entrada para personas y agentes de IA. No leas toda la carpeta `docs/`:
 7. **Sin secretos.** Nunca subas `kaggle.json` ni tokens.
 8. **Sin atribución de IA en el historial**: nada de `Co-Authored-By` de agentes ni "Generated with…". El uso de IA se declara en la sección "Agente de IA" del PR.
 9. **No agregues `LICENSE`** sin acuerdo del equipo.
-10. **Solo el revisor sube a Kaggle**, y siempre con el OK explícito del humano. Roles: [`docs/agentes/README.md`](docs/agentes/README.md).
+10. **Solo el revisor sube a Kaggle**, y siempre con el OK explícito del humano. Roles: `docs/agentes/README.md` en el repo infra.
 11. **Sin datos externos en el modelo** mientras la organización no los permita: de afuera se toman métodos, no datos.
-12. **Cuida el equipo físico:** `scripts/salud.sh` antes de cada trabajo pesado y `scripts/correr.sh <rol>` para correrlo ([`docs/agentes/recursos.md`](docs/agentes/recursos.md)).
+12. **Cuida el equipo físico:** `scripts/salud.sh` antes de cada trabajo pesado y `scripts/correr.sh <rol>` para correrlo (`docs/agentes/recursos.md` en el repo infra).
 13. **Documenta todo en `.md` modulares** (una ficha por experimento) y haz commits pequeños por tipo. Nada importante queda solo en el chat.
 
 ## Mapa del repo
@@ -27,19 +27,15 @@ Punto de entrada para personas y agentes de IA. No leas toda la carpeta `docs/`:
 ├─ docs/evento/               calendario, reglas, evaluación (rúbrica), entregables
 ├─ docs/reto-2/               enunciado y datos del reto
 ├─ docs/investigacion/        estado del modelo, hallazgos, validación, cola y fichas de experimentos
-├─ docs/agentes/              roles (revisor, investigador), prompts y cuidado del equipo físico
-├─ docs/metodologia/          flujo de ramas y PRs, registro de envíos
 ├─ docs/fuentes.md            de dónde sale cada dato y qué no cuadra
 ├─ datos/                     datos locales (ignorados por git)
 ├─ envios/                    CSV enviados a Kaggle + registro.md
 ├─ modelo/pipeline.py         modelo v1: validar y generar envíos
 ├─ modelo/experimentos/       un script por experimento
-├─ mvp/generar.py             MVP del sábado: genera mvp/index.html (sin internet)
+├─ mvp/generar.py             plan B: genera mvp/index.html (sin internet)
 ├─ scripts/validar_envio.py   valida el CSV antes de subirlo
-├─ scripts/proteger-ramas.sh  aplica las reglas de rama si el repo pasa a público
-├─ scripts/correr.sh          límites de CPU y memoria por rol
-├─ scripts/salud.sh           temperatura, RAM y batería (0 ok · 1 precaución · 2 crítico)
-└─ .githooks/pre-push         bloquea push directo a main y develop
+├─ mvp/exportar.py            escribe datos.json para el repo frontend
+└─ crates/                    núcleo en Rust: nucleo, nucleo-web (WASM) y campana (CLI + MCP)
 ```
 
 ## Flujo
@@ -49,16 +45,20 @@ Punto de entrada para personas y agentes de IA. No leas toda la carpeta `docs/`:
 3. 1 aprobación de otra persona y **Squash and merge**.
 4. Versión: PR `develop → main` titulado `release: vX.Y.Z`, **merge commit**, y tag.
 
-Detalle: [`docs/metodologia/flujo.md`](docs/metodologia/flujo.md).
+Detalle: `docs/metodologia/flujo.md` en el repo infra.
 
 ## Verificaciones locales
 
 ```bash
 python3 scripts/validar_envio.py --prueba
 python3 scripts/validar_envio.py envios/*.csv
-scripts/salud.sh
-scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py validar
+../infra/scripts/salud.sh
+../infra/scripts/correr.sh revisor .venv/bin/python modelo/pipeline.py validar
 ```
+
+## Repos hermanos
+
+Este repo es el **backend**. Se clona junto a `frontend` e `infra` en la misma carpeta (`../infra/setup.sh`). El frontend lee el `datos.json` que escribe `mvp/exportar.py` y compila `crates/nucleo-web` a WASM.
 
 ## Estado
 
