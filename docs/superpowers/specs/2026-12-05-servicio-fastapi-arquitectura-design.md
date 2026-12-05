@@ -40,7 +40,7 @@ backend/servicio/
     errores.py           # ErrorDeDominio -> respuesta JSON uniforme
     api/
       deps.py            # dependencias: Settings, Datos cargados, cliente LLM
-      v1/{salud,plan,perfiles,escenarios,historia,evidencia,chat}.py
+      v1/{salud,chat}.py
     schemas/             # modelos pydantic de entrada y salida, con ejemplos
     dominio/
       calculo.py         # tasas() y plan(): mismas fórmulas que frontend/src/nucleo.ts
@@ -62,9 +62,13 @@ backend/CLAUDE.md        # extendido: mapa, comandos, reglas del servicio
 
 ## Contrato de la API
 
-- Prefijo `/api/v1`. Cada ruta tiene `operation_id` estable (`obtener_plan`, `obtener_perfil`, …), `summary`, `tags`, modelos de respuesta y de error (`RespuestaError`) y ejemplos.
-- `GET /api/v1/salud` (servicio y Ollama), `GET /api/v1/plan?capacidad=&escenario=` (`capacidad` es una fracción de 0 a 1, igual que en el frontend), `GET /api/v1/perfiles/{perfil}`, `GET /api/v1/escenarios`, `GET /api/v1/historia/{perfil}`, `GET /api/v1/evidencia`, `POST /api/v1/chat` con `{mensaje, historial (máx. 4 turnos), controles}` y respuesta `{respuesta, intencion, fuente: "llm"|"plantilla", resultado}`.
-- `GET` para consultas sin efectos; `POST` solo para `/chat` (lleva cuerpo). Códigos: 200, 404 (perfil o escenario), 422 (validación de pydantic), 503 (datos no cargados).
+Decisión del 5 dic (del humano y del equipo del frontend): **el servicio solo ofrece dos cosas**. `plan`, `perfiles`, `escenarios`, `historia` y `evidencia` ya los calcula `nucleo.ts` a partir de `datos.json`; pedirlos al servicio duplicaría el cálculo y ataría la web a él.
+
+- Prefijo `/api/v1`. Cada ruta tiene `operation_id` estable, `summary`, `tags`, modelos de respuesta y de error (`RespuestaError`) y ejemplos.
+- `GET /api/v1/salud` (`obtener_salud`): indica si el servicio, los datos y Ollama están encendidos. Siempre responde 200.
+- `POST /api/v1/chat` (`enviar_chat`): el asistente. Cuerpo `{mensaje, historial (máx. 4 turnos), controles}`; respuesta `{respuesta, intencion, fuente: "llm"|"plantilla", resultado}`. Si el servicio o Ollama fallan, la web cae a las respuestas locales de `respuestas.ts`.
+- Códigos de `/chat`: 200, 422 (validación) y 503 (datos no cargados). `capacidad` en `controles` es una fracción de 0 a 1.
+- `dominio/consulta.py` sigue existiendo, pero solo como lo que el chat consulta por dentro; no se expone por HTTP.
 - Esto reemplaza `POST /chat` y `GET /salud` sin prefijo del diseño anterior.
 - El frontend genera sus tipos desde `openapi.json` con `openapi-typescript`; esa parte la hace el equipo del frontend en su repo.
 

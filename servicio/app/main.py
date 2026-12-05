@@ -1,9 +1,12 @@
+import contextlib
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1 import salud
 from app.config import Settings
-from app.errores import registrar_errores
+from app.dominio.datos import cargar_datos
+from app.errores import DatosNoDisponibles, registrar_errores
 from app.logging import MiddlewareAcceso, configurar_logging
 
 PREFIJO = "/api/v1"
@@ -16,11 +19,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="Data League 2026 · Reto 2 · Servicio local",
         version="1.0.0",
         description=(
-            "Consulta de los datos del plan de llamadas y chat con candado de cifras. "
-            "Solo escucha en 127.0.0.1."
+            "Estado del servicio y chat con candado de cifras. El plan, los perfiles y los escenarios "
+            "los calcula la web con su propio núcleo. Solo escucha en 127.0.0.1."
         ),
     )
     app.state.settings = settings
+    # Si los datos faltan o no son válidos el servicio arranca igual; `obtener_datos` reintenta por petición.
+    app.state.datos = None
+    with contextlib.suppress(DatosNoDisponibles):
+        app.state.datos = cargar_datos(settings.datos_path)
     registrar_errores(app)
     app.add_middleware(MiddlewareAcceso)
     app.add_middleware(
@@ -30,7 +37,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Content-Type"],
         expose_headers=["X-Request-ID"],
     )
-    app.include_router(salud.router, prefix=PREFIJO)
+    for modulo in (salud,):
+        app.include_router(modulo.router, prefix=PREFIJO)
     return app
 
 

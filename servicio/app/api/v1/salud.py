@@ -1,5 +1,8 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel
+
+from app.api.deps import obtener_datos
+from app.errores import DatosNoDisponibles
 
 router = APIRouter(tags=["salud"])
 
@@ -18,6 +21,11 @@ class RespuestaSalud(BaseModel):
     operation_id="obtener_salud",
     summary="Estado del servicio",
 )
-def obtener_salud() -> RespuestaSalud:
-    """Siempre responde: no falla si faltan los datos o Ollama está apagado."""
-    return RespuestaSalud(servicio="ok", datos=False, ollama=False)
+def obtener_salud(request: Request) -> RespuestaSalud:
+    """Siempre responde: no falla si faltan los datos o Ollama está apagado. `ollama` se conecta después."""
+    try:
+        obtener_datos(request)
+        datos = True
+    except DatosNoDisponibles:
+        datos = False
+    return RespuestaSalud(servicio="ok", datos=datos, ollama=False)

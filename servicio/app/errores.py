@@ -29,8 +29,10 @@ class ErrorDeDominio(Exception):
         self.detalle = detalle
 
 
-def _respuesta(status: int, detalle: str, codigo: str) -> JSONResponse:
-    return JSONResponse(RespuestaError(detalle=detalle, codigo=codigo).model_dump(), status_code=status)
+def _respuesta(status: int, detalle: str, codigo: str, headers: dict[str, str] | None = None) -> JSONResponse:
+    return JSONResponse(
+        RespuestaError(detalle=detalle, codigo=codigo).model_dump(), status_code=status, headers=headers
+    )
 
 
 def _detalle_validacion(error: RequestValidationError) -> str:
@@ -53,7 +55,7 @@ def registrar_errores(app: FastAPI) -> None:
 
     @app.exception_handler(HTTPExceptionStarlette)
     async def _http(_: Request, e: HTTPExceptionStarlette):
-        return _respuesta(e.status_code, str(e.detail), f"http_{e.status_code}")
+        return _respuesta(e.status_code, str(e.detail), f"http_{e.status_code}", dict(e.headers or {}))
 
 
 class NoEncontrado(ErrorDeDominio):
@@ -69,3 +71,11 @@ class ParametroInvalido(ErrorDeDominio):
 class DatosNoDisponibles(ErrorDeDominio):
     codigo = "datos_no_disponibles"
     status = 503
+
+
+# Para `responses=` de las rutas de datos: la forma real de los errores (no el 422 por defecto de FastAPI).
+RESPUESTAS_ERROR = {
+    404: {"model": RespuestaError, "description": "El perfil o el escenario no existe."},
+    422: {"model": RespuestaError, "description": "Parámetro inválido (p. ej. capacidad fuera de 0–1)."},
+    503: {"model": RespuestaError, "description": "datos.json no está disponible o no es válido."},
+}
