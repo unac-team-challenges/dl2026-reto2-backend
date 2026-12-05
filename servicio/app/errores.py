@@ -69,3 +69,11 @@ class ParametroInvalido(ErrorDeDominio):
 class DatosNoDisponibles(ErrorDeDominio):
     codigo = "datos_no_disponibles"
     status = 503
+
+
+# Para `responses=` de las rutas de datos: la forma real de los errores (no el 422 por defecto de FastAPI).
+RESPUESTAS_ERROR = {
+    404: {"model": RespuestaError, "description": "El perfil o el escenario no existe."},
+    422: {"model": RespuestaError, "description": "Parámetro inválido (p. ej. capacidad fuera de 0–1)."},
+    503: {"model": RespuestaError, "description": "datos.json no está disponible o no es válido."},
+}

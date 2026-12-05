@@ -12,6 +12,10 @@ def test_salud_sin_datos_ni_ollama_reporta_false(tmp_path):
     assert r.json() == {"servicio": "ok", "datos": False, "ollama": False}
 
 
+def test_salud_con_datos_validos_reporta_datos_true(cliente):
+    assert cliente.get("/api/v1/salud").json() == {"servicio": "ok", "datos": True, "ollama": False}
+
+
 def test_cors_solo_origenes_permitidos(cliente):
     def preflight(origen: str):
         return cliente.options(
