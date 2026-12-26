@@ -1,6 +1,12 @@
-# dl2026-reto2-backend
+# Modelo de demanda de crédito de consumo · Data League 2026
 
-Modelo, envíos a Kaggle y exportador de datos del **Reto 2** de [Data League 2026](https://data-league-2026.web.app/) (perfiles con mayor demanda de crédito de consumo).
+Estima qué proporción de cada perfil de clientes de un banco recibirá un crédito de consumo el mes siguiente. Python, pandas y LightGBM, con validación por meses, envíos reproducibles y una API local en FastAPI. Es la solución al **Reto 2** de [Data League 2026](https://data-league-2026.web.app/).
+
+**Finalista de Data League 2026**, datathon universitaria en la FIEECS de la Universidad Nacional de Ingeniería (UNI), Lima, Perú. El equipo superó la semifinal y compitió en la Gran Final entre 6 equipos (5 de diciembre de 2026).
+
+> **English:** consumer credit demand model built for Data League 2026, a Peruvian university datathon (finalist team). It predicts the share of each customer segment that will receive a consumer loan. Python, LightGBM and FastAPI.
+
+**Equipo:** Alex Josue Ynocencio Callirgos, Leandro Zahir Rojas Ortega, Favio Enrique Brañez Choquemamani y Sebastian Rodrigo Rabanal Francia.
 
 Es el **backend** de un proyecto en tres repos:
 

@@ -1,7 +1,5 @@
 # Servicio FastAPI P1 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Construir `backend/servicio/`: API FastAPI v1 de consulta sobre `datos.json`, `/chat` con candado de cifras y modelo falso, contrato `openapi.json` versionado, y la documentación viva (`ARCHITECTURE.md`, `CLAUDE.md`, `changelog/`).
 
 **Architecture:** Capas `api/` → `dominio/` (puro, sin LLM) y `chat/` → `llm/` (Protocol con implementación falsa y Ollama). Settings con pydantic-settings; logs JSON con id de petición. El contrato sale de `app.openapi()` y se compara con `servicio/openapi.json`.
